@@ -20,7 +20,7 @@
   function imageOrInitials(src, name, cls='initials'){
     const fallback = `<div class="${cls}" hidden>${esc(initials(name))}</div>`;
     if(!src) return `<div class="${cls}">${esc(initials(name))}</div>`;
-    return `<img src="${esc(src)}" alt="${esc(name)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><div class="${cls}" hidden>${esc(initials(name))}</div>`;
+    return `<img src="${esc(src)}" alt="${esc(name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><div class="${cls}" hidden>${esc(initials(name))}</div>`;
   }
 
   const faculty = Array.isArray(window.FACULTY) ? window.FACULTY : [];
