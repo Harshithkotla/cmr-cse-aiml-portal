@@ -60,7 +60,7 @@ window.LEADERSHIP = [
     role: 'Dean Academics',
     name: 'Dr. S. Kirubakaran',
     qualification: 'Ph.D., M.E., B.E. — Computer Science & Engineering',
-    image: 'https://cmrcet.ac.in/wp-content/uploads/2026/09/Dr.S.Kirubakaran.png',
+    image: 'https://cmrcet.ac.in/wp-content/uploads/2026/01/image1.png',
     bio: 'Dr. S. Kirubakaran serves as the Dean (Academic) at the institute level and as a Professor in the Department of Computer Science and Engineering (Artificial Intelligence & Machine Learning) at CMR College of Engineering & Technology, Hyderabad. He has 20 years of teaching experience and 10 years of research experience. He obtained his Ph.D. in Information and Communication Engineering from Anna University, Chennai, in 2013, and has made significant contributions through research publications, academic supervision, books, patents and professional service.'
   },
 
@@ -69,7 +69,7 @@ window.LEADERSHIP = [
     role: 'Head of Department — CSE AI & ML',
     name: 'Dr. G. Sharada',
     qualification: 'M.Tech, Ph.D — Computer Science & Engineering',
-    image: 'https://cmrcet.ac.in/wp-content/uploads/2026/09/G.sharada.png',
+    image: 'https://cmrcet.ac.in/wp-content/uploads/2026/07/Dr.-G.-Sharada-Mam-CSM-1024x683.jpg',
     bio: 'Dr. G. Sharada is Professor and Head of the Department of CSE-AIML at CMRCET, Hyderabad. Her research interests include Artificial Intelligence and Software Engineering. She has guided B.Tech and M.Tech projects, supervises Ph.D. scholars and has publications, conference presentations, textbook contributions and patent contributions to her credit.'
   }
 ];
@@ -116,11 +116,11 @@ function resource(type, title, unit, url) {
 
 const rawFaculty = [
 
-  ['Dr.G.Sharada', 'Associate Professor & HOD', '—', 'https://cmrcet.ac.in/wp-content/uploads/2026/09/G.sharada.png'],
+  ['Dr.G.Sharada', 'Associate Professor & HOD', '—', 'https://cmrcet.ac.in/wp-content/uploads/2026/07/Dr.-G.-Sharada-Mam-CSM-1024x683.jpg'],
 
-  ['Dr.S.Kirubakaran', 'Professor', '0723-170206-142206', 'https://cmrcet.ac.in/wp-content/uploads/2026/09/Dr.S.Kirubakaran.png'],
+  ['Dr.S.Kirubakaran', 'Professor', '0723-170206-142206', 'https://cmrcet.ac.in/wp-content/uploads/2026/01/image1.png'],
 
-  ['Dr.T.Bhaskar', 'Associate Professor', '8999-210706-160423', 'https://cmrcet.ac.in/wp-content/uploads/2026/09/Dr.T.-Bhaskar.png'],
+  ['Dr.T.Bhaskar', 'Associate Professor', '8999-210706-160423', 'https://cmrcet.ac.in/wp-content/uploads/2026/01/image2.jpeg'],
 
   ['Dr.Venkateswarlu Naik Banavathu', 'Associate Professor', '4017-150408-133755', 'https://cmrcet.ac.in/wp-content/uploads/2026/10/Dr.Naik_.png'],
 
@@ -128,54 +128,54 @@ const rawFaculty = [
 
   ['Mr. B Suresh Ram', 'Associate Professor', '6053-150409-160045', 'https://cmrcet.ac.in/wp-content/uploads/2026/10/sureshram.png'],
 
-  ['Dr.Y.Ambica', 'Associate Professor', '3665-150416-130858', 'https://cmrcet.ac.in/wp-content/uploads/2026/10/ambica.png'],
+  ['Dr.Y.Ambica', 'Associate Professor', '3665-150416-130858', 'https://cmrcet.ac.in/wp-content/uploads/2026/01/image4.jpeg'],
 
   ['Dr.A.Shiva Kumar', 'Assistant Professor', '1423-150425-160847', 'https://cmrcet.ac.in/wp-content/uploads/2026/10/shiva-ALURI-SHIVA-KUMAR-CSE-ASSISTANT-PROFESSOR.jpeg'],
 
-  ['Dr.Anil Kumar', 'Assistant Professor', '8963-150416-154650', 'https://cmrcet.ac.in/wp-content/uploads/2026/10/J-anil-kumar.png'],
+  ['Dr.Anil Kumar', 'Assistant Professor', '8963-150416-154650', 'https://cmrcet.ac.in/wp-content/uploads/2026/01/image6.jpeg'],
 
   ['Dr.R.Bhargav Ram', 'Assistant Professor', '7446-220705-152334', 'https://cmrcet.ac.in/wp-content/uploads/2026/10/bhargav-ram-Dr-R-Bhargav-Ram-Asst.ProfECE.jpg'],
 
   ['Dr.Md.Mohammad shareef', 'Assistant Professor', '4160-20110-9154740', 'https://cmrcet.ac.in/wp-content/uploads/2026/10/Dr.Md_.Mohammad-shareef.png'],
 
-  ['Mr.K.Sudhakar Reddy', 'Assistant Professor', '5632-160303-171730', 'https://cmrcet.ac.in/wp-content/uploads/2026/10/sudhakarreddy.jpeg'],
+  ['Mr.K.Sudhakar Reddy', 'Assistant Professor', '5632-160303-171730', 'https://cmrcet.ac.in/wp-content/uploads/2026/01/image38.jpeg'],
 
-  ['Ms.V.Manga', 'Assistant Professor', '6100-170106-161341', 'https://cmrcet.ac.in/wp-content/uploads/2026/10/v.manga_.png'],
+  ['Ms.V.Manga', 'Assistant Professor', '6100-170106-161341', 'https://cmrcet.ac.in/wp-content/uploads/2026/01/image15.jpeg'],
 
-  ['Mr.M.Saikiran', 'Assistant Professor', '6502-171204-145354', 'https://cmrcet.ac.in/wp-content/uploads/2026/10/M.SaiKiran.png'],
+  ['Mr.M.Saikiran', 'Assistant Professor', '6502-171204-145354', 'https://cmrcet.ac.in/wp-content/uploads/2026/01/image39.jpeg'],
 
   ['Ms.G.Tulasi Reddy', 'Assistant Professor', '9032-210702-134429', 'https://cmrcet.ac.in/wp-content/uploads/2026/10/Tulasi.png'],
 
-  ['Mr.D.Ranadeep Reddy', 'Assistant Professor', '2554-221214-094949', 'https://cmrcet.ac.in/wp-content/uploads/2026/10/D_Randeep-Reddy.png'],
+  ['Mr.D.Ranadeep Reddy', 'Assistant Professor', '2554-221214-094949', 'https://cmrcet.ac.in/wp-content/uploads/2026/01/image19.jpeg'],
 
-  ['Ms.B.Sujani', 'Assistant Professor', '01150406-173248', 'https://cmrcet.ac.in/wp-content/uploads/2026/10/Sujani.png'],
+  ['Ms.B.Sujani', 'Assistant Professor', '01150406-173248', 'https://cmrcet.ac.in/wp-content/uploads/2026/01/image5.jpeg'],
 
-  ['Ms.SanaAfreen', 'Assistant Professor', '9993-230413-122128', 'https://cmrcet.ac.in/wp-content/uploads/2026/10/Ms.Sana-Afreena.png'],
+  ['Ms.SanaAfreen', 'Assistant Professor', '9993-230413-122128', 'https://cmrcet.ac.in/wp-content/uploads/2026/01/image16.jpeg'],
 
-  ['Mr.Y.Mahendra Reddy', 'Assistant Professor', '7539-230413-123537', 'https://cmrcet.ac.in/wp-content/uploads/2026/10/Y-MAHENDRA-scaled.jpeg'],
+  ['Mr.Y.Mahendra Reddy', 'Assistant Professor', '7539-230413-123537', 'https://cmrcet.ac.in/wp-content/uploads/2026/01/image14.jpeg'],
 
-  ['Ms.K.Navaneetha', 'Assistant Professor', '9807-201123-135245', 'https://cmrcet.ac.in/wp-content/uploads/2026/10/Ms.K.Navaneetha.png'],
+  ['Ms.K.Navaneetha', 'Assistant Professor', '9807-201123-135245', 'https://cmrcet.ac.in/wp-content/uploads/2026/01/image12.jpeg'],
 
-  ['Ms.A.Samatha', 'Assistant Professor', '0969-230413-174914', 'https://cmrcet.ac.in/wp-content/uploads/2026/10/Ms.A.Samatha.png'],
+  ['Ms.A.Samatha', 'Assistant Professor', '0969-230413-174914', 'https://cmrcet.ac.in/wp-content/uploads/2026/01/image20.jpeg'],
 
-  ['Ms.A.Himabindu', 'Assistant Professor', '8143-230616-132802', 'https://cmrcet.ac.in/wp-content/uploads/2026/10/Ms.A.Himabindu.png'],
+  ['Ms.A.Himabindu', 'Assistant Professor', '8143-230616-132802', 'https://cmrcet.ac.in/wp-content/uploads/2026/01/image18.jpeg'],
 
  
-  ['Ms.D.Madhavi', 'Assistant Professor', '2069-231012-153445', 'https://cmrcet.ac.in/wp-content/uploads/2026/10/Ms.A.Himabinduu.png'],
+  ['Ms.D.Madhavi', 'Assistant Professor', '2069-231012-153445', 'https://cmrcet.ac.in/wp-content/uploads/2026/01/image36-212x300.jpeg'],
 
-  ['Ms.K.Prashanthi', 'Assistant Professor', '4066-240208-115837', 'https://cmrcet.ac.in/wp-content/uploads/2026/10/Ms.K.Prashanthi.png'],
+  ['Ms.K.Prashanthi', 'Assistant Professor', '4066-240208-115837', 'https://cmrcet.ac.in/wp-content/uploads/2026/01/image41.jpeg'],
 
-  ['Mr.J.Gangadhar', 'Assistant Professor', '4984-240205-101014', 'https://cmrcet.ac.in/wp-content/uploads/2026/10/Formal-Passport-Portrait-in-Suit.png'],
+  ['Mr.J.Gangadhar', 'Assistant Professor', '4984-240205-101014', 'https://cmrcet.ac.in/wp-content/uploads/2026/01/image29.jpeg'],
 
-  ['Ms.T.Manisha', 'Assistant Professor', '8697-240205-105914', 'https://cmrcet.ac.in/wp-content/uploads/2026/01/image28-300x186.jpeg'],
+  ['Ms.T.Manisha', 'Assistant Professor', '8697-240205-105914', 'https://cmrcet.ac.in/wp-content/uploads/2026/01/image44.jpeg'],
 
   ['Mr.D.Dhanunjay', 'M.Tech Programmers', '7753-2402-0718-1354', 'https://cmrcet.ac.in/wp-content/uploads/2026/01/image32-300x138.jpeg'],
 
-  ['Mr.S.Shekar Reddy', 'Assistant Professor', '5831-170106-151214', 'https://cmrcet.ac.in/wp-content/uploads/2026/01/image20.jpeg'],
+  ['Mr.S.Shekar Reddy', 'Assistant Professor', '5831-170106-151214', 'https://cmrcet.ac.in/wp-content/uploads/2026/01/image40.jpeg'],
 
   ['Ms.Akula Spandana', 'Assistant Professor', '6100-180419-004837', 'https://cmrcet.ac.in/wp-content/uploads/2026/01/image19.jpeg'],
 
-  ['Mrs.M.Anitha', 'Assistant Professor', '2818-240214-141910', 'https://cmrcet.ac.in/wp-content/uploads/2026/01/image21.jpeg'],
+  ['Mrs.M.Anitha', 'Assistant Professor', '2818-240214-141910', 'https://cmrcet.ac.in/wp-content/uploads/2026/01/image23.jpeg'],
 
   ['Mr. K.P. Senthil', 'Assistant Professor', '1621-240904-221651', 'https://cmrcet.ac.in/wp-content/uploads/2026/01/image29.jpeg'],
 
@@ -183,29 +183,29 @@ const rawFaculty = [
 
   ['Mrs.CH.Priyanka', 'Assistant Professor', '9894-161228-100126', 'https://cmrcet.ac.in/wp-content/uploads/2026/01/image8.jpeg'],
 
-  ['Ms.Y.Sri Hemalatha', 'Assistant Professor', '6504-240205-123250', 'https://cmrcet.ac.in/wp-content/uploads/2026/01/image23.jpeg'],
+  ['Ms.Y.Sri Hemalatha', 'Assistant Professor', '6504-240205-123250', 'https://cmrcet.ac.in/wp-content/uploads/2026/01/image42.jpeg'],
 
-  ['Ms.Kumari Anjali', 'Assistant Professor', '7294-230413-142915', 'https://cmrcet.ac.in/wp-content/uploads/2026/01/image26.jpeg'],
+  ['Ms.Kumari Anjali', 'Assistant Professor', '7294-230413-142915', 'https://cmrcet.ac.in/wp-content/uploads/2026/01/image27.jpeg'],
 
   ['Mr.D.Parvateeswara Rao', 'Assistant Professor', '9280-150407-230810', 'https://cmrcet.ac.in/wp-content/uploads/2026/01/image7.jpeg'],
 
-  ['Mr.Cholleti Sai Krishna', 'Assistant Professor', '3269-250122-114938', 'https://cmrcet.ac.in/wp-content/uploads/2026/01/image42.jpeg'],
+  ['Mr.Cholleti Sai Krishna', 'Assistant Professor', '3269-250122-114938', 'https://cmrcet.ac.in/wp-content/uploads/2026/01/image26.jpeg'],
 
-  ['Mrs.Sakina Hazrat Sayyed', 'Assistant Professor', '9552-230606-174240', 'https://cmrcet.ac.in/wp-content/uploads/2026/01/image41.jpeg'],
+  ['Mrs.Sakina Hazrat Sayyed', 'Assistant Professor', '9552-230606-174240', 'https://cmrcet.ac.in/wp-content/uploads/2026/01/image43.jpeg'],
 
-  ['Ms.N.Akhilandeshwari', 'Assistant Professor', '6842-200228-152929', 'https://cmrcet.ac.in/wp-content/uploads/2026/01/image43.jpeg'],
+  ['Ms.N.Akhilandeshwari', 'Assistant Professor', '6842-200228-152929', 'https://cmrcet.ac.in/wp-content/uploads/2026/01/image28.jpeg'],
 
-  ['Ms.Ruquia Taha Khatoon', 'Assistant Professor', '0223-230406-102721', 'https://cmrcet.ac.in/wp-content/uploads/2026/01/image44.jpeg'],
+  ['Ms.Ruquia Taha Khatoon', 'Assistant Professor', '0223-230406-102721', 'https://cmrcet.ac.in/wp-content/uploads/2026/01/image46-242x300.jpeg'],
 
-  ['Mr.G.Mallikarjun', 'Assistant Professor', '7563-170521-125153', 'https://cmrcet.ac.in/wp-content/uploads/2026/01/image45.jpeg'],
+  ['Mr.G.Mallikarjun', 'Assistant Professor', '7563-170521-125153', 'https://cmrcet.ac.in/wp-content/uploads/2026/01/image47.jpeg'],
 
   ['Ms.Aadya Ranjan', 'Assistant Professor', '5139-250528-125352', 'https://cmrcet.ac.in/wp-content/uploads/2026/01/image47.jpeg'],
 
   ['Mrs.Racha Nandini', 'M.Tech Programmers', '9306-160316-143433', 'https://cmrcet.ac.in/wp-content/uploads/2026/01/image52.jpeg'],
 
-  ['Mrs.P.R.Prathyusha', 'Assistant Professor', '2628-230413-133636', 'https://cmrcet.ac.in/wp-content/uploads/2026/10/Prathyusha.png'],
+  ['Mrs.P.R.Prathyusha', 'Assistant Professor', '2628-230413-133636', 'https://cmrcet.ac.in/wp-content/uploads/2026/01/image45.jpeg'],
 
-  ['Mrs.Manjula', 'Assistant Professor', '5748-230413-140423', 'https://cmrcet.ac.in/wp-content/uploads/2026/01/image46-242x300.jpeg'],
+  ['Mrs.Manjula', 'Assistant Professor', '5748-230413-140423', 'https://cmrcet.ac.in/wp-content/uploads/2026/01/image49.jpeg'],
 
   ['Mrs.R.Nikhitha', 'Assistant Professor', '5089-250218-095100', 'https://cmrcet.ac.in/wp-content/uploads/2026/01/image49.jpeg'],
 
