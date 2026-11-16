@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Faculty Directory | CSE AI & ML</title><link rel="icon" href="assets/cmr-logo.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"></head>
+<body>
+  <div class="announcement"><span class="pulse-dot"></span> CMR CSE AI & ML • Faculty Learning Portal <span class="announcement-note">Search faculty, subjects & academic areas</span></div>
+  <header class="site-header"><div class="container nav-wrap"><a class="brand" href="index.html" aria-label="CMR CSE AI & ML Faculty Learning Portal"><span class="brand-logo-wrap"><img src="assets/cmr-logo.png" alt="CMR College of Engineering & Technology"></span><span class="brand-copy"><strong>Department of Computer Science &amp; Engineering</strong><span class="brand-branch">Artificial Intelligence &amp; Machine Learning (AI &amp; ML)</span><small>Faculty Learning Portal</small></span></a><nav class="nav-links"><a href="index.html">Home</a><a class="active" href="faculty.html">Faculty</a><a href="faculty.html#resources">Resources</a><a href="index.html#about">About</a></nav><button class="menu-btn" data-menu>☰</button></div><div class="mobile-nav" data-mobile-nav><a href="index.html">Home</a><a href="faculty.html">Faculty</a><a href="#resources">Resources</a><a href="index.html#about">About</a></div></header>
+  <main>
+    <section class="page-hero section-pad"><div class="container"><span class="kicker">FACULTY DIRECTORY</span><h1>Meet the academic team.</h1><p>Explore faculty profiles, expertise and the learning resources attached to each profile.</p><div class="stats-row"><span><strong id="allFacultyCount">55</strong> profiles</span><span><strong>12</strong> subject areas</span><span><strong>Open</strong> access to learning resources</span></div></div></section>
+    <section class="section-pad faculty-browser"><div class="container">
+      <div class="toolbar"><div class="search-box"><span>⌕</span><input id="facultySearch" type="search" placeholder="Search by name, subject or designation..." autocomplete="off"></div><select id="designationFilter"><option value="all">All designations</option></select><select id="subjectFilter"><option value="all">All subjects</option></select></div>
+      <div id="facultyGrid" class="faculty-grid large-grid"></div>
+      <div id="emptyFaculty" class="empty-state" hidden><div class="empty-icon">⌕</div><h3>No faculty found</h3><p>Try another name, designation or subject.</p></div>
+    </div></section>
+    <section id="resources" class="section-pad alt-section"><div class="container"><div class="section-heading"><div><span class="kicker">RESOURCE MODEL</span><h2>Every profile can become a learning shelf.</h2></div><p>The public portal is designed for simple discovery — browse faculty profiles and explore the academic resource areas attached to each profile.</p></div><div class="resource-model-grid"><div class="model-card"><span>01</span><h3>Recorded Classes</h3><p>Videos grouped by unit, subject and date.</p></div><div class="model-card"><span>02</span><h3>E-Notes</h3><p>PDFs, slides and reading material attached to the right faculty.</p></div><div class="model-card"><span>03</span><h3>Continuous Updates</h3><p>New resources appear automatically after a faculty member publishes them.</p></div></div></div></section>
+  </main>
+  <footer class="site-footer"><div class="container footer-bottom"><span>© 2026 CMR CSE AI & ML Faculty Learning Portal</span><a href="index.html">Back to home ↑</a></div></footer>
+<script src="data.js?v=20261008"></script><script src="app.js?v=static-final"></script>
+</body>
+</html>
