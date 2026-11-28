@@ -26,21 +26,8 @@
     "active": true
   },
   {
-    "id": "faculty-003",
-    "order": 3,
-    "name": "Dr.E.V.N.Jyothi",
-    "designation": "Associate Professor",
-    "qualification": "",
-    "department": "CSE (Artificial Intelligence & Machine Learning)",
-    "jntuId": "5163-160313-171754",
-    "subjects": [],
-    "image": "/assets/faculty/faculty-003.jpeg",
-    "bio": "Dr.E.V.N.Jyothi serves as Associate Professor in the Department of Computer Science & Engineering (Artificial Intelligence & Machine Learning) at CMR College of Engineering & Technology, Hyderabad.",
-    "active": true
-  },
-  {
     "id": "faculty-004",
-    "order": 4,
+    "order": 3,
     "name": "Dr.Y.Ambica",
     "designation": "Associate Professor",
     "qualification": "",
@@ -49,6 +36,19 @@
     "subjects": [],
     "image": "/assets/faculty/faculty-004.jpeg",
     "bio": "Dr.Y.Ambica serves as Associate Professor in the Department of Computer Science & Engineering (Artificial Intelligence & Machine Learning) at CMR College of Engineering & Technology, Hyderabad.",
+    "active": true
+  },
+  {
+    "id": "faculty-003",
+    "order": 4,
+    "name": "Dr.E.V.N.Jyothi",
+    "designation": "Associate Professor",
+    "qualification": "",
+    "department": "CSE (Artificial Intelligence & Machine Learning)",
+    "jntuId": "5163-160313-171754",
+    "subjects": [],
+    "image": "/assets/faculty/faculty-003.jpeg",
+    "bio": "Dr.E.V.N.Jyothi serves as Associate Professor in the Department of Computer Science & Engineering (Artificial Intelligence & Machine Learning) at CMR College of Engineering & Technology, Hyderabad.",
     "active": true
   },
   {
