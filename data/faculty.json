@@ -117,19 +117,6 @@
     "active": true
   },
   {
-    "id": "faculty-010",
-    "order": 10,
-    "name": "Ms.K.Anusha",
-    "designation": "Assistant Professor",
-    "qualification": "",
-    "department": "CSE (Artificial Intelligence & Machine Learning)",
-    "jntuId": "6641-150418-231038",
-    "subjects": [],
-    "image": "/assets/faculty/faculty-010.jpeg",
-    "bio": "Ms.K.Anusha serves as Assistant Professor in the Department of Computer Science & Engineering (Artificial Intelligence & Machine Learning) at CMR College of Engineering & Technology, Hyderabad.",
-    "active": true
-  },
-  {
     "id": "faculty-011",
     "order": 11,
     "name": "Mrs.CH.Priyanka",
