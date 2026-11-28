@@ -1,1 +1,19 @@
-[]
+[
+  {
+    "id": "rec-5721183b-b487-4072-bdc1-25b64f4b1e7f",
+    "facultyId": "faculty-004",
+    "teacherUserId": "teacher-80024f7d-6f8f-47b5-af85-f2d8768e57bb",
+    "title": "FIles introduction",
+    "subject": "PPS",
+    "unit": "unit-5",
+    "topic": "",
+    "academicYear": "",
+    "recordingDate": "2026-11-28",
+    "archiveUrl": "https://archive.org/details/pps_20261128",
+    "archiveId": "pps_20261128",
+    "embedUrl": "https://archive.org/embed/pps_20261128",
+    "status": "published",
+    "createdAt": "2026-11-28T09:14:27.252Z",
+    "updatedAt": "2026-11-28T09:14:27.252Z"
+  }
+]
