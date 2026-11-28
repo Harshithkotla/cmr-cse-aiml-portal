@@ -1,20 +1,7 @@
 [
   {
-    "id": "faculty-001",
-    "order": 1,
-    "name": "Dr.T.Bhaskar",
-    "designation": "Associate Professor",
-    "qualification": "",
-    "department": "CSE (Artificial Intelligence & Machine Learning)",
-    "jntuId": "8999-210706-160423",
-    "subjects": [],
-    "image": "/assets/faculty/faculty-001.jpeg",
-    "bio": "Dr.T.Bhaskar serves as Associate Professor in the Department of Computer Science & Engineering (Artificial Intelligence & Machine Learning) at CMR College of Engineering & Technology, Hyderabad.",
-    "active": true
-  },
-  {
     "id": "faculty-002",
-    "order": 2,
+    "order": 1,
     "name": "Dr.S.Kirubakaran",
     "designation": "Professor",
     "qualification": "",
@@ -23,6 +10,19 @@
     "subjects": [],
     "image": "/assets/faculty/faculty-002.png",
     "bio": "Dr.S.Kirubakaran serves as Professor in the Department of Computer Science & Engineering (Artificial Intelligence & Machine Learning) at CMR College of Engineering & Technology, Hyderabad.",
+    "active": true
+  },
+  {
+    "id": "faculty-001",
+    "order": 2,
+    "name": "Dr.T.Bhaskar",
+    "designation": "Associate Professor",
+    "qualification": "",
+    "department": "CSE (Artificial Intelligence & Machine Learning)",
+    "jntuId": "8999-210706-160423",
+    "subjects": [],
+    "image": "/assets/faculty/faculty-001.jpeg",
+    "bio": "Dr.T.Bhaskar serves as Associate Professor in the Department of Computer Science & Engineering (Artificial Intelligence & Machine Learning) at CMR College of Engineering & Technology, Hyderabad.",
     "active": true
   },
   {
@@ -118,7 +118,7 @@
   },
   {
     "id": "faculty-011",
-    "order": 11,
+    "order": 10,
     "name": "Mrs.CH.Priyanka",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -131,7 +131,7 @@
   },
   {
     "id": "faculty-012",
-    "order": 12,
+    "order": 11,
     "name": "Mr.P.Devendra Babu",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -144,7 +144,7 @@
   },
   {
     "id": "faculty-013",
-    "order": 13,
+    "order": 12,
     "name": "Ms.R.Vijetha",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -157,7 +157,7 @@
   },
   {
     "id": "faculty-014",
-    "order": 14,
+    "order": 13,
     "name": "Ms.K.Navaneetha",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -170,7 +170,7 @@
   },
   {
     "id": "faculty-015",
-    "order": 15,
+    "order": 14,
     "name": "Ms.V.Manga",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -183,7 +183,7 @@
   },
   {
     "id": "faculty-016",
-    "order": 16,
+    "order": 15,
     "name": "Ms.SanaAfreen",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -196,7 +196,7 @@
   },
   {
     "id": "faculty-017",
-    "order": 17,
+    "order": 16,
     "name": "Mr.MD.TanweerAlam",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -209,7 +209,7 @@
   },
   {
     "id": "faculty-018",
-    "order": 18,
+    "order": 17,
     "name": "Ms.A.Himabindu",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -222,7 +222,7 @@
   },
   {
     "id": "faculty-019",
-    "order": 19,
+    "order": 18,
     "name": "Ms.D.Madhavi",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -235,7 +235,7 @@
   },
   {
     "id": "faculty-020",
-    "order": 20,
+    "order": 19,
     "name": "Mr.M.Saikiran",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -248,7 +248,7 @@
   },
   {
     "id": "faculty-021",
-    "order": 21,
+    "order": 20,
     "name": "Mr.D.Ranadeep Reddy",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -261,7 +261,7 @@
   },
   {
     "id": "faculty-022",
-    "order": 22,
+    "order": 21,
     "name": "Mrs.A.Spandana",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -274,7 +274,7 @@
   },
   {
     "id": "faculty-023",
-    "order": 23,
+    "order": 22,
     "name": "Mr.A.Shekar Reddy",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -287,7 +287,7 @@
   },
   {
     "id": "faculty-024",
-    "order": 24,
+    "order": 23,
     "name": "Mrs.M.Anitha",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -300,7 +300,7 @@
   },
   {
     "id": "faculty-025",
-    "order": 25,
+    "order": 24,
     "name": "Ms.K.Prashanthi",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -313,7 +313,7 @@
   },
   {
     "id": "faculty-026",
-    "order": 26,
+    "order": 25,
     "name": "Mrs.SriHemalatha",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -326,7 +326,7 @@
   },
   {
     "id": "faculty-027",
-    "order": 27,
+    "order": 26,
     "name": "Mrs.Ankitha",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -339,7 +339,7 @@
   },
   {
     "id": "faculty-028",
-    "order": 28,
+    "order": 27,
     "name": "Mr.Mukthadhar",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -352,7 +352,7 @@
   },
   {
     "id": "faculty-029",
-    "order": 29,
+    "order": 28,
     "name": "Mrs.Sakina Hazrat Sayyed",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -365,7 +365,7 @@
   },
   {
     "id": "faculty-030",
-    "order": 30,
+    "order": 29,
     "name": "Mrs.Asma",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -378,7 +378,7 @@
   },
   {
     "id": "faculty-031",
-    "order": 31,
+    "order": 30,
     "name": "Mr.Sai Krishna",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -391,7 +391,7 @@
   },
   {
     "id": "faculty-032",
-    "order": 32,
+    "order": 31,
     "name": "Ms.N.Akhilandeshwari",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -404,7 +404,7 @@
   },
   {
     "id": "faculty-033",
-    "order": 33,
+    "order": 32,
     "name": "Ms.KumariAnjali",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -417,7 +417,7 @@
   },
   {
     "id": "faculty-034",
-    "order": 34,
+    "order": 33,
     "name": "Ms.T.Manisha",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -430,7 +430,7 @@
   },
   {
     "id": "faculty-035",
-    "order": 35,
+    "order": 34,
     "name": "Mrs.P.R.Prathyusha",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -443,7 +443,7 @@
   },
   {
     "id": "faculty-036",
-    "order": 36,
+    "order": 35,
     "name": "Mrs.Ruquia Taha",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -456,7 +456,7 @@
   },
   {
     "id": "faculty-037",
-    "order": 37,
+    "order": 36,
     "name": "Mr.G.Mallikarjun",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -469,7 +469,7 @@
   },
   {
     "id": "faculty-038",
-    "order": 38,
+    "order": 37,
     "name": "Mrs.Manjula",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -482,7 +482,7 @@
   },
   {
     "id": "faculty-039",
-    "order": 39,
+    "order": 38,
     "name": "Ms.Aadya Ranjan",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -495,7 +495,7 @@
   },
   {
     "id": "faculty-040",
-    "order": 40,
+    "order": 39,
     "name": "Mrs.V.Prathyusha",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -508,7 +508,7 @@
   },
   {
     "id": "faculty-041",
-    "order": 41,
+    "order": 40,
     "name": "Mrs.R.Nikhitha",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -521,7 +521,7 @@
   },
   {
     "id": "faculty-042",
-    "order": 42,
+    "order": 41,
     "name": "Mrs.J.Spandana",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -534,7 +534,7 @@
   },
   {
     "id": "faculty-043",
-    "order": 43,
+    "order": 42,
     "name": "Mr.B.Bharath",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -547,7 +547,7 @@
   },
   {
     "id": "faculty-044",
-    "order": 44,
+    "order": 43,
     "name": "Ms.A.Samatha",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -560,7 +560,7 @@
   },
   {
     "id": "faculty-045",
-    "order": 45,
+    "order": 44,
     "name": "Ms.B.Akhila",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -573,7 +573,7 @@
   },
   {
     "id": "faculty-046",
-    "order": 46,
+    "order": 45,
     "name": "Ms.P.Tulasi Reddy",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -586,7 +586,7 @@
   },
   {
     "id": "faculty-047",
-    "order": 47,
+    "order": 46,
     "name": "Mr. KP Senthil",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -599,7 +599,7 @@
   },
   {
     "id": "faculty-048",
-    "order": 48,
+    "order": 47,
     "name": "Mr.Naushad alam",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -612,7 +612,7 @@
   },
   {
     "id": "faculty-049",
-    "order": 49,
+    "order": 48,
     "name": "Mr.M.NareshaBabu",
     "designation": "M.Tech Programmers",
     "qualification": "",
@@ -625,7 +625,7 @@
   },
   {
     "id": "faculty-050",
-    "order": 50,
+    "order": 49,
     "name": "Mr.D.Dhanunjay",
     "designation": "M.Tech Programmers",
     "qualification": "",
@@ -638,7 +638,7 @@
   },
   {
     "id": "faculty-051",
-    "order": 51,
+    "order": 50,
     "name": "Mr.J.Gangadhar",
     "designation": "M.Tech Programmers",
     "qualification": "",
@@ -651,7 +651,7 @@
   },
   {
     "id": "faculty-052",
-    "order": 52,
+    "order": 51,
     "name": "Mrs.Racha Nandini",
     "designation": "M.Tech Programmers",
     "qualification": "",
@@ -664,7 +664,7 @@
   },
   {
     "id": "faculty-053",
-    "order": 53,
+    "order": 52,
     "name": "Mrs.ShaikSilarbi",
     "designation": "M.Tech Programmers",
     "qualification": "",
@@ -677,7 +677,7 @@
   },
   {
     "id": "faculty-054",
-    "order": 54,
+    "order": 53,
     "name": "Mrs.Archana",
     "designation": "M.Tech Programmers",
     "qualification": "",
@@ -690,7 +690,7 @@
   },
   {
     "id": "faculty-055",
-    "order": 55,
+    "order": 54,
     "name": "Mr.S.Shekar",
     "designation": "Programmer",
     "qualification": "",
@@ -703,7 +703,7 @@
   },
   {
     "id": "faculty-056",
-    "order": 56,
+    "order": 55,
     "name": "Mrs.Ch.Geetha Madhuri",
     "designation": "Programmer",
     "qualification": "",
@@ -716,7 +716,7 @@
   },
   {
     "id": "faculty-057",
-    "order": 57,
+    "order": 56,
     "name": "Mrs.E.Nagendra Mani",
     "designation": "Programmer",
     "qualification": "",
