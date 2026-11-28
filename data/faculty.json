@@ -52,21 +52,8 @@
     "active": true
   },
   {
-    "id": "faculty-003",
-    "order": 5,
-    "name": "Dr.E.V.N.Jyothi",
-    "designation": "Associate Professor",
-    "qualification": "",
-    "department": "CSE (Artificial Intelligence & Machine Learning)",
-    "jntuId": "5163-160313-171754",
-    "subjects": [],
-    "image": "/assets/faculty/faculty-003.jpeg",
-    "bio": "Dr.E.V.N.Jyothi serves as Associate Professor in the Department of Computer Science & Engineering (Artificial Intelligence & Machine Learning) at CMR College of Engineering & Technology, Hyderabad.",
-    "active": true
-  },
-  {
     "id": "faculty-006",
-    "order": 6,
+    "order": 5,
     "name": "Mr.K.Sudhakar Reddy",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -75,6 +62,19 @@
     "subjects": [],
     "image": "/assets/faculty/faculty-006.jpeg",
     "bio": "Mr.K.Sudhakar Reddy serves as Assistant Professor in the Department of Computer Science & Engineering (Artificial Intelligence & Machine Learning) at CMR College of Engineering & Technology, Hyderabad.",
+    "active": true
+  },
+  {
+    "id": "faculty-003",
+    "order": 6,
+    "name": "Dr.E.V.N.Jyothi",
+    "designation": "Associate Professor",
+    "qualification": "",
+    "department": "CSE (Artificial Intelligence & Machine Learning)",
+    "jntuId": "5163-160313-171754",
+    "subjects": [],
+    "image": "/assets/faculty/faculty-003.jpeg",
+    "bio": "Dr.E.V.N.Jyothi serves as Associate Professor in the Department of Computer Science & Engineering (Artificial Intelligence & Machine Learning) at CMR College of Engineering & Technology, Hyderabad.",
     "active": true
   },
   {
