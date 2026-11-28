@@ -1,1 +1,19 @@
-[]
+[
+  {
+    "id": "rec-d0b52710-28c8-45da-8298-0203438a38ad",
+    "facultyId": "faculty-044",
+    "teacherUserId": "teacher-bb3cb2ba-ed79-4948-9b56-750676e9be14",
+    "title": "testing",
+    "subject": "testing",
+    "unit": "",
+    "topic": "",
+    "academicYear": "",
+    "recordingDate": "2026-11-28",
+    "archiveUrl": "https://archive.org/details/whats-app-video-2026-11-28-at-11.53.37-am",
+    "archiveId": "whats-app-video-2026-11-28-at-11.53.37-am",
+    "embedUrl": "https://archive.org/embed/whats-app-video-2026-11-28-at-11.53.37-am",
+    "status": "published",
+    "createdAt": "2026-11-28T06:53:46.874Z",
+    "updatedAt": "2026-11-28T06:53:46.874Z"
+  }
+]
