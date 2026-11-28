@@ -18,6 +18,9 @@ export default async function handler(req: Request, _ctx: Context): Promise<Resp
   if (!session || session.role !== 'teacher') {
     return json({ error: 'Unauthorized' }, 401);
   }
+  if (session.mustChangePassword) {
+    return json({ error: 'Password change required before accessing teacher dashboard.', code: 'MUST_CHANGE_PASSWORD' }, 403);
+  }
 
   const url = new URL(req.url);
   const rawSegments = url.pathname.split('/').filter(Boolean);

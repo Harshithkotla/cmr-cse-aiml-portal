@@ -10,6 +10,7 @@ export interface SessionPayload {
   role: 'admin' | 'teacher';
   facultyId?: string;
   email?: string;
+  mustChangePassword?: boolean;
   exp: number;
 }
 

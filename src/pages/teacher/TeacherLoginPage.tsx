@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import { Eye, EyeOff, AlertCircle, GraduationCap } from 'lucide-react';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
+import { Eye, EyeOff, AlertCircle, CheckCircle2, GraduationCap } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 
 export default function TeacherLoginPage() {
   const { user, login, loading } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const flashMessage = (location.state as { message?: string } | null)?.message ?? '';
 
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -13,7 +15,9 @@ export default function TeacherLoginPage() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (user?.role === 'teacher') navigate('/teacher', { replace: true });
+    if (user?.role === 'teacher') {
+      navigate(user.mustChangePassword ? '/teacher/change-password' : '/teacher', { replace: true });
+    }
     if (user?.role === 'admin') navigate('/admin', { replace: true });
   }, [user, navigate]);
 
@@ -22,7 +26,6 @@ export default function TeacherLoginPage() {
     setError('');
     try {
       await login(username.trim(), password, 'teacher');
-      navigate('/teacher', { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login failed. Check your credentials.');
     }
@@ -47,6 +50,13 @@ export default function TeacherLoginPage() {
         </div>
 
         <form onSubmit={handleSubmit} className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 space-y-4">
+          {flashMessage && !error && (
+            <div className="flex items-start gap-2 bg-cmr-green-50 border border-cmr-green/30 rounded-xl p-3 text-sm text-cmr-green-700">
+              <CheckCircle2 size={16} className="shrink-0 mt-0.5" />
+              {flashMessage}
+            </div>
+          )}
+
           {error && (
             <div className="flex items-start gap-2 bg-red-50 border border-red-200 rounded-xl p-3 text-sm text-red-700">
               <AlertCircle size={15} className="shrink-0 mt-0.5" />

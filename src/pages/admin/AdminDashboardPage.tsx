@@ -9,6 +9,7 @@ import { useData } from '../../contexts/DataContext';
 import FacultyAvatar from '../../components/ui/FacultyAvatar';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import ErrorMessage from '../../components/ui/ErrorMessage';
+import BulkCreateTeachersModal from '../../components/admin/BulkCreateTeachersModal';
 import type { FacultyMember, ClassRecording, TeacherAccount } from '../../types/portal';
 
 type Tab = 'faculty' | 'teachers' | 'recordings';
@@ -288,6 +289,7 @@ export default function AdminDashboardPage() {
   const [editingFaculty, setEditingFaculty] = useState<FacultyMember | null>(null);
   const [showTeacherForm, setShowTeacherForm] = useState(false);
   const [editingTeacher, setEditingTeacher] = useState<TeacherAccount | null>(null);
+  const [showBulkModal, setShowBulkModal] = useState(false);
   const [confirm, setConfirm] = useState<{ message: string; checkboxLabel?: string; onConfirm: (checked: boolean) => void } | null>(null);
   const [toast, setToast] = useState('');
 
@@ -450,6 +452,18 @@ export default function AdminDashboardPage() {
         />
       )}
 
+      {showBulkModal && (
+        <BulkCreateTeachersModal
+          faculty={data.faculty}
+          existingTeachers={data.teachers}
+          onClose={() => setShowBulkModal(false)}
+          onSuccess={count => {
+            if (count > 0) showToast(`Created ${count} teacher account(s).`);
+            fetchData();
+          }}
+        />
+      )}
+
       {toast && (
         <div className="fixed top-4 right-4 z-50 bg-emerald-700 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2">
           <Check size={15} /> {toast}
@@ -594,14 +608,22 @@ export default function AdminDashboardPage() {
                 {/* TEACHERS TAB */}
                 {tab === 'teachers' && (
                   <div>
-                    <div className="flex items-center justify-between mb-5">
+                    <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
                       <h2 className="font-semibold text-navy-950 font-display">Teacher Accounts ({data.teachers.length})</h2>
-                      <button
-                        onClick={() => { setEditingTeacher(null); setShowTeacherForm(true); }}
-                        className="inline-flex items-center gap-1.5 bg-navy-950 text-white text-xs font-semibold px-3 py-2 rounded-xl hover:bg-navy-800 transition-colors"
-                      >
-                        <UserPlus size={13} /> New Account
-                      </button>
+                      <div className="flex items-center gap-2">
+                        <button
+                          onClick={() => setShowBulkModal(true)}
+                          className="inline-flex items-center gap-1.5 bg-cmr-orange hover:bg-cmr-orange-600 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition-colors"
+                        >
+                          <Users size={13} /> Bulk Create Accounts
+                        </button>
+                        <button
+                          onClick={() => { setEditingTeacher(null); setShowTeacherForm(true); }}
+                          className="inline-flex items-center gap-1.5 bg-navy-950 text-white text-xs font-semibold px-3 py-2 rounded-xl hover:bg-navy-800 transition-colors"
+                        >
+                          <UserPlus size={13} /> New Account
+                        </button>
+                      </div>
                     </div>
 
                     {showTeacherForm && (

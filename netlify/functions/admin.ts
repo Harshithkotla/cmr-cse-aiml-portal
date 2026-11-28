@@ -3,6 +3,7 @@ import { getSessionFromRequest } from './_lib/crypto';
 import { readRepoJson, updateRepoJson, uploadFacultyImageToRepo } from './_lib/github';
 import type { FacultyMember, ClassRecording, TeacherAccount } from '../../src/types/portal';
 import { hashPassword } from './_lib/crypto';
+import { generateBaseUsername, resolveUniqueUsername } from './_lib/username';
 import crypto from 'node:crypto';
 
 function json(data: unknown, status = 200): Response {
@@ -154,6 +155,99 @@ export default async function handler(req: Request, _ctx: Context): Promise<Resp
   // --- TEACHER routes ---
   if (segments[2] === 'teachers') {
     const teacherId = segments[3];
+
+    // POST /api/admin/teachers/bulk — bulk create teacher accounts
+    if (method === 'POST' && teacherId === 'bulk') {
+      let body: {
+        facultyIds?: string[];
+        temporaryPassword?: string;
+        autoGenerateUsernames?: boolean;
+        usernames?: Record<string, string>;
+      };
+      try { body = await req.json(); } catch { return json({ error: 'Invalid body' }, 400); }
+
+      const facultyIds = Array.isArray(body.facultyIds)
+        ? [...new Set(body.facultyIds.map(id => String(id).trim()).filter(Boolean))]
+        : [];
+      const temporaryPassword = String(body.temporaryPassword ?? '');
+      const autoGenerate = body.autoGenerateUsernames !== false;
+
+      if (facultyIds.length === 0) {
+        return json({ error: 'Select at least one faculty member.' }, 400);
+      }
+      if (temporaryPassword.length < 8) {
+        return json({ error: 'Temporary password must be at least 8 characters.' }, 400);
+      }
+
+      const { data: allFaculty } = await readRepoJson<FacultyMember[]>('faculty.json');
+      const facultyMap = new Map(allFaculty.map(f => [f.id, f]));
+
+      const created: { id: string; username: string; name: string; facultyId: string }[] = [];
+      const failed: { facultyId: string; name?: string; reason: string }[] = [];
+
+      const result = await updateRepoJson<(TeacherAccount & { passwordHash?: string })[]>(
+        'users.json',
+        current => {
+          const existingFacultyIds = new Set(current.map(u => u.facultyId));
+          const takenUsernames = new Set(current.map(u => u.username.toLowerCase()));
+          const next = [...current];
+          const now = new Date().toISOString();
+
+          for (const fid of facultyIds) {
+            const fac = facultyMap.get(fid);
+            if (!fac) {
+              failed.push({ facultyId: fid, reason: 'Faculty profile not found' });
+              continue;
+            }
+            if (existingFacultyIds.has(fid)) {
+              failed.push({ facultyId: fid, name: fac.name, reason: 'Account already exists for this faculty profile' });
+              continue;
+            }
+
+            let username = '';
+            if (autoGenerate) {
+              const base = generateBaseUsername(fac.name);
+              username = resolveUniqueUsername(base, takenUsernames);
+            } else {
+              const rawCustom = String(body.usernames?.[fid] ?? '').trim().toLowerCase();
+              const cleanCustom = rawCustom.replace(/[^a-z0-9._-]/g, '');
+              if (!cleanCustom || cleanCustom.length < 3) {
+                failed.push({ facultyId: fid, name: fac.name, reason: 'Invalid username (min 3 characters)' });
+                continue;
+              }
+              if (takenUsernames.has(cleanCustom)) {
+                failed.push({ facultyId: fid, name: fac.name, reason: `Username "${cleanCustom}" is already taken` });
+                continue;
+              }
+              takenUsernames.add(cleanCustom);
+              username = cleanCustom;
+            }
+
+            const id = `teacher-${crypto.randomUUID()}`;
+            const account: TeacherAccount & { passwordHash: string } = {
+              id,
+              username,
+              name: fac.name,
+              email: '',
+              facultyId: fid,
+              active: true,
+              mustChangePassword: true,
+              createdAt: now,
+              updatedAt: now,
+              passwordHash: hashPassword(temporaryPassword),
+            };
+            next.push(account);
+            existingFacultyIds.add(fid);
+            created.push({ id, username, name: fac.name, facultyId: fid });
+          }
+
+          return next;
+        },
+        `Bulk create ${facultyIds.length} teacher account(s)`
+      );
+
+      return json({ ok: true, created, failed, source: result.source });
+    }
 
     // POST /api/admin/teachers — create
     if (method === 'POST' && !teacherId) {

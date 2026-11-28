@@ -14,7 +14,7 @@ export default function ProtectedRoute({ children, role }: Props) {
 
   if (initializing) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+      <div className="min-h-screen flex items-center justify-center bg-ivory">
         <LoadingSpinner message="Verifying session…" />
       </div>
     );
@@ -26,6 +26,13 @@ export default function ProtectedRoute({ children, role }: Props) {
   }
   if (user.role !== role) {
     return <Navigate to="/" replace />;
+  }
+  if (
+    role === 'teacher' &&
+    user.mustChangePassword &&
+    location.pathname !== '/teacher/change-password'
+  ) {
+    return <Navigate to="/teacher/change-password" replace />;
   }
   return <>{children}</>;
 }

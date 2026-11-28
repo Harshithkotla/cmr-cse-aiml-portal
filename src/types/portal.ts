@@ -60,6 +60,7 @@ export interface TeacherAccount {
   email: string;
   facultyId: string;
   active: boolean;
+  mustChangePassword?: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -71,6 +72,7 @@ export interface AuthUser {
   role: 'admin' | 'teacher';
   facultyId?: string;
   email?: string;
+  mustChangePassword?: boolean;
 }
 
 export interface PublicPortalData {

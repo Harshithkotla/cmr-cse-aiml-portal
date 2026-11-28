@@ -17,6 +17,7 @@ import AdminDashboardPage from './pages/admin/AdminDashboardPage';
 // Teacher pages
 import TeacherLoginPage from './pages/teacher/TeacherLoginPage';
 import TeacherDashboardPage from './pages/teacher/TeacherDashboardPage';
+import ChangePasswordPage from './pages/teacher/ChangePasswordPage';
 
 export default function App() {
   return (
@@ -44,6 +45,14 @@ export default function App() {
 
               {/* Teacher */}
               <Route path="/teacher/login" element={<TeacherLoginPage />} />
+              <Route
+                path="/teacher/change-password"
+                element={
+                  <ProtectedRoute role="teacher">
+                    <ChangePasswordPage />
+                  </ProtectedRoute>
+                }
+              />
               <Route
                 path="/teacher"
                 element={

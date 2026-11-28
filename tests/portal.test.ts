@@ -4,6 +4,7 @@ import path from 'node:path';
 import type { Context } from '@netlify/functions';
 import { validateArchiveUrl as validateFrontendArchive } from '../src/utils/archive';
 import { validateArchiveUrl as validateBackendArchive } from '../netlify/functions/_lib/archive';
+import { generateBaseUsername, resolveUniqueUsername } from '../src/utils/username';
 import { hashPassword, verifyPassword, signSession, verifySessionToken } from '../netlify/functions/_lib/crypto';
 import publicDataHandler from '../netlify/functions/public-data';
 import authHandler from '../netlify/functions/auth';
@@ -182,5 +183,134 @@ describe('Serverless API Endpoints & RBAC', () => {
     expect(pubData.recordings.length).toBe(1);
     expect(pubData.recordings[0].embedUrl).toBe('https://archive.org/embed/samplelecture');
     expect(pubData.recordings[0].facultyId).toBe('faculty-001');
+  });
+
+  it('generates clean unique usernames and supports bulk creation + mandatory first-login password change', async () => {
+    const taken = new Set<string>();
+    const u1 = resolveUniqueUsername(generateBaseUsername('Dr. T. Bhaskar'), taken);
+    const u2 = resolveUniqueUsername(generateBaseUsername('Dr. S. Kirubakaran'), taken);
+    const u3 = resolveUniqueUsername(generateBaseUsername('Dr. T. Bhaskar'), taken);
+    expect(u1).toBe('tbhaskar');
+    expect(u2).toBe('skirubakaran');
+    expect(u3).toBe('tbhaskar2');
+
+    // Admin login
+    const adminLoginRes = await authHandler(
+      new Request('http://localhost/api/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: 'admin', password: 'admin1234', role: 'admin' }),
+      }),
+      dummyCtx
+    );
+    const adminCookie = extractCookie(adminLoginRes);
+
+    // Bulk create for faculty-002 and faculty-003 (faculty-001 was already created in previous test? No, users.json was restored? Let's use faculty-002 and faculty-003)
+    const bulkRes = await adminHandler(
+      new Request('http://localhost/api/admin/teachers/bulk', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+        body: JSON.stringify({
+          facultyIds: ['faculty-002', 'faculty-003'],
+          temporaryPassword: 'TempPass#2026',
+          autoGenerateUsernames: true,
+        }),
+      }),
+      dummyCtx
+    );
+    expect(bulkRes.status).toBe(200);
+    const bulkJson = await bulkRes.json();
+    expect(bulkJson.created.length).toBe(2);
+    expect(bulkJson.failed.length).toBe(0);
+    expect(bulkJson.created[0].username).toBe('skirubakaran');
+    expect(JSON.stringify(bulkJson)).not.toContain('TempPass#2026');
+    expect(JSON.stringify(bulkJson)).not.toContain('passwordHash');
+
+    // Duplicate faculty prevention
+    const dupRes = await adminHandler(
+      new Request('http://localhost/api/admin/teachers/bulk', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+        body: JSON.stringify({
+          facultyIds: ['faculty-002'],
+          temporaryPassword: 'TempPass#2026',
+          autoGenerateUsernames: true,
+        }),
+      }),
+      dummyCtx
+    );
+    const dupJson = await dupRes.json();
+    expect(dupJson.created.length).toBe(0);
+    expect(dupJson.failed.length).toBe(1);
+    expect(dupJson.failed[0].reason).toContain('already exists');
+
+    // Teacher logs in with temporary password -> mustChangePassword is true
+    const tLoginRes = await authHandler(
+      new Request('http://localhost/api/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: 'skirubakaran', password: 'TempPass#2026', role: 'teacher' }),
+      }),
+      dummyCtx
+    );
+    expect(tLoginRes.status).toBe(200);
+    const tLoginJson = await tLoginRes.json();
+    expect(tLoginJson.user.mustChangePassword).toBe(true);
+    const tempCookie = extractCookie(tLoginRes);
+
+    // Teacher is blocked from /api/teacher and /api/admin/teachers/bulk
+    const blockedDash = await teacherHandler(
+      new Request('http://localhost/api/teacher', { headers: { Cookie: tempCookie } }),
+      dummyCtx
+    );
+    expect(blockedDash.status).toBe(403);
+
+    const blockedBulk = await adminHandler(
+      new Request('http://localhost/api/admin/teachers/bulk', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: tempCookie },
+        body: JSON.stringify({ facultyIds: ['faculty-004'], temporaryPassword: 'TempPass#2026' }),
+      }),
+      dummyCtx
+    );
+    expect(blockedBulk.status).toBe(401);
+
+    // Teacher changes password -> session invalidated
+    const changeRes = await authHandler(
+      new Request('http://localhost/api/auth/change-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: tempCookie },
+        body: JSON.stringify({
+          currentPassword: 'TempPass#2026',
+          newPassword: 'NewSecurePassword#99',
+          confirmPassword: 'NewSecurePassword#99',
+        }),
+      }),
+      dummyCtx
+    );
+    expect(changeRes.status).toBe(200);
+    expect(changeRes.headers.get('set-cookie')).toContain('Max-Age=0');
+
+    // Login with new password -> mustChangePassword is false & dashboard is accessible
+    const newLoginRes = await authHandler(
+      new Request('http://localhost/api/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: 'skirubakaran', password: 'NewSecurePassword#99', role: 'teacher' }),
+      }),
+      dummyCtx
+    );
+    expect(newLoginRes.status).toBe(200);
+    const newLoginJson = await newLoginRes.json();
+    expect(newLoginJson.user.mustChangePassword).toBe(false);
+    const newCookie = extractCookie(newLoginRes);
+
+    const dashOk = await teacherHandler(
+      new Request('http://localhost/api/teacher', { headers: { Cookie: newCookie } }),
+      dummyCtx
+    );
+    expect(dashOk.status).toBe(200);
+    const dashData = await dashOk.json();
+    expect(dashData.faculty.id).toBe('faculty-002');
   });
 });
