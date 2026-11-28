@@ -1,0 +1,62 @@
+[
+  {
+    "id": "subj-ai",
+    "code": "CSM-AI",
+    "name": "Artificial Intelligence"
+  },
+  {
+    "id": "subj-ml",
+    "code": "CSM-ML",
+    "name": "Machine Learning"
+  },
+  {
+    "id": "subj-dl",
+    "code": "CSM-DL",
+    "name": "Deep Learning"
+  },
+  {
+    "id": "subj-ds",
+    "code": "CSM-DS",
+    "name": "Data Structures & Algorithms"
+  },
+  {
+    "id": "subj-nlp",
+    "code": "CSM-NLP",
+    "name": "Natural Language Processing"
+  },
+  {
+    "id": "subj-cv",
+    "code": "CSM-CV",
+    "name": "Computer Vision"
+  },
+  {
+    "id": "subj-dbms",
+    "code": "CSM-DBMS",
+    "name": "Database Management Systems"
+  },
+  {
+    "id": "subj-os",
+    "code": "CSM-OS",
+    "name": "Operating Systems"
+  },
+  {
+    "id": "subj-cn",
+    "code": "CSM-CN",
+    "name": "Computer Networks"
+  },
+  {
+    "id": "subj-py",
+    "code": "CSM-PY",
+    "name": "Python Programming for AI"
+  },
+  {
+    "id": "subj-cc",
+    "code": "CSM-CC",
+    "name": "Cloud Computing"
+  },
+  {
+    "id": "subj-se",
+    "code": "CSM-SE",
+    "name": "Software Engineering"
+  }
+]

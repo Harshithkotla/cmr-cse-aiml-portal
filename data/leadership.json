@@ -1,0 +1,74 @@
+[
+  {
+    "id": "principal",
+    "category": "principal",
+    "order": 1,
+    "role": "Principal",
+    "name": "Dr. K. Srinivasa Rao",
+    "designation": "Principal & Member Secretary, Governing Body",
+    "qualification": "B.Tech, M.Tech, Ph.D (CSE)",
+    "department": "Administration",
+    "bio": "Dr. K. Srinivasa Rao is a distinguished academic leader with over 26 years of experience in higher education, research, and institutional administration. He holds a Ph.D. in Computer Science & Engineering from Anna University, Chennai, with expertise in Artificial Intelligence, Machine Learning, Data Science, and Natural Language Processing.",
+    "image": "/assets/leadership/principal.png"
+  },
+  {
+    "id": "dean-academics",
+    "category": "dean",
+    "order": 2,
+    "role": "Dean Academics",
+    "name": "Dr. S. Kirubakaran",
+    "designation": "Dean (Academics) & Professor, CSE (AI & ML)",
+    "qualification": "B.E., M.E., Ph.D (Information & Communication Engg.)",
+    "department": "CSE (Artificial Intelligence & Machine Learning)",
+    "bio": "Dr. S. Kirubakaran serves as Dean (Academics) at CMR College of Engineering & Technology and Professor in the Department of CSE (AI & ML). With 20 years of teaching experience and 10 years of research experience, he holds a Ph.D. from Anna University, Chennai, and has published extensively in Scopus-indexed journals alongside six Indian patents.",
+    "image": "/assets/leadership/dean-academics.jpg"
+  },
+  {
+    "id": "dean-iqac",
+    "category": "dean",
+    "order": 3,
+    "role": "Dean IQAC",
+    "name": "Dr. T. Bhaskar",
+    "designation": "Dean (IQAC) & Associate Professor, CSE (AI & ML)",
+    "qualification": "B.Tech, M.Tech, Ph.D (CSE)",
+    "department": "CSE (Artificial Intelligence & Machine Learning)",
+    "bio": "Dr. T. Bhaskar serves as Dean (IQAC) and Associate Professor in the Department of CSE (AI & ML) at CMRCET, Hyderabad. He completed his Ph.D. from JNTUH and brings 18 years of teaching and 10 years of research experience in Image & Video Processing, Machine Learning, Deep Learning, and Information Security.",
+    "image": "/assets/leadership/dean-iqac.jpg"
+  },
+  {
+    "id": "dean-planning",
+    "category": "dean",
+    "order": 4,
+    "role": "Dean Planning & Development",
+    "name": "Dr. G. Devadasu",
+    "designation": "Dean (Planning & Development) & Professor, EEE",
+    "qualification": "B.Tech, M.Tech, Ph.D (JNTUH)",
+    "department": "Planning & Development",
+    "bio": "Dr. G. Devadasu serves as Dean (Planning & Development) at CMRCET, Hyderabad, bringing over 25 years of academic and administrative leadership in quality assurance, outcome-based education, and institutional accreditation.",
+    "image": "/assets/leadership/dean-planning.jpg"
+  },
+  {
+    "id": "dean-fsa",
+    "category": "dean",
+    "order": 5,
+    "role": "Dean Faculty & Student Affairs",
+    "name": "Dr. M. Nagaraju Naik",
+    "designation": "Dean (Faculty & Student Affairs) & Professor, ECE",
+    "qualification": "Ph.D (Andhra University)",
+    "department": "Faculty & Student Affairs",
+    "bio": "Dr. M. Nagaraju Naik serves as Dean (Faculty & Student Affairs) at CMRCET with 22 years of professional experience bridging academic excellence, faculty development, and student campus life.",
+    "image": "/assets/leadership/dean-fsa.jpeg"
+  },
+  {
+    "id": "hod",
+    "category": "hod",
+    "order": 6,
+    "role": "Head of Department — CSE (AI & ML)",
+    "name": "Dr. G. Sharada",
+    "designation": "Professor & HOD — CSE (AI & ML)",
+    "qualification": "M.Tech, Ph.D (CSE, JNTUH)",
+    "department": "CSE (Artificial Intelligence & Machine Learning)",
+    "bio": "Dr. G. Sharada is Professor and Head of the Department of CSE (AI & ML) at CMRCET, Hyderabad. With 23 years of teaching experience, her research interests span Artificial Intelligence and Software Engineering. She supervises Ph.D. scholars and has numerous journal publications, textbook chapters, and patent contributions.",
+    "image": "/assets/leadership/hod.jpg"
+  }
+]
