@@ -29,23 +29,27 @@ export default function TeacherLoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center px-4">
+    <div className="min-h-screen bg-ivory flex flex-col items-center justify-center px-4 py-12">
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
-          <Link to="/" className="inline-block mb-4">
-            <img src="/assets/cmr-logo.png" alt="CMR" className="h-12 mx-auto" />
+          <Link to="/" className="inline-block mb-5">
+            <div className="bg-navy-900 px-4 py-2.5 rounded-2xl shadow-sm inline-block">
+              <img src="/assets/cmr-logo.png" alt="CMR College of Engineering & Technology" className="h-11 w-auto object-contain block" />
+            </div>
           </Link>
-          <div className="inline-flex items-center gap-1.5 bg-emerald-100 text-emerald-800 text-xs font-semibold uppercase tracking-widest px-3 py-1.5 rounded-full mb-3">
-            <GraduationCap size={12} /> Teacher Access
+          <div>
+            <span className="inline-flex items-center gap-1.5 bg-cmr-green-50 text-cmr-green-700 border border-cmr-green/25 text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full mb-3">
+              <GraduationCap size={12} /> Teacher Access
+            </span>
           </div>
-          <h1 className="text-2xl font-bold font-display text-navy-950">Teacher Login</h1>
-          <p className="text-sm text-slate-500 mt-1">CMR CSE AI &amp; ML Faculty Portal</p>
+          <h1 className="text-2xl font-extrabold font-display text-navy-950">Teacher Login</h1>
+          <p className="text-sm text-slate-500 mt-1">CMR CSE (AI &amp; ML) Faculty Portal</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+        <form onSubmit={handleSubmit} className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 space-y-4">
           {error && (
             <div className="flex items-start gap-2 bg-red-50 border border-red-200 rounded-xl p-3 text-sm text-red-700">
-              <AlertCircle size={15} className="flex-shrink-0 mt-0.5" />
+              <AlertCircle size={15} className="shrink-0 mt-0.5" />
               {error}
             </div>
           )}
@@ -61,7 +65,7 @@ export default function TeacherLoginPage() {
               value={username}
               onChange={e => setUsername(e.target.value)}
               required
-              className="w-full px-3 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-600"
+              className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-ivory focus:bg-white focus:outline-none focus:ring-2 focus:ring-cmr-green/25 focus:border-cmr-green"
               placeholder="Your username"
             />
           </div>
@@ -78,7 +82,7 @@ export default function TeacherLoginPage() {
                 value={password}
                 onChange={e => setPassword(e.target.value)}
                 required
-                className="w-full px-3 py-2.5 pr-10 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-600"
+                className="w-full px-3.5 py-2.5 pr-10 text-sm border border-slate-200 rounded-xl bg-ivory focus:bg-white focus:outline-none focus:ring-2 focus:ring-cmr-green/25 focus:border-cmr-green"
                 placeholder="••••••••"
               />
               <button
@@ -96,18 +100,18 @@ export default function TeacherLoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-emerald-700 text-white font-semibold py-2.5 rounded-xl hover:bg-emerald-800 transition-colors text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full bg-cmr-green-700 text-white font-semibold py-2.5 rounded-xl hover:bg-cmr-green transition-colors text-sm disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {loading ? 'Signing in…' : 'Sign In'}
           </button>
         </form>
 
-        <div className="mt-5 text-center space-y-1">
+        <div className="mt-5 text-center space-y-1.5">
           <p className="text-xs text-slate-400">
-            Your account is created by the portal administrator.
+            Teacher accounts are created and assigned by the portal administrator.
           </p>
-          <Link to="/" className="text-xs text-slate-400 hover:text-slate-600 transition-colors">
-            ← Back to portal
+          <Link to="/" className="text-xs font-medium text-slate-500 hover:text-cmr-orange-600 transition-colors inline-block">
+            ← Back to public portal
           </Link>
         </div>
       </div>

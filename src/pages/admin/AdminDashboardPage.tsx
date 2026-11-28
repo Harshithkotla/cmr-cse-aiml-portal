@@ -2,9 +2,10 @@ import { useState, useEffect, useCallback } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import {
   LogOut, Users, Video, PlusCircle, Edit2, Trash2, UserCheck, UserX,
-  UserPlus, Shield, Eye, EyeOff, AlertTriangle, Check
+  UserPlus, Shield, Eye, EyeOff, AlertTriangle, Check, ArrowUp, ArrowDown, Clock
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
+import { useData } from '../../contexts/DataContext';
 import FacultyAvatar from '../../components/ui/FacultyAvatar';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import ErrorMessage from '../../components/ui/ErrorMessage';
@@ -20,15 +21,18 @@ interface AdminData {
 
 function ConfirmDialog({
   message,
+  checkboxLabel,
   onConfirm,
   onCancel,
   dangerous = false,
 }: {
   message: string;
-  onConfirm: () => void;
+  checkboxLabel?: string;
+  onConfirm: (checked: boolean) => void;
   onCancel: () => void;
   dangerous?: boolean;
 }) {
+  const [checked, setChecked] = useState(false);
   return (
     <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
       <div className="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6">
@@ -36,6 +40,17 @@ function ConfirmDialog({
           <AlertTriangle className={dangerous ? 'text-red-500 flex-shrink-0' : 'text-amber-500 flex-shrink-0'} size={22} />
           <p className="text-sm text-slate-700 leading-relaxed">{message}</p>
         </div>
+        {checkboxLabel && (
+          <label className="flex items-start gap-2 mb-4 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer text-xs text-slate-700">
+            <input
+              type="checkbox"
+              checked={checked}
+              onChange={e => setChecked(e.target.checked)}
+              className="mt-0.5 rounded border-slate-300"
+            />
+            <span>{checkboxLabel}</span>
+          </label>
+        )}
         <div className="flex gap-3 justify-end">
           <button
             onClick={onCancel}
@@ -44,7 +59,7 @@ function ConfirmDialog({
             Cancel
           </button>
           <button
-            onClick={onConfirm}
+            onClick={() => onConfirm(checked)}
             className={`px-4 py-2 text-sm font-semibold text-white rounded-xl transition-colors ${dangerous ? 'bg-red-600 hover:bg-red-700' : 'bg-navy-800 hover:bg-navy-700'}`}
           >
             Confirm
@@ -263,6 +278,7 @@ function TeacherForm({
 
 export default function AdminDashboardPage() {
   const { user, logout } = useAuth();
+  const { refresh: refreshPublicData } = useData();
   const navigate = useNavigate();
   const [tab, setTab] = useState<Tab>('faculty');
   const [data, setData] = useState<AdminData>({ faculty: [], recordings: [], teachers: [] });
@@ -272,7 +288,7 @@ export default function AdminDashboardPage() {
   const [editingFaculty, setEditingFaculty] = useState<FacultyMember | null>(null);
   const [showTeacherForm, setShowTeacherForm] = useState(false);
   const [editingTeacher, setEditingTeacher] = useState<TeacherAccount | null>(null);
-  const [confirm, setConfirm] = useState<{ message: string; onConfirm: () => void } | null>(null);
+  const [confirm, setConfirm] = useState<{ message: string; checkboxLabel?: string; onConfirm: (checked: boolean) => void } | null>(null);
   const [toast, setToast] = useState('');
 
   const showToast = (msg: string) => {
@@ -320,18 +336,49 @@ export default function AdminDashboardPage() {
     setEditingFaculty(null);
     showToast(editingFaculty ? 'Faculty updated.' : 'Faculty member added.');
     fetchData();
+    refreshPublicData();
+  }
+
+  async function moveFaculty(index: number, delta: -1 | 1) {
+    const targetIdx = index + delta;
+    if (targetIdx < 0 || targetIdx >= data.faculty.length) return;
+    const reordered = [...data.faculty];
+    const [item] = reordered.splice(index, 1);
+    reordered.splice(targetIdx, 0, item);
+    setData(d => ({ ...d, faculty: reordered }));
+    const res = await fetch('/api/admin/faculty/reorder', {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ orderedIds: reordered.map(f => f.id) }),
+    });
+    if (!res.ok) {
+      setErr('Failed to save faculty order');
+      fetchData();
+      return;
+    }
+    showToast('Faculty order updated.');
+    refreshPublicData();
   }
 
   function confirmDeleteFaculty(f: FacultyMember) {
+    const recCount = data.recordings.filter(r => r.facultyId === f.id).length;
     setConfirm({
-      message: `Delete "${f.name}"? Their recordings will NOT be automatically deleted — you can review them in the Recordings tab separately.`,
-      onConfirm: async () => {
+      message: `Remove "${f.name}" from the faculty directory?`,
+      checkboxLabel: recCount > 0
+        ? `Also delete ${recCount} associated class recording(s) (leave unchecked to retain them)`
+        : undefined,
+      onConfirm: async (deleteRecordings: boolean) => {
         setConfirm(null);
-        const res = await fetch(`/api/admin/faculty/${f.id}`, { method: 'DELETE', credentials: 'include' });
+        const res = await fetch(`/api/admin/faculty/${f.id}?deleteRecordings=${deleteRecordings}`, {
+          method: 'DELETE',
+          credentials: 'include',
+        });
         const json = await res.json();
         if (!res.ok) { setErr(json.error ?? 'Delete failed'); return; }
-        showToast('Faculty member removed.');
+        showToast(deleteRecordings ? 'Faculty and associated recordings removed.' : 'Faculty member removed (recordings retained).');
         fetchData();
+        refreshPublicData();
       },
     });
   }
@@ -387,9 +434,15 @@ export default function AdminDashboardPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-ivory">
       {confirm && (
-        <ConfirmDialog message={confirm.message} onConfirm={confirm.onConfirm} onCancel={() => setConfirm(null)} dangerous />
+        <ConfirmDialog
+          message={confirm.message}
+          checkboxLabel={confirm.checkboxLabel}
+          onConfirm={confirm.onConfirm}
+          onCancel={() => setConfirm(null)}
+          dangerous
+        />
       )}
 
       {toast && (
@@ -399,26 +452,26 @@ export default function AdminDashboardPage() {
       )}
 
       {/* Top bar */}
-      <header className="bg-navy-950 text-white px-4 sm:px-6 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-3">
+      <header className="bg-navy-900 text-white px-4 sm:px-6 py-3.5 flex items-center justify-between border-b-2 border-cmr-orange">
+        <div className="flex items-center gap-3.5">
           <Link to="/">
-            <img src="/assets/cmr-logo.png" alt="CMR" className="h-8 brightness-0 invert opacity-80" />
+            <img src="/assets/cmr-logo.png" alt="CMR College of Engineering & Technology" className="h-9 w-auto object-contain block" />
           </Link>
-          <div>
+          <div className="border-l border-white/15 pl-3.5">
             <div className="flex items-center gap-1.5">
-              <Shield size={12} className="text-gold-400" />
-              <span className="text-xs font-semibold uppercase tracking-widest text-gold-400">Admin</span>
+              <Shield size={12} className="text-cmr-orange" />
+              <span className="text-[11px] font-bold uppercase tracking-widest text-cmr-orange">Admin Portal</span>
             </div>
-            <div className="text-sm font-semibold">CSE AI &amp; ML Portal</div>
+            <div className="text-sm font-semibold text-white">CSE (AI &amp; ML) Management</div>
           </div>
         </div>
-        <div className="flex items-center gap-3">
-          <span className="text-xs text-navy-100/60 hidden sm:block">Signed in as <strong>{user?.name ?? user?.username}</strong></span>
+        <div className="flex items-center gap-4">
+          <span className="text-xs text-slate-300 hidden sm:block">Signed in as <strong>{user?.name ?? user?.username}</strong></span>
           <button
             onClick={handleLogout}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-navy-100/70 hover:text-white transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded-lg transition-colors"
           >
-            <LogOut size={14} /> Logout
+            <LogOut size={13} /> Logout
           </button>
         </div>
       </header>
@@ -496,6 +549,22 @@ export default function AdminDashboardPage() {
                             <div className="text-xs text-slate-500 truncate">{f.designation}</div>
                           </div>
                           <div className="flex items-center gap-1 flex-shrink-0">
+                            <button
+                              onClick={() => moveFaculty(i, -1)}
+                              disabled={i === 0}
+                              className="p-1.5 text-slate-400 hover:text-navy-700 hover:bg-navy-50 rounded-lg transition-colors disabled:opacity-30"
+                              title="Move up"
+                            >
+                              <ArrowUp size={13} />
+                            </button>
+                            <button
+                              onClick={() => moveFaculty(i, 1)}
+                              disabled={i === data.faculty.length - 1}
+                              className="p-1.5 text-slate-400 hover:text-navy-700 hover:bg-navy-50 rounded-lg transition-colors disabled:opacity-30"
+                              title="Move down"
+                            >
+                              <ArrowDown size={13} />
+                            </button>
                             <button
                               onClick={() => { setEditingFaculty(f); setShowFacultyForm(true); }}
                               className="p-1.5 text-slate-400 hover:text-navy-700 hover:bg-navy-50 rounded-lg transition-colors"
@@ -598,8 +667,13 @@ export default function AdminDashboardPage() {
                               <Video size={15} className="text-slate-400 flex-shrink-0 mt-0.5" />
                               <div className="flex-1 min-w-0">
                                 <div className="text-sm font-medium text-navy-950 truncate">{r.title}</div>
-                                <div className="text-xs text-slate-500">
-                                  {fac?.name ?? r.facultyId} &bull; {r.subject} &bull; {r.unit}
+                                <div className="text-xs text-slate-500 flex flex-wrap items-center gap-2">
+                                  <span>{fac?.name ?? r.facultyId} &bull; {r.subject} &bull; {r.unit}</span>
+                                  {r.createdAt && (
+                                    <span className="inline-flex items-center gap-1 text-slate-400">
+                                      <Clock size={11} /> {new Date(r.createdAt).toLocaleDateString()}
+                                    </span>
+                                  )}
                                 </div>
                               </div>
                               <button

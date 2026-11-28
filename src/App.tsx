@@ -1,7 +1,9 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { MotionConfig } from 'framer-motion';
 import { AuthProvider } from './contexts/AuthContext';
 import { DataProvider } from './contexts/DataContext';
 import ProtectedRoute from './components/auth/ProtectedRoute';
+import ScrollManager from './components/layout/ScrollManager';
 
 // Public pages
 import HomePage from './pages/public/HomePage';
@@ -18,42 +20,45 @@ import TeacherDashboardPage from './pages/teacher/TeacherDashboardPage';
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <AuthProvider>
-        <DataProvider>
-          <Routes>
-            {/* Public */}
-            <Route path="/" element={<HomePage />} />
-            <Route path="/faculty" element={<FacultyDirectoryPage />} />
-            <Route path="/faculty/:id" element={<FacultyProfilePage />} />
+    <MotionConfig reducedMotion="user">
+      <BrowserRouter>
+        <ScrollManager />
+        <AuthProvider>
+          <DataProvider>
+            <Routes>
+              {/* Public */}
+              <Route path="/" element={<HomePage />} />
+              <Route path="/faculty" element={<FacultyDirectoryPage />} />
+              <Route path="/faculty/:id" element={<FacultyProfilePage />} />
 
-            {/* Admin */}
-            <Route path="/admin/login" element={<AdminLoginPage />} />
-            <Route
-              path="/admin"
-              element={
-                <ProtectedRoute role="admin">
-                  <AdminDashboardPage />
-                </ProtectedRoute>
-              }
-            />
+              {/* Admin */}
+              <Route path="/admin/login" element={<AdminLoginPage />} />
+              <Route
+                path="/admin"
+                element={
+                  <ProtectedRoute role="admin">
+                    <AdminDashboardPage />
+                  </ProtectedRoute>
+                }
+              />
 
-            {/* Teacher */}
-            <Route path="/teacher/login" element={<TeacherLoginPage />} />
-            <Route
-              path="/teacher"
-              element={
-                <ProtectedRoute role="teacher">
-                  <TeacherDashboardPage />
-                </ProtectedRoute>
-              }
-            />
+              {/* Teacher */}
+              <Route path="/teacher/login" element={<TeacherLoginPage />} />
+              <Route
+                path="/teacher"
+                element={
+                  <ProtectedRoute role="teacher">
+                    <TeacherDashboardPage />
+                  </ProtectedRoute>
+                }
+              />
 
-            {/* Fallback */}
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </DataProvider>
-      </AuthProvider>
-    </BrowserRouter>
+              {/* Fallback */}
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </DataProvider>
+        </AuthProvider>
+      </BrowserRouter>
+    </MotionConfig>
   );
 }

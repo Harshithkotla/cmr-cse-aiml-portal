@@ -1,6 +1,7 @@
-import { ReactNode, useEffect } from 'react';
+import { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
+import LoadingSpinner from '../ui/LoadingSpinner';
 
 interface Props {
   children: ReactNode;
@@ -8,10 +9,16 @@ interface Props {
 }
 
 export default function ProtectedRoute({ children, role }: Props) {
-  const { user, checkSession } = useAuth();
+  const { user, initializing } = useAuth();
   const location = useLocation();
 
-  useEffect(() => { checkSession(); }, [checkSession]);
+  if (initializing) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+        <LoadingSpinner message="Verifying session…" />
+      </div>
+    );
+  }
 
   if (!user) {
     const loginPath = role === 'admin' ? '/admin/login' : '/teacher/login';

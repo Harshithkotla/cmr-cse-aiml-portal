@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { LogOut, Video, Upload, Eye, Edit2, Trash2, GraduationCap, AlertCircle, Check, ExternalLink } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
+import { useData } from '../../contexts/DataContext';
 import VideoPlayer from '../../components/public/VideoPlayer';
 import ErrorMessage from '../../components/ui/ErrorMessage';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
@@ -35,6 +36,7 @@ const EMPTY_FORM: RecordingFormState = {
 
 export default function TeacherDashboardPage() {
   const { user, logout } = useAuth();
+  const { refresh: refreshPublicData } = useData();
   const navigate = useNavigate();
 
   const [dashData, setDashData] = useState<TeacherDashData | null>(null);
@@ -148,6 +150,7 @@ export default function TeacherDashboardPage() {
       showToast(editingId ? 'Recording updated!' : 'Recording published!');
       resetForm();
       fetchData();
+      refreshPublicData();
     } catch (err) {
       setFormError(err instanceof Error ? err.message : 'Publish failed');
     } finally {
@@ -162,10 +165,11 @@ export default function TeacherDashboardPage() {
     if (!res.ok) { setErr(json.error ?? 'Delete failed'); return; }
     showToast('Recording removed.');
     fetchData();
+    refreshPublicData();
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-ivory">
       {toast && (
         <div className="fixed top-4 right-4 z-50 bg-emerald-700 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2">
           <Check size={15} /> {toast}
@@ -173,25 +177,25 @@ export default function TeacherDashboardPage() {
       )}
 
       {/* Header */}
-      <header className="bg-white border-b border-slate-200 px-4 sm:px-6 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <Link to="/">
-            <img src="/assets/cmr-logo.png" alt="CMR" className="h-8" />
+      <header className="bg-white border-b border-slate-200 px-4 sm:px-6 py-3.5 flex items-center justify-between sticky top-0 z-30">
+        <div className="flex items-center gap-3.5">
+          <Link to="/" className="bg-navy-900 px-2.5 py-1.5 rounded-xl shrink-0">
+            <img src="/assets/cmr-logo.png" alt="CMR College of Engineering & Technology" className="h-8 w-auto object-contain block" />
           </Link>
           <div>
             <div className="flex items-center gap-1.5">
-              <GraduationCap size={12} className="text-emerald-700" />
-              <span className="text-xs font-semibold uppercase tracking-widest text-emerald-700">Teacher</span>
+              <GraduationCap size={12} className="text-cmr-green-700" />
+              <span className="text-[11px] font-bold uppercase tracking-widest text-cmr-green-700">Teacher Portal</span>
             </div>
-            <div className="text-sm font-semibold text-navy-950">CSE AI &amp; ML Portal</div>
+            <div className="text-sm font-bold text-navy-950">CSE (AI &amp; ML) Portal</div>
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <span className="text-xs text-slate-500 hidden sm:block">
+          <span className="text-xs text-slate-600 font-medium hidden sm:block">
             {dashData?.faculty?.name ?? user?.name ?? user?.username}
           </span>
-          <button onClick={handleLogout} className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-700 transition-colors">
-            <LogOut size={14} /> Logout
+          <button onClick={handleLogout} className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-cmr-orange-600 bg-slate-100 hover:bg-cmr-orange-50 px-3 py-1.5 rounded-lg transition-colors">
+            <LogOut size={13} /> Logout
           </button>
         </div>
       </header>

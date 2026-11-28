@@ -109,13 +109,40 @@ export default async function handler(req: Request, _ctx: Context): Promise<Resp
       return json({ ok: true, source: result.source });
     }
 
+    // POST /api/admin/faculty/reorder — reorder faculty hierarchy
+    if (method === 'POST' && facultyId === 'reorder') {
+      let body: { orderedIds?: string[] };
+      try { body = await req.json(); } catch { return json({ error: 'Invalid body' }, 400); }
+      if (!Array.isArray(body.orderedIds)) return json({ error: 'orderedIds array required' }, 400);
+
+      const orderMap = new Map(body.orderedIds.map((id, idx) => [id, idx + 1]));
+      const result = await updateRepoJson<FacultyMember[]>('faculty.json', current => {
+        const next = current.map(f => ({
+          ...f,
+          order: orderMap.get(f.id) ?? f.order,
+        }));
+        next.sort((a, b) => a.order - b.order);
+        return next;
+      }, 'Reorder faculty hierarchy');
+
+      return json({ ok: true, source: result.source });
+    }
+
     // DELETE /api/admin/faculty/:id
     if (method === 'DELETE' && facultyId) {
+      const deleteRecordings = url.searchParams.get('deleteRecordings') === 'true';
       const result = await updateRepoJson<FacultyMember[]>(
         'faculty.json',
         current => current.filter(f => f.id !== facultyId),
         `Delete faculty: ${facultyId}`
       );
+      if (deleteRecordings) {
+        await updateRepoJson<ClassRecording[]>(
+          'recordings.json',
+          current => current.filter(r => r.facultyId !== facultyId),
+          `Delete recordings for removed faculty: ${facultyId}`
+        );
+      }
       return json({ ok: true, source: result.source });
     }
   }

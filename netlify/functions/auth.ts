@@ -1,7 +1,6 @@
 import type { Context } from '@netlify/functions';
 import {
   verifyPassword,
-  hashPassword,
   signSession,
   getSessionFromRequest,
   buildSessionCookieHeader,

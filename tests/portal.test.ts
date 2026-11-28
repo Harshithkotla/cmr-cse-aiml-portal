@@ -1,0 +1,169 @@
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import type { Context } from '@netlify/functions';
+import { validateArchiveUrl as validateFrontendArchive } from '../src/utils/archive';
+import { validateArchiveUrl as validateBackendArchive } from '../netlify/functions/_lib/archive';
+import { hashPassword, verifyPassword, signSession, verifySessionToken } from '../netlify/functions/_lib/crypto';
+import publicDataHandler from '../netlify/functions/public-data';
+import authHandler from '../netlify/functions/auth';
+import adminHandler from '../netlify/functions/admin';
+import teacherHandler from '../netlify/functions/teacher';
+
+const dummyCtx = {} as Context;
+const dataDir = path.resolve(process.cwd(), 'data');
+const backup: Record<string, string> = {};
+
+function extractCookie(res: Response): string {
+  const raw = res.headers.get('set-cookie') || '';
+  return raw.split(';')[0];
+}
+
+describe('Internet Archive URL Validation', () => {
+  it('accepts valid details and embed URLs and normalizes them', () => {
+    const d = validateFrontendArchive('https://archive.org/details/ml-lecture-unit1');
+    expect(d.valid).toBe(true);
+    expect(d.archiveId).toBe('ml-lecture-unit1');
+    expect(d.embedUrl).toBe('https://archive.org/embed/ml-lecture-unit1');
+
+    const e = validateBackendArchive('https://www.archive.org/embed/deep_learning_02');
+    expect(e.valid).toBe(true);
+    expect(e.archiveId).toBe('deep_learning_02');
+    expect(e.archiveUrl).toBe('https://archive.org/details/deep_learning_02');
+  });
+
+  it('rejects non-archive.org domains and invalid identifiers', () => {
+    expect(validateFrontendArchive('https://youtube.com/watch?v=123').valid).toBe(false);
+    expect(validateBackendArchive('https://evil.com/embed/test').valid).toBe(false);
+    expect(validateBackendArchive('javascript:alert(1)').valid).toBe(false);
+    expect(validateBackendArchive('https://archive.org/details/').valid).toBe(false);
+  });
+});
+
+describe('Password Hashing & Session Tokens', () => {
+  it('hashes and verifies PBKDF2 passwords safely', () => {
+    const hash = hashPassword('SecurePass#2026');
+    expect(hash.startsWith('pbkdf2$120000$')).toBe(true);
+    expect(verifyPassword('SecurePass#2026', hash)).toBe(true);
+    expect(verifyPassword('WrongPass', hash)).toBe(false);
+  });
+
+  it('signs and verifies HMAC session tokens and rejects tampering', () => {
+    const token = signSession({ id: 't1', username: 'prof1', name: 'Prof One', role: 'teacher', facultyId: 'faculty-001' });
+    const parsed = verifySessionToken(token);
+    expect(parsed?.role).toBe('teacher');
+    expect(parsed?.facultyId).toBe('faculty-001');
+
+    const tampered = token.slice(0, -3) + 'xxx';
+    expect(verifySessionToken(tampered)).toBeNull();
+  });
+});
+
+describe('Serverless API Endpoints & RBAC', () => {
+  beforeAll(async () => {
+    process.env.LOCAL_DATA_FALLBACK = 'true';
+    for (const file of ['faculty.json', 'recordings.json', 'users.json']) {
+      backup[file] = await fs.readFile(path.join(dataDir, file), 'utf8');
+    }
+  });
+
+  afterAll(async () => {
+    for (const [file, content] of Object.entries(backup)) {
+      await fs.writeFile(path.join(dataDir, file), content, 'utf8');
+    }
+  });
+
+  it('GET /api/public-data returns leadership hierarchy and 57 faculty without secrets', async () => {
+    const res = await publicDataHandler(new Request('http://localhost/api/public-data'), dummyCtx);
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.leadership[0].category).toBe('principal');
+    expect(body.leadership[body.leadership.length - 1].category).toBe('hod');
+    expect(body.faculty.length).toBe(57);
+    expect(body.users).toBeUndefined();
+  });
+
+  it('blocks unauthenticated access to admin and teacher endpoints', async () => {
+    const adminRes = await adminHandler(new Request('http://localhost/api/admin'), dummyCtx);
+    expect(adminRes.status).toBe(401);
+
+    const teacherRes = await teacherHandler(new Request('http://localhost/api/teacher'), dummyCtx);
+    expect(teacherRes.status).toBe(401);
+  });
+
+  it('supports full Admin -> Teacher -> Public flow with RBAC enforcement', async () => {
+    // 1. Admin login
+    const loginRes = await authHandler(
+      new Request('http://localhost/api/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: 'admin', password: 'admin1234', role: 'admin' }),
+      }),
+      dummyCtx
+    );
+    expect(loginRes.status).toBe(200);
+    const adminCookie = extractCookie(loginRes);
+    expect(adminCookie).toContain('cmr_portal_session=');
+
+    // 2. Admin creates a teacher account for faculty-001
+    const createTeacherRes = await adminHandler(
+      new Request('http://localhost/api/admin/teachers', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+        body: JSON.stringify({
+          username: 'dr.bhaskar',
+          name: 'Dr. T. Bhaskar',
+          email: 'bhaskar@cmrcet.ac.in',
+          facultyId: 'faculty-001',
+          password: 'TeacherPass#2026',
+        }),
+      }),
+      dummyCtx
+    );
+    expect(createTeacherRes.status).toBe(200);
+
+    // 3. Teacher logs in
+    const tLoginRes = await authHandler(
+      new Request('http://localhost/api/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: 'dr.bhaskar', password: 'TeacherPass#2026', role: 'teacher' }),
+      }),
+      dummyCtx
+    );
+    expect(tLoginRes.status).toBe(200);
+    const teacherCookie = extractCookie(tLoginRes);
+
+    // 4. Teacher cannot access admin endpoint
+    const forbiddenRes = await adminHandler(
+      new Request('http://localhost/api/admin', { headers: { Cookie: teacherCookie } }),
+      dummyCtx
+    );
+    expect(forbiddenRes.status).toBe(401);
+
+    // 5. Teacher publishes an Internet Archive recording
+    const pubRes = await teacherHandler(
+      new Request('http://localhost/api/teacher/recordings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: teacherCookie },
+        body: JSON.stringify({
+          title: 'Deep Learning — Unit 1',
+          subject: 'Deep Learning',
+          unit: 'Unit 1',
+          topic: 'Perceptrons & Backpropagation',
+          recordingDate: '2026-11-28',
+          archiveUrl: 'https://archive.org/details/samplelecture',
+        }),
+      }),
+      dummyCtx
+    );
+    expect(pubRes.status).toBe(200);
+
+    // 6. Public data now includes the published recording
+    const pubDataRes = await publicDataHandler(new Request('http://localhost/api/public-data'), dummyCtx);
+    const pubData = await pubDataRes.json();
+    expect(pubData.recordings.length).toBe(1);
+    expect(pubData.recordings[0].embedUrl).toBe('https://archive.org/embed/samplelecture');
+    expect(pubData.recordings[0].facultyId).toBe('faculty-001');
+  });
+});
