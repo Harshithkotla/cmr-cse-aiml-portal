@@ -303,7 +303,12 @@ export default function AdminDashboardPage() {
       const res = await fetch('/api/admin', { credentials: 'include' });
       if (!res.ok) {
         if (res.status === 401 || res.status === 403) { navigate('/admin/login', { replace: true }); return; }
-        throw new Error('Failed to load admin data');
+        let msg = `Failed to load admin data (${res.status})`;
+        try {
+          const errJson = await res.json() as { error?: string };
+          if (errJson?.error) msg = errJson.error;
+        } catch { /* non-JSON error */ }
+        throw new Error(msg);
       }
       const json = await res.json() as AdminData;
       setData(json);

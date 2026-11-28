@@ -63,7 +63,12 @@ export default function TeacherDashboardPage() {
       const res = await fetch('/api/teacher', { credentials: 'include' });
       if (!res.ok) {
         if (res.status === 401 || res.status === 403) { navigate('/teacher/login', { replace: true }); return; }
-        throw new Error('Failed to load dashboard');
+        let msg = `Failed to load dashboard (${res.status})`;
+        try {
+          const errJson = await res.json() as { error?: string };
+          if (errJson?.error) msg = errJson.error;
+        } catch { /* non-JSON error */ }
+        throw new Error(msg);
       }
       const json = await res.json() as TeacherDashData;
       setDashData(json);

@@ -7,9 +7,18 @@ interface GitHubFileResponse {
   encoding: string;
 }
 
+function normalizeRepo(raw: string | undefined): string {
+  if (!raw) return '';
+  return raw
+    .trim()
+    .replace(/^https?:\/\/github\.com\//i, '')
+    .replace(/\.git$/i, '')
+    .replace(/^\/+|\/+$/g, '');
+}
+
 function getGitHubConfig() {
   const token = process.env.GITHUB_TOKEN?.trim();
-  const repo = process.env.GITHUB_REPO?.trim();
+  const repo = normalizeRepo(process.env.GITHUB_REPO);
   const branch = process.env.GITHUB_BRANCH?.trim() || 'main';
   return { token, repo, branch, configured: Boolean(token && repo) };
 }
@@ -31,18 +40,20 @@ export async function readRepoJson<T>(filename: string): Promise<{ data: T; sha?
         Authorization: `Bearer ${cfg.token}`,
         Accept: 'application/vnd.github+json',
         'X-GitHub-Api-Version': '2022-11-28',
+        'User-Agent': 'cmr-cse-aiml-portal',
       },
     });
     if (!res.ok) {
       const errText = await res.text();
-      throw new Error(`GitHub read failed (${res.status}) for data/${filename}: ${errText}`);
+      console.error(`[github] Read failed: status=${res.status} repo=${cfg.repo} branch=${cfg.branch} file=data/${filename}`);
+      throw new Error(`GitHub read failed (${res.status}) for data/${filename} on ${cfg.repo}@${cfg.branch}: ${errText.slice(0, 200)}`);
     }
     const json = (await res.json()) as GitHubFileResponse;
     const raw = Buffer.from(json.content, 'base64').toString('utf8');
     return { data: JSON.parse(raw) as T, sha: json.sha, source: 'github' };
   }
 
-  // Fallback to local bundled JSON
+  console.info(`[github] Reading bundled data/${filename} (GITHUB_TOKEN configured=${Boolean(cfg.token)}, GITHUB_REPO configured=${Boolean(cfg.repo)})`);
   const filePath = localDataPath(filename);
   const raw = await fs.readFile(filePath, 'utf8');
   return { data: JSON.parse(raw) as T, source: 'local' };

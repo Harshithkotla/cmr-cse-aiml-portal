@@ -105,6 +105,23 @@ describe('Serverless API Endpoints & RBAC', () => {
     const adminCookie = extractCookie(loginRes);
     expect(adminCookie).toContain('cmr_portal_session=');
 
+    // 1b. Admin dashboard loads via both /api/admin and /.netlify/functions/admin
+    const adminDashDirect = await adminHandler(
+      new Request('http://localhost/api/admin', { headers: { Cookie: adminCookie } }),
+      dummyCtx
+    );
+    expect(adminDashDirect.status).toBe(200);
+    const adminDashData = await adminDashDirect.json();
+    expect(adminDashData.faculty.length).toBe(57);
+
+    const adminDashRedirected = await adminHandler(
+      new Request('http://localhost/.netlify/functions/admin', { headers: { Cookie: adminCookie } }),
+      dummyCtx
+    );
+    expect(adminDashRedirected.status).toBe(200);
+    const adminDashRedirectedData = await adminDashRedirected.json();
+    expect(adminDashRedirectedData.faculty.length).toBe(57);
+
     // 2. Admin creates a teacher account for faculty-001
     const createTeacherRes = await adminHandler(
       new Request('http://localhost/api/admin/teachers', {

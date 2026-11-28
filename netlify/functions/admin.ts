@@ -26,23 +26,27 @@ export default async function handler(req: Request, _ctx: Context): Promise<Resp
   if (auth) return auth;
 
   const url = new URL(req.url);
-  const path = url.pathname; // e.g. /api/admin, /api/admin/faculty, /api/admin/faculty/:id
   const method = req.method.toUpperCase();
-  const segments = path.split('/').filter(Boolean); // ['api', 'admin', ...]
+  const rawSegments = url.pathname.split('/').filter(Boolean);
+  const segments =
+    rawSegments[0] === '.netlify' && rawSegments[1] === 'functions'
+      ? ['api', ...rawSegments.slice(2)]
+      : rawSegments;
 
-  // GET /api/admin — load full admin data
-  if (method === 'GET' && segments.length === 2) {
-    const [faculty, recordings, users] = await Promise.all([
-      readRepoJson<FacultyMember[]>('faculty.json'),
-      readRepoJson<ClassRecording[]>('recordings.json'),
-      readRepoJson<(TeacherAccount & { passwordHash?: string })[]>('users.json'),
-    ]);
-    return json({
-      faculty: faculty.data,
-      recordings: recordings.data,
-      teachers: users.data.map(({ passwordHash: _, ...rest }) => rest),
-    });
-  }
+  try {
+    // GET /api/admin — load full admin data
+    if (method === 'GET' && segments.length === 2) {
+      const [faculty, recordings, users] = await Promise.all([
+        readRepoJson<FacultyMember[]>('faculty.json'),
+        readRepoJson<ClassRecording[]>('recordings.json'),
+        readRepoJson<(TeacherAccount & { passwordHash?: string })[]>('users.json'),
+      ]);
+      return json({
+        faculty: faculty.data,
+        recordings: recordings.data,
+        teachers: users.data.map(({ passwordHash: _, ...rest }) => rest),
+      });
+    }
 
   // --- FACULTY routes ---
   if (segments[2] === 'faculty') {
@@ -218,7 +222,12 @@ export default async function handler(req: Request, _ctx: Context): Promise<Resp
     }
   }
 
-  return json({ error: 'Not found' }, 404);
+    return json({ error: 'Not found' }, 404);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Admin operation failed';
+    console.error(`[admin] ${method} ${url.pathname} failed:`, message);
+    return json({ error: message }, 500);
+  }
 }
 
-export const config = { path: '/api/admin/*' };
+export const config = { path: ['/api/admin', '/api/admin/*'] };

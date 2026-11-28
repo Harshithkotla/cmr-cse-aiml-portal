@@ -20,20 +20,25 @@ export default async function handler(req: Request, _ctx: Context): Promise<Resp
   }
 
   const url = new URL(req.url);
-  const segments = url.pathname.split('/').filter(Boolean); // ['api', 'teacher', ...]
+  const rawSegments = url.pathname.split('/').filter(Boolean);
+  const segments =
+    rawSegments[0] === '.netlify' && rawSegments[1] === 'functions'
+      ? ['api', ...rawSegments.slice(2)]
+      : rawSegments;
   const method = req.method.toUpperCase();
 
-  // GET /api/teacher — dashboard
-  if (method === 'GET' && segments.length === 2) {
-    const [faculty, recordings] = await Promise.all([
-      readRepoJson<FacultyMember[]>('faculty.json'),
-      readRepoJson<ClassRecording[]>('recordings.json'),
-    ]);
-    const myFaculty = faculty.data.find(f => f.id === session.facultyId);
-    if (!myFaculty) return json({ error: 'Faculty profile not linked' }, 404);
-    const myRecordings = recordings.data.filter(r => r.facultyId === session.facultyId && r.teacherUserId === session.id);
-    return json({ faculty: myFaculty, recordings: myRecordings });
-  }
+  try {
+    // GET /api/teacher — dashboard
+    if (method === 'GET' && segments.length === 2) {
+      const [faculty, recordings] = await Promise.all([
+        readRepoJson<FacultyMember[]>('faculty.json'),
+        readRepoJson<ClassRecording[]>('recordings.json'),
+      ]);
+      const myFaculty = faculty.data.find(f => f.id === session.facultyId);
+      if (!myFaculty) return json({ error: 'Faculty profile not linked' }, 404);
+      const myRecordings = recordings.data.filter(r => r.facultyId === session.facultyId && r.teacherUserId === session.id);
+      return json({ faculty: myFaculty, recordings: myRecordings });
+    }
 
   // --- RECORDINGS routes ---
   if (segments[2] === 'recordings') {
@@ -123,7 +128,12 @@ export default async function handler(req: Request, _ctx: Context): Promise<Resp
     }
   }
 
-  return json({ error: 'Not found' }, 404);
+    return json({ error: 'Not found' }, 404);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Teacher operation failed';
+    console.error(`[teacher] ${method} ${url.pathname} failed:`, message);
+    return json({ error: message }, 500);
+  }
 }
 
-export const config = { path: '/api/teacher/*' };
+export const config = { path: ['/api/teacher', '/api/teacher/*'] };
