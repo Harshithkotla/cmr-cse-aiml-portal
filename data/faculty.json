@@ -429,21 +429,8 @@
     "active": true
   },
   {
-    "id": "faculty-117",
-    "order": 34,
-    "name": "KORIMILLA YESHWANTH REDDY",
-    "designation": "",
-    "qualification": "",
-    "department": "AIML",
-    "jntuId": "",
-    "subjects": [],
-    "image": "",
-    "bio": "",
-    "active": true
-  },
-  {
     "id": "faculty-002",
-    "order": 35,
+    "order": 34,
     "name": "Dr.S.Kirubakaran",
     "designation": "Professor",
     "qualification": "",
@@ -452,6 +439,19 @@
     "subjects": [],
     "image": "/assets/faculty/faculty-002.png",
     "bio": "Dr.S.Kirubakaran serves as Professor in the Department of Computer Science & Engineering (Artificial Intelligence & Machine Learning) at CMR College of Engineering & Technology, Hyderabad.",
+    "active": true
+  },
+  {
+    "id": "faculty-117",
+    "order": 35,
+    "name": "KORIMILLA YESHWANTH REDDY",
+    "designation": "",
+    "qualification": "",
+    "department": "AIML",
+    "jntuId": "",
+    "subjects": [],
+    "image": "",
+    "bio": "",
     "active": true
   },
   {
