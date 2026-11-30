@@ -195,8 +195,21 @@
     "active": true
   },
   {
-    "id": "faculty-111",
+    "id": "faculty-118",
     "order": 16,
+    "name": "Dr.G.Sharada",
+    "designation": "Professor & HOD",
+    "qualification": "",
+    "department": "CSE (AI & ML)",
+    "jntuId": "",
+    "subjects": [],
+    "image": "/assets/leadership/hod.jpg",
+    "bio": "Dr.G.Sharada serves as Professor & HOD in the Department of CSE (AI & ML) at CMR College of Engineering & Technology.",
+    "active": true
+  },
+  {
+    "id": "faculty-111",
+    "order": 17,
     "name": "AMRITHA KUMARI",
     "designation": "",
     "qualification": "",
@@ -209,7 +222,7 @@
   },
   {
     "id": "faculty-045",
-    "order": 17,
+    "order": 18,
     "name": "BORIMALA AKHILA",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -218,19 +231,6 @@
     "subjects": [],
     "image": "/assets/faculty/faculty-045.jpeg",
     "bio": "Ms.B.Akhila serves as Assistant Professor in the Department of Computer Science & Engineering (Artificial Intelligence & Machine Learning) at CMR College of Engineering & Technology, Hyderabad.",
-    "active": true
-  },
-  {
-    "id": "faculty-118",
-    "order": 18,
-    "name": "Dr.G.Sharada",
-    "designation": "Professor & HOD",
-    "qualification": "",
-    "department": "CSE (AI & ML)",
-    "jntuId": "",
-    "subjects": [],
-    "image": "/assets/leadership/hod.jpg",
-    "bio": "Dr.G.Sharada serves as Professor & HOD in the Department of CSE (AI & ML) at CMR College of Engineering & Technology.",
     "active": true
   },
   {
