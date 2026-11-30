@@ -954,10 +954,10 @@
     "email": "",
     "facultyId": "faculty-124",
     "active": true,
-    "mustChangePassword": true,
+    "mustChangePassword": false,
     "createdAt": "2026-11-30T09:35:48.739Z",
-    "updatedAt": "2026-11-30T09:35:48.739Z",
-    "passwordHash": "pbkdf2$120000$ffcd1365c7b5d1accca5e45977d1cd9d$7a5660fa6ffcb263540023cb67565cd102b0c830eee3cf74e88d83388c6d3d5f"
+    "updatedAt": "2026-11-30T10:10:48.949Z",
+    "passwordHash": "pbkdf2$120000$8d27734744e0616710656040f8f4bcc9$441d11cfa1574838d8f51555c67c90e08595109a614dfb00d63a3ce033c045a8"
   },
   {
     "id": "teacher-d58704b6-69a9-4f72-824e-e121d220f7f8",
