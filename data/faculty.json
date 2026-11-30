@@ -312,21 +312,8 @@
     "active": true
   },
   {
-    "id": "faculty-020",
-    "order": 25,
-    "name": "Mr.M.Saikiran",
-    "designation": "Assistant Professor",
-    "qualification": "",
-    "department": "CSE",
-    "jntuId": "6502-171204-145354",
-    "subjects": [],
-    "image": "/assets/faculty/faculty-020.jpeg",
-    "bio": "Mr.M.Saikiran serves as Assistant Professor in the Department of Computer Science & Engineering (Artificial Intelligence & Machine Learning) at CMR College of Engineering & Technology, Hyderabad.",
-    "active": true
-  },
-  {
     "id": "faculty-118",
-    "order": 26,
+    "order": 25,
     "name": "Dr.G.Sharada",
     "designation": "Professor & HOD",
     "qualification": "",
@@ -335,6 +322,19 @@
     "subjects": [],
     "image": "/assets/leadership/hod.jpg",
     "bio": "Dr.G.Sharada serves as Professor & HOD in the Department of CSE (AI & ML) at CMR College of Engineering & Technology.",
+    "active": true
+  },
+  {
+    "id": "faculty-020",
+    "order": 26,
+    "name": "Mr.M.Saikiran",
+    "designation": "Assistant Professor",
+    "qualification": "",
+    "department": "CSE",
+    "jntuId": "6502-171204-145354",
+    "subjects": [],
+    "image": "/assets/faculty/faculty-020.jpeg",
+    "bio": "Mr.M.Saikiran serves as Assistant Professor in the Department of Computer Science & Engineering (Artificial Intelligence & Machine Learning) at CMR College of Engineering & Technology, Hyderabad.",
     "active": true
   },
   {
