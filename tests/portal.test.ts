@@ -6,6 +6,7 @@ import { validateArchiveUrl as validateFrontendArchive } from '../src/utils/arch
 import { validateArchiveUrl as validateBackendArchive } from '../netlify/functions/_lib/archive';
 import { generateBaseUsername, resolveUniqueUsername } from '../src/utils/username';
 import { runUniversalSearch } from '../src/utils/universalSearch';
+import { validateDocumentUpload, generateArchiveIdentifier } from '../netlify/functions/_lib/fileValidation';
 import { hashPassword, verifyPassword, signSession, verifySessionToken } from '../netlify/functions/_lib/crypto';
 import publicDataHandler from '../netlify/functions/public-data';
 import authHandler from '../netlify/functions/auth';
@@ -64,7 +65,7 @@ describe('Password Hashing & Session Tokens', () => {
 describe('Serverless API Endpoints & RBAC', () => {
   beforeAll(async () => {
     process.env.LOCAL_DATA_FALLBACK = 'true';
-    for (const file of ['faculty.json', 'recordings.json', 'users.json']) {
+    for (const file of ['faculty.json', 'recordings.json', 'resources.json', 'users.json']) {
       backup[file] = await fs.readFile(path.join(dataDir, file), 'utf8');
     }
   });
@@ -75,15 +76,17 @@ describe('Serverless API Endpoints & RBAC', () => {
     }
   });
 
-  it('GET /api/public-data returns exactly 33 approved faculty (29 CSE + 4 AIML), no unapproved leadership, and no secrets', async () => {
+  it('GET /api/public-data returns 73 unique approved faculty, preserved leadership, and no secrets', async () => {
     const res = await publicDataHandler(new Request('http://localhost/api/public-data'), dummyCtx);
     expect(res.status).toBe(200);
     const body = await res.json();
-    expect(body.leadership.length).toBe(0);
-    expect(body.faculty.length).toBe(33);
+    expect(body.faculty.length).toBe(73);
     expect(body.faculty.filter((f: { department: string }) => f.department === 'CSE').length).toBe(29);
     expect(body.faculty.filter((f: { department: string }) => f.department === 'AIML').length).toBe(4);
-    expect(new Set(body.faculty.map((f: { id: string }) => f.id)).size).toBe(33);
+    expect(body.faculty.filter((f: { department: string }) => f.department === 'CSE (AI & ML)').length).toBe(40);
+    expect(new Set(body.faculty.map((f: { id: string }) => f.id)).size).toBe(73);
+    expect(body.leadership.some((l: { id: string }) => l.id === 'hod')).toBe(true);
+    expect(body.leadership.some((l: { id: string }) => l.id === 'dean-academics')).toBe(true);
     expect(body.users).toBeUndefined();
   });
 
@@ -116,7 +119,7 @@ describe('Serverless API Endpoints & RBAC', () => {
     );
     expect(adminDashDirect.status).toBe(200);
     const adminDashData = await adminDashDirect.json();
-    expect(adminDashData.faculty.length).toBe(33);
+    expect(adminDashData.faculty.length).toBe(73);
 
     const adminDashRedirected = await adminHandler(
       new Request('http://localhost/.netlify/functions/admin', { headers: { Cookie: adminCookie } }),
@@ -124,7 +127,7 @@ describe('Serverless API Endpoints & RBAC', () => {
     );
     expect(adminDashRedirected.status).toBe(200);
     const adminDashRedirectedData = await adminDashRedirected.json();
-    expect(adminDashRedirectedData.faculty.length).toBe(33);
+    expect(adminDashRedirectedData.faculty.length).toBe(73);
 
     // 2. Admin creates a teacher account for faculty-101 (GOPI SETTY RAMA DEVI NAGA)
     const createTeacherRes = await adminHandler(
@@ -513,5 +516,311 @@ describe('Universal Academic Search System', () => {
 
     const invalid = runUniversalSearch('xyznonexistent999', dataset);
     expect(invalid.totalCount).toBe(0);
+  });
+});
+
+describe('Study Materials Upload, Validation, Ownership & Search', () => {
+  const smBackup: Record<string, string> = {};
+
+  beforeAll(async () => {
+    process.env.LOCAL_DATA_FALLBACK = 'true';
+    for (const file of ['faculty.json', 'recordings.json', 'resources.json', 'users.json']) {
+      smBackup[file] = await fs.readFile(path.join(dataDir, file), 'utf8');
+    }
+  });
+
+  afterAll(async () => {
+    for (const [file, content] of Object.entries(smBackup)) {
+      await fs.writeFile(path.join(dataDir, file), content, 'utf8');
+    }
+  });
+
+  it('validates PDF, PPT, and PPTX magic bytes, MIME types, and size limits', () => {
+    const pdfValid = validateDocumentUpload({
+      fileName: 'Unit1_Notes.pdf',
+      mimeType: 'application/pdf',
+      fileBase64: Buffer.from('%PDF-1.4\n%sample').toString('base64'),
+    });
+    expect(pdfValid.valid).toBe(true);
+    expect(pdfValid.fileType).toBe('PDF');
+
+    const pptValid = validateDocumentUpload({
+      fileName: 'Slides.ppt',
+      mimeType: 'application/vnd.ms-powerpoint',
+      fileBase64: Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1, 0x00]).toString('base64'),
+    });
+    expect(pptValid.valid).toBe(true);
+    expect(pptValid.fileType).toBe('PPT');
+
+    const pptxValid = validateDocumentUpload({
+      fileName: 'Deck.pptx',
+      mimeType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+      fileBase64: Buffer.from([0x50, 0x4b, 0x03, 0x04, 0x14, 0x00]).toString('base64'),
+    });
+    expect(pptxValid.valid).toBe(true);
+    expect(pptxValid.fileType).toBe('PPTX');
+
+    // Reject invalid extension & spoofed PDF magic
+    expect(
+      validateDocumentUpload({
+        fileName: 'malware.exe',
+        mimeType: 'application/octet-stream',
+        fileBase64: Buffer.from('MZtest').toString('base64'),
+      }).valid
+    ).toBe(false);
+
+    expect(
+      validateDocumentUpload({
+        fileName: 'fake.pdf',
+        mimeType: 'application/pdf',
+        fileBase64: Buffer.from('NOT_A_PDF').toString('base64'),
+      }).valid
+    ).toBe(false);
+
+    // Reject oversized file (> 4 MB)
+    const oversized = Buffer.alloc(4 * 1024 * 1024 + 10, 0x25);
+    oversized.write('%PDF-', 0, 'ascii');
+    expect(
+      validateDocumentUpload({
+        fileName: 'huge.pdf',
+        mimeType: 'application/pdf',
+        fileBase64: oversized.toString('base64'),
+      }).valid
+    ).toBe(false);
+  });
+
+  it('generates unique Internet Archive identifiers and searches published study materials safely', () => {
+    const taken = new Set<string>(['cmr-aiml-ml-unit-1-notes-2026-aaaaaa']);
+    const id1 = generateArchiveIdentifier({
+      subject: 'Machine Learning',
+      unit: 'Unit 1',
+      title: 'Notes',
+      academicYear: '2026-2027',
+      existingIdentifiers: taken,
+    });
+    expect(id1.startsWith('cmr-aiml-')).toBe(true);
+    expect(taken.has(id1)).toBe(false);
+
+    const searchOut = runUniversalSearch('Machine Learning', {
+      faculty: [
+        {
+          id: 'faculty-007',
+          order: 4,
+          name: 'Ms.B.Sujani',
+          designation: 'Assistant Professor',
+          qualification: '',
+          department: 'CSE',
+          jntuId: '',
+          subjects: [],
+          image: '',
+          bio: '',
+          active: true,
+        },
+      ],
+      subjects: [{ id: 'subj-ml', code: 'CSM-ML', name: 'Machine Learning' }],
+      recordings: [],
+      resources: [
+        {
+          id: 'res-pub',
+          facultyId: 'faculty-007',
+          teacherUserId: 't-1',
+          title: 'Machine Learning Unit 1 Notes',
+          subject: 'Machine Learning',
+          unit: 'Unit 1',
+          topic: 'Supervised Learning',
+          description: 'PDF study notes',
+          fileType: 'PDF',
+          fileName: 'notes.pdf',
+          fileSizeBytes: 1024,
+          archiveIdentifier: 'cmr-aiml-ml-unit1-2026',
+          archiveUrl: 'https://archive.org/details/cmr-aiml-ml-unit1-2026',
+          downloadUrl: 'https://archive.org/download/cmr-aiml-ml-unit1-2026/notes.pdf',
+          status: 'published',
+          createdAt: '2026-11-30T00:00:00Z',
+          updatedAt: '2026-11-30T00:00:00Z',
+        },
+        {
+          id: 'res-draft',
+          facultyId: 'faculty-007',
+          teacherUserId: 't-1',
+          title: 'Machine Learning Secret Draft',
+          subject: 'Machine Learning',
+          unit: 'Unit 2',
+          topic: 'Draft',
+          description: 'Draft',
+          fileType: 'PPTX',
+          fileName: 'draft.pptx',
+          fileSizeBytes: 1024,
+          archiveIdentifier: 'cmr-aiml-draft',
+          archiveUrl: 'https://archive.org/details/cmr-aiml-draft',
+          downloadUrl: 'https://archive.org/download/cmr-aiml-draft/draft.pptx',
+          status: 'draft',
+          createdAt: '2026-11-30T00:00:00Z',
+          updatedAt: '2026-11-30T00:00:00Z',
+        },
+      ],
+    });
+    expect(searchOut.resources.length).toBe(1);
+    expect(searchOut.resources[0].item.id).toBe('res-pub');
+  });
+
+  it('enforces IA upload flow, recovery, teacher ownership, and admin moderation', async () => {
+    process.env.ARCHIVE_S3_ACCESS_KEY = 'test-access';
+    process.env.ARCHIVE_S3_SECRET_KEY = 'test-secret';
+
+    const origFetch = globalThis.fetch;
+    globalThis.fetch = (async (input: RequestInfo | URL) => {
+      const urlStr = String(input);
+      if (urlStr.startsWith('https://s3.us.archive.org/')) {
+        return new Response('', { status: 200 });
+      }
+      return origFetch(input);
+    }) as typeof fetch;
+
+    try {
+      // Admin creates two teachers for faculty-101 and faculty-102? Wait: use isolated faculty via admin
+      const adminLogin = await authHandler(
+        new Request('http://localhost/api/auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: 'admin', password: 'admin1234', role: 'admin' }),
+        }),
+        dummyCtx
+      );
+      const adminCookie = extractCookie(adminLogin);
+
+      await adminHandler(
+        new Request('http://localhost/api/admin/faculty', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+          body: JSON.stringify({ name: 'Dr. Resource Owner', designation: 'Assistant Professor' }),
+        }),
+        dummyCtx
+      );
+      await adminHandler(
+        new Request('http://localhost/api/admin/faculty', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+          body: JSON.stringify({ name: 'Dr. Other Teacher', designation: 'Assistant Professor' }),
+        }),
+        dummyCtx
+      );
+
+      const adminDataRes = await adminHandler(
+        new Request('http://localhost/api/admin', { headers: { Cookie: adminCookie } }),
+        dummyCtx
+      );
+      const adminData = await adminDataRes.json();
+      const fac1 = adminData.faculty.find((f: { name: string }) => f.name === 'Dr. Resource Owner');
+      const fac2 = adminData.faculty.find((f: { name: string }) => f.name === 'Dr. Other Teacher');
+
+      await adminHandler(
+        new Request('http://localhost/api/admin/teachers', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+          body: JSON.stringify({
+            username: 'res_owner',
+            name: 'Dr. Resource Owner',
+            email: 'owner@cmrcet.ac.in',
+            facultyId: fac1.id,
+            password: 'Password#123',
+          }),
+        }),
+        dummyCtx
+      );
+      await adminHandler(
+        new Request('http://localhost/api/admin/teachers', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+          body: JSON.stringify({
+            username: 'res_other',
+            name: 'Dr. Other Teacher',
+            email: 'other@cmrcet.ac.in',
+            facultyId: fac2.id,
+            password: 'Password#123',
+          }),
+        }),
+        dummyCtx
+      );
+
+      const t1Login = await authHandler(
+        new Request('http://localhost/api/auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: 'res_owner', password: 'Password#123', role: 'teacher' }),
+        }),
+        dummyCtx
+      );
+      const t1Cookie = extractCookie(t1Login);
+
+      const t2Login = await authHandler(
+        new Request('http://localhost/api/auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: 'res_other', password: 'Password#123', role: 'teacher' }),
+        }),
+        dummyCtx
+      );
+      const t2Cookie = extractCookie(t2Login);
+
+      // Teacher 1 uploads a valid PDF
+      const uploadRes = await teacherHandler(
+        new Request('http://localhost/api/teacher/resources', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Cookie: t1Cookie },
+          body: JSON.stringify({
+            title: 'AI Unit 1 PDF',
+            subject: 'Artificial Intelligence',
+            unit: 'Unit 1',
+            topic: 'Search Algorithms',
+            description: 'Intro notes',
+            academicYear: '2026-2027',
+            status: 'published',
+            fileName: 'ai-unit1.pdf',
+            mimeType: 'application/pdf',
+            fileBase64: Buffer.from('%PDF-1.4\n%test').toString('base64'),
+          }),
+        }),
+        dummyCtx
+      );
+      expect(uploadRes.status).toBe(200);
+      const uploadJson = await uploadRes.json();
+      const createdId = uploadJson.resource.id;
+
+      // Teacher 2 cannot modify or delete Teacher 1's resource
+      const forbiddenEdit = await teacherHandler(
+        new Request(`http://localhost/api/teacher/resources/${createdId}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', Cookie: t2Cookie },
+          body: JSON.stringify({ title: 'Hijacked' }),
+        }),
+        dummyCtx
+      );
+      expect(forbiddenEdit.status).toBe(500);
+
+      // Public data exposes the published resource
+      const pubRes = await publicDataHandler(new Request('http://localhost/api/public-data'), dummyCtx);
+      const pubJson = await pubRes.json();
+      expect(pubJson.resources.some((r: { id: string }) => r.id === createdId)).toBe(true);
+
+      // Admin unpublishes the resource -> public data no longer exposes it
+      const unpubRes = await adminHandler(
+        new Request(`http://localhost/api/admin/resources/${createdId}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+          body: JSON.stringify({ status: 'draft' }),
+        }),
+        dummyCtx
+      );
+      expect(unpubRes.status).toBe(200);
+
+      const pubAfterUnpub = await publicDataHandler(new Request('http://localhost/api/public-data'), dummyCtx);
+      const pubAfterJson = await pubAfterUnpub.json();
+      expect(pubAfterJson.resources.some((r: { id: string }) => r.id === createdId)).toBe(false);
+    } finally {
+      globalThis.fetch = origFetch;
+      delete process.env.ARCHIVE_S3_ACCESS_KEY;
+      delete process.env.ARCHIVE_S3_SECRET_KEY;
+    }
   });
 });

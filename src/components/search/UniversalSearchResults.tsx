@@ -171,28 +171,35 @@ export default function UniversalSearchResults({ results, onSelect, compact = fa
         </section>
       )}
 
-      {/* 4. LEARNING RESOURCES */}
+      {/* 4. LEARNING RESOURCES / STUDY MATERIALS */}
       {results.resources.length > 0 && (
         <section className={compact ? 'p-3' : ''}>
           <div className="flex items-center justify-between mb-2.5">
             <h3 className="text-xs font-bold uppercase tracking-wider text-gold-600 flex items-center gap-1.5">
-              <FileText size={13} /> Learning Resources ({results.resources.length})
+              <FileText size={13} /> Study Materials ({results.resources.length})
             </h3>
           </div>
           <div className={compact ? 'space-y-1.5' : 'grid grid-cols-1 md:grid-cols-2 gap-3.5'}>
             {results.resources.slice(0, maxItems).map(({ item: res, facultyName }) => (
-              <div key={res.id} className="p-3.5 rounded-xl bg-white border border-slate-200/80">
+              <Link
+                key={res.id}
+                to={res.facultyId ? `/faculty/${res.facultyId}?resource=${encodeURIComponent(res.id)}` : '/study-materials'}
+                onClick={onSelect}
+                className="group block p-3.5 rounded-xl bg-white border border-slate-200/80 hover:border-cmr-orange/50 hover:shadow-sm transition-all"
+              >
                 <div className="flex items-center justify-between gap-2 mb-1">
-                  <span className="text-sm font-bold text-navy-950 truncate">{res.title}</span>
-                  <span className="text-[10px] font-bold bg-gold-100 text-gold-600 px-2 py-0.5 rounded-full shrink-0">
+                  <span className="text-sm font-bold text-navy-950 truncate group-hover:text-cmr-orange-600 transition-colors">
+                    {res.title}
+                  </span>
+                  <span className="text-[10px] font-bold bg-cmr-orange-50 text-cmr-orange-600 px-2 py-0.5 rounded-full shrink-0">
                     {res.type || 'Resource'}
                   </span>
                 </div>
                 {res.description && <p className="text-xs text-slate-600 line-clamp-2">{res.description}</p>}
                 <div className="text-[11px] text-slate-500 mt-1">
-                  {[res.subject, facultyName].filter(Boolean).join(' • ')}
+                  {[res.subject, res.unit, facultyName].filter(Boolean).join(' • ')}
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         </section>

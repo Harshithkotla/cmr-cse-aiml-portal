@@ -35,7 +35,7 @@ export default function PublicFooter() {
             {[
               { label: 'Home', to: '/' },
               { label: 'Faculty Directory', to: '/faculty' },
-              { label: 'Academic Resources', to: '/#resources' },
+              { label: 'Study Materials', to: '/study-materials' },
               { label: 'Department Vision', to: '/#about' },
             ].map(item => (
               <li key={item.label}>

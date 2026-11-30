@@ -1,14 +1,16 @@
 import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
-import type { PublicPortalData, FacultyMember, ClassRecording, LeadershipProfile, SubjectItem } from '../types/portal';
+import type { PublicPortalData, FacultyMember, ClassRecording, LeadershipProfile, SubjectItem, StudyMaterial } from '../types/portal';
 import leadershipJson from '../../data/leadership.json';
 import facultyJson from '../../data/faculty.json';
 import recordingsJson from '../../data/recordings.json';
+import resourcesJson from '../../data/resources.json';
 import subjectsJson from '../../data/subjects.json';
 
 interface DataContextType {
   leadership: LeadershipProfile[];
   faculty: FacultyMember[];
   recordings: ClassRecording[];
+  resources: StudyMaterial[];
   subjects: SubjectItem[];
   loading: boolean;
   error: string | null;
@@ -32,6 +34,7 @@ function localData(): PublicPortalData {
     leadership: (leadershipJson as LeadershipProfile[]).filter(l => approvedNames.has(normName(l.name))),
     faculty: activeFaculty,
     recordings: (recordingsJson as ClassRecording[]).filter(r => r.status === 'published' && activeIds.has(r.facultyId)),
+    resources: (resourcesJson as StudyMaterial[]).filter(r => r.status === 'published' && activeIds.has(r.facultyId)),
     subjects: subjectsJson as SubjectItem[],
     source: 'local',
   };

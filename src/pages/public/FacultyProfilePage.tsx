@@ -1,9 +1,10 @@
-import { useMemo, useEffect } from 'react';
+import { useMemo, useEffect, useState } from 'react';
 import { useParams, useSearchParams, Link } from 'react-router-dom';
-import { ArrowLeft, BookOpen, Video, Calendar, ExternalLink } from 'lucide-react';
+import { ArrowLeft, BookOpen, Video, Calendar, ExternalLink, FileText } from 'lucide-react';
 import PublicNav from '../../components/layout/PublicNav';
 import PublicFooter from '../../components/layout/PublicFooter';
 import VideoPlayer from '../../components/public/VideoPlayer';
+import StudyMaterialCard from '../../components/public/StudyMaterialCard';
 import EmptyState from '../../components/ui/EmptyState';
 import { useData } from '../../contexts/DataContext';
 import type { ClassRecording } from '../../types/portal';
@@ -70,16 +71,29 @@ export default function FacultyProfilePage() {
   const { id } = useParams<{ id: string }>();
   const [searchParams] = useSearchParams();
   const targetRecordingId = searchParams.get('recording');
-  const { faculty, recordings, leadership } = useData();
+  const targetResourceId = searchParams.get('resource');
+  const { faculty, recordings, resources, leadership } = useData();
+  const [activeTab, setActiveTab] = useState<'recordings' | 'materials'>(
+    targetResourceId && !targetRecordingId ? 'materials' : 'recordings'
+  );
 
   useEffect(() => {
+    if (targetResourceId && !targetRecordingId) {
+      setActiveTab('materials');
+      const raf = requestAnimationFrame(() => {
+        const el = document.getElementById(`resource-${targetResourceId}`);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+      return () => cancelAnimationFrame(raf);
+    }
     if (!targetRecordingId) return;
+    setActiveTab('recordings');
     const raf = requestAnimationFrame(() => {
       const el = document.getElementById(`recording-${targetRecordingId}`);
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
     return () => cancelAnimationFrame(raf);
-  }, [targetRecordingId]);
+  }, [targetRecordingId, targetResourceId]);
 
   const profile = useMemo(() => faculty.find(f => f.id === id), [faculty, id]);
   const leaderProfile = useMemo(() => leadership.find(l => l.id === id), [leadership, id]);
@@ -87,6 +101,11 @@ export default function FacultyProfilePage() {
   const facultyRecordings = useMemo(
     () => recordings.filter(r => r.facultyId === id && r.status === 'published'),
     [recordings, id]
+  );
+
+  const facultyResources = useMemo(
+    () => resources.filter(r => r.facultyId === id && r.status === 'published'),
+    [resources, id]
   );
 
   const bySubject = useMemo(() => {
@@ -192,9 +211,14 @@ export default function FacultyProfilePage() {
                     <BookOpen size={14} className="text-navy-700" /> Department of CSE (AI &amp; ML)
                   </span>
                   {!isLeader && (
-                    <span className="inline-flex items-center gap-1.5 text-cmr-green-700">
-                      <Video size={14} /> {facultyRecordings.length} class recording{facultyRecordings.length !== 1 ? 's' : ''}
-                    </span>
+                    <>
+                      <span className="inline-flex items-center gap-1.5 text-cmr-green-700">
+                        <Video size={14} /> {facultyRecordings.length} class recording{facultyRecordings.length !== 1 ? 's' : ''}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 text-cmr-orange-600">
+                        <FileText size={14} /> {facultyResources.length} study material{facultyResources.length !== 1 ? 's' : ''}
+                      </span>
+                    </>
                   )}
                 </div>
               </div>
@@ -215,7 +239,7 @@ export default function FacultyProfilePage() {
             </div>
           </div>
 
-          {/* Right: recordings */}
+          {/* Right: recordings & study materials */}
           <div className="lg:col-span-2">
             {isLeader ? (
               <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-8 text-center text-slate-500 text-sm">
@@ -225,28 +249,76 @@ export default function FacultyProfilePage() {
                   Browse faculty directory →
                 </Link>
               </div>
-            ) : Object.keys(bySubject).length === 0 ? (
-              <EmptyState
-                icon="🎥"
-                title="No recordings published yet"
-                message="Class recordings published by this faculty member will appear here organized by subject."
-              />
             ) : (
-              <div className="space-y-10">
-                {Object.entries(bySubject).map(([subject, recs]) => (
-                  <div key={subject}>
-                    <h3 className="font-bold text-navy-950 font-display flex items-center gap-2 mb-4 text-lg">
-                      <BookOpen size={18} className="text-cmr-orange" />
-                      {subject}
-                      <span className="text-xs text-slate-500 font-normal">({recs.length} video{recs.length !== 1 ? 's' : ''})</span>
-                    </h3>
-                    <div className="grid gap-5">
-                      {recs.map(r => (
-                        <RecordingCard key={r.id} rec={r} highlighted={r.id === targetRecordingId} />
+              <div>
+                <div className="flex gap-2 mb-6 border-b border-slate-200 pb-3">
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('recordings')}
+                    className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-colors ${
+                      activeTab === 'recordings'
+                        ? 'bg-navy-900 text-white'
+                        : 'bg-white border border-slate-200 text-slate-600 hover:text-navy-900'
+                    }`}
+                  >
+                    <Video size={15} /> Class Recordings ({facultyRecordings.length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('materials')}
+                    className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-colors ${
+                      activeTab === 'materials'
+                        ? 'bg-cmr-orange text-white'
+                        : 'bg-white border border-slate-200 text-slate-600 hover:text-navy-900'
+                    }`}
+                  >
+                    <FileText size={15} /> Study Materials ({facultyResources.length})
+                  </button>
+                </div>
+
+                {activeTab === 'recordings' ? (
+                  Object.keys(bySubject).length === 0 ? (
+                    <EmptyState
+                      icon="🎥"
+                      title="No recordings published yet"
+                      message="Class recordings published by this faculty member will appear here organized by subject."
+                    />
+                  ) : (
+                    <div className="space-y-10">
+                      {Object.entries(bySubject).map(([subject, recs]) => (
+                        <div key={subject}>
+                          <h3 className="font-bold text-navy-950 font-display flex items-center gap-2 mb-4 text-lg">
+                            <BookOpen size={18} className="text-cmr-orange" />
+                            {subject}
+                            <span className="text-xs text-slate-500 font-normal">({recs.length} video{recs.length !== 1 ? 's' : ''})</span>
+                          </h3>
+                          <div className="grid gap-5">
+                            {recs.map(r => (
+                              <RecordingCard key={r.id} rec={r} highlighted={r.id === targetRecordingId} />
+                            ))}
+                          </div>
+                        </div>
                       ))}
                     </div>
+                  )
+                ) : facultyResources.length === 0 ? (
+                  <EmptyState
+                    icon="📄"
+                    title="No study materials published yet"
+                    message="PDFs, PowerPoint slides, and lecture notes published by this faculty member will appear here."
+                  />
+                ) : (
+                  <div className="grid sm:grid-cols-2 gap-5">
+                    {facultyResources.map(mat => (
+                      <StudyMaterialCard
+                        key={mat.id}
+                        material={mat}
+                        department={profile?.department}
+                        highlighted={mat.id === targetResourceId}
+                      />
+                    ))}
                   </div>
-                ))}
+                )}
               </div>
             )}
           </div>

@@ -1,7 +1,7 @@
 import type { Context } from '@netlify/functions';
 import { getSessionFromRequest } from './_lib/crypto';
 import { readRepoJson, updateRepoJson, uploadFacultyImageToRepo } from './_lib/github';
-import type { FacultyMember, ClassRecording, TeacherAccount } from '../../src/types/portal';
+import type { FacultyMember, ClassRecording, TeacherAccount, StudyMaterial } from '../../src/types/portal';
 import { hashPassword } from './_lib/crypto';
 import { generateBaseUsername, resolveUniqueUsername } from './_lib/username';
 import crypto from 'node:crypto';
@@ -37,14 +37,16 @@ export default async function handler(req: Request, _ctx: Context): Promise<Resp
   try {
     // GET /api/admin — load full admin data
     if (method === 'GET' && segments.length === 2) {
-      const [faculty, recordings, users] = await Promise.all([
+      const [faculty, recordings, resources, users] = await Promise.all([
         readRepoJson<FacultyMember[]>('faculty.json'),
         readRepoJson<ClassRecording[]>('recordings.json'),
+        readRepoJson<StudyMaterial[]>('resources.json').catch(() => ({ data: [] as StudyMaterial[] })),
         readRepoJson<(TeacherAccount & { passwordHash?: string })[]>('users.json'),
       ]);
       return json({
         faculty: faculty.data,
         recordings: recordings.data,
+        resources: resources.data,
         teachers: users.data.map(({ passwordHash: _, ...rest }) => rest),
       });
     }
@@ -311,6 +313,43 @@ export default async function handler(req: Request, _ctx: Context): Promise<Resp
         'recordings.json',
         current => current.filter(r => r.id !== recId),
         `Admin delete recording: ${recId}`
+      );
+      return json({ ok: true, source: result.source });
+    }
+  }
+
+  // --- STUDY MATERIALS (RESOURCES) routes ---
+  if (segments[2] === 'resources') {
+    const resId = segments[3];
+
+    if (method === 'PUT' && resId) {
+      let body: Partial<StudyMaterial>;
+      try { body = await req.json(); } catch { return json({ error: 'Invalid body' }, 400); }
+
+      const result = await updateRepoJson<StudyMaterial[]>('resources.json', current => {
+        const idx = current.findIndex(r => r.id === resId);
+        if (idx === -1) throw new Error('Study material not found');
+        const updated = { ...current[idx], updatedAt: new Date().toISOString() };
+        if (body.title !== undefined && body.title.trim()) updated.title = sanitizeText(body.title, 300);
+        if (body.subject !== undefined && body.subject.trim()) updated.subject = sanitizeText(body.subject, 200);
+        if (body.unit !== undefined) updated.unit = sanitizeText(body.unit, 100);
+        if (body.topic !== undefined) updated.topic = sanitizeText(body.topic, 300);
+        if (body.description !== undefined) updated.description = sanitizeText(body.description, 1000);
+        if (body.academicYear !== undefined) updated.academicYear = sanitizeText(body.academicYear, 50);
+        if (body.status === 'published' || body.status === 'draft') updated.status = body.status;
+        const next = [...current];
+        next[idx] = updated;
+        return next;
+      }, `Admin update study material: ${resId}`);
+
+      return json({ ok: true, source: result.source });
+    }
+
+    if (method === 'DELETE' && resId) {
+      const result = await updateRepoJson<StudyMaterial[]>(
+        'resources.json',
+        current => current.filter(r => r.id !== resId),
+        `Admin delete study material: ${resId}`
       );
       return json({ ok: true, source: result.source });
     }

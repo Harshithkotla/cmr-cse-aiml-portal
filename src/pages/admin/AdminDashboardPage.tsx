@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import {
   LogOut, Users, Video, PlusCircle, Edit2, Trash2, UserCheck, UserX,
-  UserPlus, Shield, Eye, EyeOff, AlertTriangle, Check, ArrowUp, ArrowDown, Clock
+  UserPlus, Shield, Eye, EyeOff, AlertTriangle, Check, ArrowUp, ArrowDown, Clock, FileText
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useData } from '../../contexts/DataContext';
@@ -10,13 +10,14 @@ import FacultyAvatar from '../../components/ui/FacultyAvatar';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import ErrorMessage from '../../components/ui/ErrorMessage';
 import BulkCreateTeachersModal from '../../components/admin/BulkCreateTeachersModal';
-import type { FacultyMember, ClassRecording, TeacherAccount } from '../../types/portal';
+import type { FacultyMember, ClassRecording, TeacherAccount, StudyMaterial } from '../../types/portal';
 
-type Tab = 'faculty' | 'teachers' | 'recordings';
+type Tab = 'faculty' | 'teachers' | 'recordings' | 'resources';
 
 interface AdminData {
   faculty: FacultyMember[];
   recordings: ClassRecording[];
+  resources?: StudyMaterial[];
   teachers: TeacherAccount[];
 }
 
@@ -282,7 +283,9 @@ export default function AdminDashboardPage() {
   const { refresh: refreshPublicData } = useData();
   const navigate = useNavigate();
   const [tab, setTab] = useState<Tab>('faculty');
-  const [data, setData] = useState<AdminData>({ faculty: [], recordings: [], teachers: [] });
+  const [data, setData] = useState<AdminData>({ faculty: [], recordings: [], resources: [], teachers: [] });
+  const [resourceFacultyFilter, setResourceFacultyFilter] = useState('all');
+  const [resourceSubjectFilter, setResourceSubjectFilter] = useState('all');
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState('');
   const [showFacultyForm, setShowFacultyForm] = useState(false);
@@ -434,10 +437,41 @@ export default function AdminDashboardPage() {
     });
   }
 
+  async function toggleResourceStatus(mat: StudyMaterial) {
+    const nextStatus = mat.status === 'published' ? 'draft' : 'published';
+    const res = await fetch(`/api/admin/resources/${mat.id}`, {
+      method: 'PUT',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: nextStatus }),
+    });
+    const json = await res.json();
+    if (!res.ok) { setErr(json.error ?? 'Update failed'); return; }
+    showToast(nextStatus === 'published' ? 'Study material published.' : 'Study material unpublished.');
+    fetchData();
+    refreshPublicData();
+  }
+
+  function deleteResource(id: string) {
+    setConfirm({
+      message: 'Remove this study material from the portal?',
+      onConfirm: async () => {
+        setConfirm(null);
+        const res = await fetch(`/api/admin/resources/${id}`, { method: 'DELETE', credentials: 'include' });
+        const json = await res.json();
+        if (!res.ok) { setErr(json.error ?? 'Delete failed'); return; }
+        showToast('Study material removed.');
+        fetchData();
+        refreshPublicData();
+      },
+    });
+  }
+
   const tabs = [
     { key: 'faculty' as Tab, label: 'Faculty', icon: <Users size={15} />, count: data.faculty.length },
     { key: 'teachers' as Tab, label: 'Teachers', icon: <UserCheck size={15} />, count: data.teachers.length },
     { key: 'recordings' as Tab, label: 'Recordings', icon: <Video size={15} />, count: data.recordings.length },
+    { key: 'resources' as Tab, label: 'Study Materials', icon: <FileText size={15} />, count: (data.resources ?? []).length },
   ];
 
   return (
@@ -679,6 +713,85 @@ export default function AdminDashboardPage() {
                   </div>
                 )}
 
+                {/* STUDY MATERIALS TAB */}
+                {tab === 'resources' && (
+                  <div>
+                    <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+                      <h2 className="font-semibold text-navy-950 font-display">
+                        Study Materials ({(data.resources ?? []).length})
+                      </h2>
+                      <div className="flex flex-wrap gap-2">
+                        <select
+                          value={resourceFacultyFilter}
+                          onChange={e => setResourceFacultyFilter(e.target.value)}
+                          className="text-xs border border-slate-200 rounded-xl px-3 py-1.5 bg-ivory"
+                        >
+                          <option value="all">All Faculty</option>
+                          {data.faculty.map(f => (
+                            <option key={f.id} value={f.id}>{f.name}</option>
+                          ))}
+                        </select>
+                        <select
+                          value={resourceSubjectFilter}
+                          onChange={e => setResourceSubjectFilter(e.target.value)}
+                          className="text-xs border border-slate-200 rounded-xl px-3 py-1.5 bg-ivory"
+                        >
+                          <option value="all">All Subjects</option>
+                          {Array.from(new Set((data.resources ?? []).map(r => r.subject).filter(Boolean))).map(s => (
+                            <option key={s} value={s}>{s}</option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+
+                    {(data.resources ?? []).length === 0 ? (
+                      <div className="text-center py-12 text-slate-400 text-sm">No study materials uploaded yet.</div>
+                    ) : (
+                      <div className="space-y-2">
+                        {(data.resources ?? [])
+                          .filter(r => (resourceFacultyFilter === 'all' || r.facultyId === resourceFacultyFilter) && (resourceSubjectFilter === 'all' || r.subject === resourceSubjectFilter))
+                          .map(r => {
+                            const fac = data.faculty.find(f => f.id === r.facultyId);
+                            return (
+                              <div key={r.id} className="flex items-start gap-3 p-3 rounded-xl hover:bg-slate-50 transition-colors border border-transparent hover:border-slate-200">
+                                <span className="text-[10px] font-bold bg-cmr-orange-50 text-cmr-orange-600 px-2 py-0.5 rounded-full mt-0.5 shrink-0">
+                                  {r.fileType}
+                                </span>
+                                <div className="flex-1 min-w-0">
+                                  <div className="flex items-center gap-2">
+                                    <span className="text-sm font-medium text-navy-950 truncate">{r.title}</span>
+                                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${r.status === 'published' ? 'bg-cmr-green-50 text-cmr-green-700' : 'bg-slate-100 text-slate-600'}`}>
+                                      {r.status}
+                                    </span>
+                                  </div>
+                                  <div className="text-xs text-slate-500">
+                                    {fac?.name ?? r.facultyId} &bull; {r.subject} {r.unit ? `• ${r.unit}` : ''}
+                                  </div>
+                                </div>
+                                <div className="flex items-center gap-1 shrink-0">
+                                  <button
+                                    onClick={() => toggleResourceStatus(r)}
+                                    className="p-1.5 text-slate-400 hover:text-cmr-green-700 hover:bg-cmr-green-50 rounded-lg transition-colors"
+                                    title={r.status === 'published' ? 'Unpublish' : 'Publish'}
+                                  >
+                                    {r.status === 'published' ? <EyeOff size={14} /> : <Eye size={14} />}
+                                  </button>
+                                  <button
+                                    onClick={() => deleteResource(r.id)}
+                                    className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                                    title="Remove study material"
+                                  >
+                                    <Trash2 size={14} />
+                                  </button>
+                                </div>
+                              </div>
+                            );
+                          })}
+                      </div>
+                    )}
+                  </div>
+                )}
+
                 {/* RECORDINGS TAB */}
                 {tab === 'recordings' && (
                   <div>
@@ -713,6 +826,85 @@ export default function AdminDashboardPage() {
                             </div>
                           );
                         })}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* STUDY MATERIALS TAB */}
+                {tab === 'resources' && (
+                  <div>
+                    <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+                      <h2 className="font-semibold text-navy-950 font-display">
+                        Study Materials ({(data.resources ?? []).length})
+                      </h2>
+                      <div className="flex flex-wrap gap-2">
+                        <select
+                          value={resourceFacultyFilter}
+                          onChange={e => setResourceFacultyFilter(e.target.value)}
+                          className="text-xs border border-slate-200 rounded-xl px-3 py-1.5 bg-ivory"
+                        >
+                          <option value="all">All Faculty</option>
+                          {data.faculty.map(f => (
+                            <option key={f.id} value={f.id}>{f.name}</option>
+                          ))}
+                        </select>
+                        <select
+                          value={resourceSubjectFilter}
+                          onChange={e => setResourceSubjectFilter(e.target.value)}
+                          className="text-xs border border-slate-200 rounded-xl px-3 py-1.5 bg-ivory"
+                        >
+                          <option value="all">All Subjects</option>
+                          {Array.from(new Set((data.resources ?? []).map(r => r.subject).filter(Boolean))).map(s => (
+                            <option key={s} value={s}>{s}</option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+
+                    {(data.resources ?? []).length === 0 ? (
+                      <div className="text-center py-12 text-slate-400 text-sm">No study materials uploaded yet.</div>
+                    ) : (
+                      <div className="space-y-2">
+                        {(data.resources ?? [])
+                          .filter(r => (resourceFacultyFilter === 'all' || r.facultyId === resourceFacultyFilter) && (resourceSubjectFilter === 'all' || r.subject === resourceSubjectFilter))
+                          .map(r => {
+                            const fac = data.faculty.find(f => f.id === r.facultyId);
+                            return (
+                              <div key={r.id} className="flex items-start gap-3 p-3 rounded-xl hover:bg-slate-50 transition-colors border border-transparent hover:border-slate-200">
+                                <span className="text-[10px] font-bold bg-cmr-orange-50 text-cmr-orange-600 px-2 py-0.5 rounded-full mt-0.5 shrink-0">
+                                  {r.fileType}
+                                </span>
+                                <div className="flex-1 min-w-0">
+                                  <div className="flex items-center gap-2">
+                                    <span className="text-sm font-medium text-navy-950 truncate">{r.title}</span>
+                                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${r.status === 'published' ? 'bg-cmr-green-50 text-cmr-green-700' : 'bg-slate-100 text-slate-600'}`}>
+                                      {r.status}
+                                    </span>
+                                  </div>
+                                  <div className="text-xs text-slate-500">
+                                    {fac?.name ?? r.facultyId} &bull; {r.subject} {r.unit ? `• ${r.unit}` : ''}
+                                  </div>
+                                </div>
+                                <div className="flex items-center gap-1 shrink-0">
+                                  <button
+                                    onClick={() => toggleResourceStatus(r)}
+                                    className="p-1.5 text-slate-400 hover:text-cmr-green-700 hover:bg-cmr-green-50 rounded-lg transition-colors"
+                                    title={r.status === 'published' ? 'Unpublish' : 'Publish'}
+                                  >
+                                    {r.status === 'published' ? <EyeOff size={14} /> : <Eye size={14} />}
+                                  </button>
+                                  <button
+                                    onClick={() => deleteResource(r.id)}
+                                    className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                                    title="Remove study material"
+                                  >
+                                    <Trash2 size={14} />
+                                  </button>
+                                </div>
+                              </div>
+                            );
+                          })}
                       </div>
                     )}
                   </div>

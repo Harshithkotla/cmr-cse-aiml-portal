@@ -1,6 +1,6 @@
 import type { Context } from '@netlify/functions';
 import { readRepoJson } from './_lib/github';
-import type { FacultyMember, ClassRecording, LeadershipProfile, SubjectItem } from '../../src/types/portal';
+import type { FacultyMember, ClassRecording, LeadershipProfile, SubjectItem, StudyMaterial } from '../../src/types/portal';
 
 function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {
@@ -21,10 +21,11 @@ function normName(s: string): string {
 
 export default async function handler(_req: Request, _ctx: Context): Promise<Response> {
   try {
-    const [leadershipResult, facultyResult, recordingsResult, subjectsResult] = await Promise.all([
+    const [leadershipResult, facultyResult, recordingsResult, resourcesResult, subjectsResult] = await Promise.all([
       readRepoJson<LeadershipProfile[]>('leadership.json'),
       readRepoJson<FacultyMember[]>('faculty.json'),
       readRepoJson<ClassRecording[]>('recordings.json'),
+      readRepoJson<StudyMaterial[]>('resources.json').catch(() => ({ data: [] as StudyMaterial[], source: 'local' as const })),
       readRepoJson<SubjectItem[]>('subjects.json'),
     ]);
 
@@ -36,6 +37,7 @@ export default async function handler(_req: Request, _ctx: Context): Promise<Res
       leadership: leadershipResult.data.filter(l => approvedNames.has(normName(l.name))),
       faculty: activeFaculty,
       recordings: recordingsResult.data.filter(r => r.status === 'published' && activeFacultyIds.has(r.facultyId)),
+      resources: resourcesResult.data.filter(r => r.status === 'published' && activeFacultyIds.has(r.facultyId)),
       subjects: subjectsResult.data,
       source: leadershipResult.source,
     };

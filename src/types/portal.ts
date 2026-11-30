@@ -75,10 +75,35 @@ export interface AuthUser {
   mustChangePassword?: boolean;
 }
 
+export type ResourceFileType = 'PDF' | 'PPT' | 'PPTX';
+export type ResourceStatus = 'published' | 'draft';
+
+export interface StudyMaterial {
+  id: string;
+  facultyId: string;
+  teacherUserId: string;
+  title: string;
+  subject: string;
+  unit: string;
+  topic: string;
+  description: string;
+  fileType: ResourceFileType;
+  fileName: string;
+  fileSizeBytes: number;
+  archiveIdentifier: string;
+  archiveUrl: string;
+  downloadUrl: string;
+  status: ResourceStatus;
+  academicYear?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface PublicPortalData {
   leadership: LeadershipProfile[];
   faculty: FacultyMember[];
   recordings: ClassRecording[];
+  resources: StudyMaterial[];
   subjects: SubjectItem[];
   source: 'github' | 'local';
 }

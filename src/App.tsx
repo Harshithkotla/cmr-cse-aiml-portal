@@ -9,6 +9,7 @@ import ScrollManager from './components/layout/ScrollManager';
 import HomePage from './pages/public/HomePage';
 import FacultyDirectoryPage from './pages/public/FacultyDirectoryPage';
 import FacultyProfilePage from './pages/public/FacultyProfilePage';
+import StudyMaterialsPage from './pages/public/StudyMaterialsPage';
 
 // Admin pages
 import AdminLoginPage from './pages/admin/AdminLoginPage';
@@ -31,6 +32,7 @@ export default function App() {
               <Route path="/" element={<HomePage />} />
               <Route path="/faculty" element={<FacultyDirectoryPage />} />
               <Route path="/faculty/:id" element={<FacultyProfilePage />} />
+              <Route path="/study-materials" element={<StudyMaterialsPage />} />
 
               {/* Admin */}
               <Route path="/admin/login" element={<AdminLoginPage />} />

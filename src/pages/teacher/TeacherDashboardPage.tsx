@@ -4,14 +4,17 @@ import { LogOut, Video, Upload, Eye, Edit2, Trash2, GraduationCap, AlertCircle, 
 import { useAuth } from '../../contexts/AuthContext';
 import { useData } from '../../contexts/DataContext';
 import VideoPlayer from '../../components/public/VideoPlayer';
+import StudyMaterialsSection from '../../components/teacher/StudyMaterialsSection';
 import ErrorMessage from '../../components/ui/ErrorMessage';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import { validateArchiveUrl } from '../../utils/archive';
-import type { FacultyMember, ClassRecording } from '../../types/portal';
+import type { FacultyMember, ClassRecording, StudyMaterial } from '../../types/portal';
 
 interface TeacherDashData {
   faculty: FacultyMember;
   recordings: ClassRecording[];
+  resources?: StudyMaterial[];
+  iaConfigured?: boolean;
 }
 
 interface RecordingFormState {
@@ -400,6 +403,14 @@ export default function TeacherDashboardPage() {
                 )}
               </div>
             </div>
+
+            {/* Study Materials Management Section */}
+            <StudyMaterialsSection
+              resources={dashData.resources ?? []}
+              iaConfigured={Boolean(dashData.iaConfigured)}
+              onRefresh={async () => { await fetchData(); await refreshPublicData(); }}
+              onToast={showToast}
+            />
           </>
         ) : null}
       </div>

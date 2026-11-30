@@ -1,8 +1,10 @@
 import type { Context } from '@netlify/functions';
 import { getSessionFromRequest } from './_lib/crypto';
 import { readRepoJson, updateRepoJson } from './_lib/github';
-import type { FacultyMember, ClassRecording, TeacherAccount } from '../../src/types/portal';
+import type { FacultyMember, ClassRecording, StudyMaterial, ResourceFileType } from '../../src/types/portal';
 import { validateArchiveUrl } from './_lib/archive';
+import { validateDocumentUpload, generateArchiveIdentifier } from './_lib/fileValidation';
+import { uploadDocumentToInternetArchive, isInternetArchiveUploadConfigured } from './_lib/iaUpload';
 import crypto from 'node:crypto';
 
 function json(data: unknown, status = 200): Response {
@@ -33,103 +35,318 @@ export default async function handler(req: Request, _ctx: Context): Promise<Resp
   try {
     // GET /api/teacher — dashboard
     if (method === 'GET' && segments.length === 2) {
-      const [faculty, recordings] = await Promise.all([
+      const [faculty, recordings, resources] = await Promise.all([
         readRepoJson<FacultyMember[]>('faculty.json'),
         readRepoJson<ClassRecording[]>('recordings.json'),
+        readRepoJson<StudyMaterial[]>('resources.json').catch(() => ({ data: [] as StudyMaterial[] })),
       ]);
       const myFaculty = faculty.data.find(f => f.id === session.facultyId);
       if (!myFaculty) return json({ error: 'Faculty profile not linked' }, 404);
       const myRecordings = recordings.data.filter(r => r.facultyId === session.facultyId && r.teacherUserId === session.id);
-      return json({ faculty: myFaculty, recordings: myRecordings });
+      const myResources = resources.data.filter(r => r.facultyId === session.facultyId && r.teacherUserId === session.id);
+      return json({
+        faculty: myFaculty,
+        recordings: myRecordings,
+        resources: myResources,
+        iaConfigured: isInternetArchiveUploadConfigured(),
+      });
     }
 
-  // --- RECORDINGS routes ---
-  if (segments[2] === 'recordings') {
-    const recId = segments[3];
+    // --- RECORDINGS routes ---
+    if (segments[2] === 'recordings') {
+      const recId = segments[3];
 
-    // POST /api/teacher/recordings
-    if (method === 'POST' && !recId) {
-      let body: Partial<ClassRecording>;
-      try { body = await req.json(); } catch { return json({ error: 'Invalid body' }, 400); }
+      if (method === 'POST' && !recId) {
+        let body: Partial<ClassRecording>;
+        try { body = await req.json(); } catch { return json({ error: 'Invalid body' }, 400); }
 
-      if (!body.title?.trim() || !body.subject?.trim() || !body.archiveUrl) {
-        return json({ error: 'title, subject and archiveUrl are required' }, 400);
+        if (!body.title?.trim() || !body.subject?.trim() || !body.archiveUrl) {
+          return json({ error: 'title, subject and archiveUrl are required' }, 400);
+        }
+
+        const validated = validateArchiveUrl(body.archiveUrl);
+        if (!validated.valid) return json({ error: validated.error ?? 'Invalid archive URL' }, 400);
+
+        const result = await updateRepoJson<ClassRecording[]>('recordings.json', current => {
+          const newRec: ClassRecording = {
+            id: `rec-${crypto.randomUUID()}`,
+            facultyId: session.facultyId!,
+            teacherUserId: session.id,
+            title: sanitize(body.title, 300),
+            subject: sanitize(body.subject, 200),
+            unit: sanitize(body.unit, 100),
+            topic: sanitize(body.topic, 300),
+            academicYear: sanitize(body.academicYear, 50),
+            recordingDate: sanitize(body.recordingDate, 20),
+            archiveUrl: validated.archiveUrl,
+            archiveId: validated.archiveId,
+            embedUrl: validated.embedUrl,
+            status: 'published',
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+          };
+          return [...current, newRec];
+        }, `Publish recording: ${body.title}`);
+
+        return json({ ok: true, source: result.source });
       }
 
-      const validated = validateArchiveUrl(body.archiveUrl);
-      if (!validated.valid) return json({ error: validated.error ?? 'Invalid archive URL' }, 400);
+      if (method === 'PUT' && recId) {
+        let body: Partial<ClassRecording>;
+        try { body = await req.json(); } catch { return json({ error: 'Invalid body' }, 400); }
 
-      const result = await updateRepoJson<ClassRecording[]>('recordings.json', current => {
-        const newRec: ClassRecording = {
-          id: `rec-${crypto.randomUUID()}`,
+        const result = await updateRepoJson<ClassRecording[]>('recordings.json', current => {
+          const idx = current.findIndex(r => r.id === recId);
+          if (idx === -1) throw new Error('Recording not found');
+          if (current[idx].teacherUserId !== session.id) throw new Error('Not authorized to edit this recording');
+
+          const updated = { ...current[idx], updatedAt: new Date().toISOString() };
+          if (body.title) updated.title = sanitize(body.title, 300);
+          if (body.subject) updated.subject = sanitize(body.subject, 200);
+          if (body.unit !== undefined) updated.unit = sanitize(body.unit, 100);
+          if (body.topic !== undefined) updated.topic = sanitize(body.topic, 300);
+          if (body.academicYear !== undefined) updated.academicYear = sanitize(body.academicYear, 50);
+          if (body.recordingDate !== undefined) updated.recordingDate = sanitize(body.recordingDate, 20);
+
+          if (body.archiveUrl) {
+            const v = validateArchiveUrl(body.archiveUrl);
+            if (!v.valid) throw new Error(v.error ?? 'Invalid archive URL');
+            updated.archiveUrl = v.archiveUrl;
+            updated.archiveId = v.archiveId;
+            updated.embedUrl = v.embedUrl;
+          }
+
+          const next = [...current];
+          next[idx] = updated;
+          return next;
+        }, `Edit recording: ${recId}`);
+
+        return json({ ok: true, source: result.source });
+      }
+
+      if (method === 'DELETE' && recId) {
+        const result = await updateRepoJson<ClassRecording[]>('recordings.json', current => {
+          const rec = current.find(r => r.id === recId);
+          if (!rec) throw new Error('Recording not found');
+          if (rec.teacherUserId !== session.id) throw new Error('Not authorized to delete this recording');
+          return current.filter(r => r.id !== recId);
+        }, `Delete recording: ${recId}`);
+
+        return json({ ok: true, source: result.source });
+      }
+    }
+
+    // --- STUDY MATERIALS (RESOURCES) routes ---
+    if (segments[2] === 'resources') {
+      const resourceId = segments[3];
+
+      // POST /api/teacher/resources/recover — save metadata if IA upload succeeded but GitHub write failed
+      if (method === 'POST' && resourceId === 'recover') {
+        let body: Partial<StudyMaterial>;
+        try { body = await req.json(); } catch { return json({ error: 'Invalid body' }, 400); }
+
+        if (!body.title?.trim() || !body.subject?.trim() || !body.archiveIdentifier || !body.archiveUrl || !body.downloadUrl) {
+          return json({ error: 'Missing required recovery metadata.' }, 400);
+        }
+        if (!String(body.archiveUrl).startsWith('https://archive.org/details/') || !String(body.downloadUrl).startsWith('https://archive.org/download/')) {
+          return json({ error: 'Only trusted archive.org URLs are permitted.' }, 400);
+        }
+
+        const now = new Date().toISOString();
+        const status = body.status === 'draft' ? 'draft' : 'published';
+        const fileType: ResourceFileType = body.fileType === 'PPT' || body.fileType === 'PPTX' ? body.fileType : 'PDF';
+
+        const result = await updateRepoJson<StudyMaterial[]>('resources.json', current => {
+          if (current.some(r => r.archiveIdentifier === body.archiveIdentifier)) {
+            throw new Error('A study material with this Internet Archive identifier already exists.');
+          }
+          const item: StudyMaterial = {
+            id: `resource-${crypto.randomUUID()}`,
+            facultyId: session.facultyId!,
+            teacherUserId: session.id,
+            title: sanitize(body.title, 300),
+            subject: sanitize(body.subject, 200),
+            unit: sanitize(body.unit, 100),
+            topic: sanitize(body.topic, 300),
+            description: sanitize(body.description, 1000),
+            fileType,
+            fileName: sanitize(body.fileName, 200),
+            fileSizeBytes: Number(body.fileSizeBytes) || 0,
+            archiveIdentifier: sanitize(body.archiveIdentifier, 150),
+            archiveUrl: String(body.archiveUrl),
+            downloadUrl: String(body.downloadUrl),
+            status,
+            academicYear: sanitize(body.academicYear, 50),
+            createdAt: now,
+            updatedAt: now,
+          };
+          return [...current, item];
+        }, `Recover study material metadata: ${body.title}`);
+
+        return json({ ok: true, source: result.source });
+      }
+
+      // POST /api/teacher/resources — validate file, upload to Internet Archive, persist to GitHub
+      if (method === 'POST' && !resourceId) {
+        let body: {
+          title?: string;
+          subject?: string;
+          unit?: string;
+          topic?: string;
+          description?: string;
+          academicYear?: string;
+          status?: 'published' | 'draft';
+          fileName?: string;
+          mimeType?: string;
+          fileBase64?: string;
+        };
+        try { body = await req.json(); } catch { return json({ error: 'Invalid upload payload' }, 400); }
+
+        if (!body.title?.trim() || !body.subject?.trim()) {
+          return json({ error: 'Document title and subject are required.' }, 400);
+        }
+
+        const validatedFile = validateDocumentUpload({
+          fileName: body.fileName ?? '',
+          mimeType: body.mimeType ?? '',
+          fileBase64: body.fileBase64 ?? '',
+        });
+        if (!validatedFile.valid || !validatedFile.buffer || !validatedFile.fileType || !validatedFile.safeFileName || !validatedFile.mimeType) {
+          return json({ error: validatedFile.error ?? 'Invalid document file.' }, 400);
+        }
+
+        if (!isInternetArchiveUploadConfigured()) {
+          return json(
+            {
+              error:
+                'Internet Archive S3 upload credentials are not configured on the server. Set ARCHIVE_S3_ACCESS_KEY and ARCHIVE_S3_SECRET_KEY in Netlify environment variables.',
+              code: 'IA_NOT_CONFIGURED',
+            },
+            503
+          );
+        }
+
+        const existingResources = await readRepoJson<StudyMaterial[]>('resources.json').catch(() => ({ data: [] as StudyMaterial[] }));
+        const existingIdentifiers = new Set(existingResources.data.map(r => r.archiveIdentifier));
+
+        const identifier = generateArchiveIdentifier({
+          subject: body.subject,
+          unit: body.unit ?? '',
+          title: body.title,
+          academicYear: body.academicYear,
+          existingIdentifiers,
+        });
+
+        let iaResult;
+        try {
+          iaResult = await uploadDocumentToInternetArchive({
+            identifier,
+            fileName: validatedFile.safeFileName,
+            mimeType: validatedFile.mimeType,
+            buffer: validatedFile.buffer,
+            title: sanitize(body.title, 300),
+            creator: session.name || session.username,
+            subject: sanitize(body.subject, 200),
+            description: sanitize(body.description || body.topic || body.title, 1000),
+          });
+        } catch (uploadErr) {
+          const msg = uploadErr instanceof Error ? uploadErr.message : 'Internet Archive upload failed';
+          return json({ error: msg }, 502);
+        }
+
+        const now = new Date().toISOString();
+        const status = body.status === 'draft' ? 'draft' : 'published';
+        const newItem: StudyMaterial = {
+          id: `resource-${crypto.randomUUID()}`,
           facultyId: session.facultyId!,
           teacherUserId: session.id,
           title: sanitize(body.title, 300),
           subject: sanitize(body.subject, 200),
           unit: sanitize(body.unit, 100),
           topic: sanitize(body.topic, 300),
+          description: sanitize(body.description, 1000),
+          fileType: validatedFile.fileType,
+          fileName: validatedFile.safeFileName,
+          fileSizeBytes: validatedFile.buffer.length,
+          archiveIdentifier: iaResult.archiveIdentifier,
+          archiveUrl: iaResult.archiveUrl,
+          downloadUrl: iaResult.downloadUrl,
+          status,
           academicYear: sanitize(body.academicYear, 50),
-          recordingDate: sanitize(body.recordingDate, 20),
-          archiveUrl: validated.archiveUrl,
-          archiveId: validated.archiveId,
-          embedUrl: validated.embedUrl,
-          status: 'published',
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
+          createdAt: now,
+          updatedAt: now,
         };
-        return [...current, newRec];
-      }, `Publish recording: ${body.title}`);
 
-      return json({ ok: true, source: result.source });
-    }
-
-    // PUT /api/teacher/recordings/:id
-    if (method === 'PUT' && recId) {
-      let body: Partial<ClassRecording>;
-      try { body = await req.json(); } catch { return json({ error: 'Invalid body' }, 400); }
-
-      const result = await updateRepoJson<ClassRecording[]>('recordings.json', current => {
-        const idx = current.findIndex(r => r.id === recId);
-        if (idx === -1) throw new Error('Recording not found');
-        // Ownership check — teachers can only edit their own recordings
-        if (current[idx].teacherUserId !== session.id) throw new Error('Not authorized to edit this recording');
-
-        const updated = { ...current[idx], updatedAt: new Date().toISOString() };
-        if (body.title) updated.title = sanitize(body.title, 300);
-        if (body.subject) updated.subject = sanitize(body.subject, 200);
-        if (body.unit !== undefined) updated.unit = sanitize(body.unit, 100);
-        if (body.topic !== undefined) updated.topic = sanitize(body.topic, 300);
-        if (body.academicYear !== undefined) updated.academicYear = sanitize(body.academicYear, 50);
-        if (body.recordingDate !== undefined) updated.recordingDate = sanitize(body.recordingDate, 20);
-
-        if (body.archiveUrl) {
-          const v = validateArchiveUrl(body.archiveUrl);
-          if (!v.valid) throw new Error(v.error ?? 'Invalid archive URL');
-          updated.archiveUrl = v.archiveUrl;
-          updated.archiveId = v.archiveId;
-          updated.embedUrl = v.embedUrl;
+        try {
+          const result = await updateRepoJson<StudyMaterial[]>(
+            'resources.json',
+            current => [...current, newItem],
+            `Upload study material: ${newItem.title}`
+          );
+          return json({ ok: true, resource: newItem, source: result.source });
+        } catch (ghErr) {
+          // Safe recovery: IA upload succeeded, GitHub metadata save failed
+          const msg = ghErr instanceof Error ? ghErr.message : 'GitHub metadata save failed';
+          return json(
+            {
+              error: `Document uploaded to Internet Archive, but saving metadata failed: ${msg}`,
+              recovery: {
+                archiveIdentifier: iaResult.archiveIdentifier,
+                archiveUrl: iaResult.archiveUrl,
+                downloadUrl: iaResult.downloadUrl,
+                fileName: validatedFile.safeFileName,
+                fileType: validatedFile.fileType,
+                fileSizeBytes: validatedFile.buffer.length,
+              },
+            },
+            500
+          );
         }
+      }
 
-        const next = [...current];
-        next[idx] = updated;
-        return next;
-      }, `Edit recording: ${recId}`);
+      // PUT /api/teacher/resources/:id — edit metadata or publish/unpublish own resource
+      if (method === 'PUT' && resourceId) {
+        let body: Partial<StudyMaterial>;
+        try { body = await req.json(); } catch { return json({ error: 'Invalid body' }, 400); }
 
-      return json({ ok: true, source: result.source });
+        const result = await updateRepoJson<StudyMaterial[]>('resources.json', current => {
+          const idx = current.findIndex(r => r.id === resourceId);
+          if (idx === -1) throw new Error('Study material not found');
+          if (current[idx].teacherUserId !== session.id || current[idx].facultyId !== session.facultyId) {
+            throw new Error('Not authorized to edit this study material');
+          }
+
+          const updated = { ...current[idx], updatedAt: new Date().toISOString() };
+          if (body.title !== undefined && body.title.trim()) updated.title = sanitize(body.title, 300);
+          if (body.subject !== undefined && body.subject.trim()) updated.subject = sanitize(body.subject, 200);
+          if (body.unit !== undefined) updated.unit = sanitize(body.unit, 100);
+          if (body.topic !== undefined) updated.topic = sanitize(body.topic, 300);
+          if (body.description !== undefined) updated.description = sanitize(body.description, 1000);
+          if (body.academicYear !== undefined) updated.academicYear = sanitize(body.academicYear, 50);
+          if (body.status === 'published' || body.status === 'draft') updated.status = body.status;
+
+          const next = [...current];
+          next[idx] = updated;
+          return next;
+        }, `Edit study material: ${resourceId}`);
+
+        return json({ ok: true, source: result.source });
+      }
+
+      // DELETE /api/teacher/resources/:id — delete own resource
+      if (method === 'DELETE' && resourceId) {
+        const result = await updateRepoJson<StudyMaterial[]>('resources.json', current => {
+          const item = current.find(r => r.id === resourceId);
+          if (!item) throw new Error('Study material not found');
+          if (item.teacherUserId !== session.id || item.facultyId !== session.facultyId) {
+            throw new Error('Not authorized to delete this study material');
+          }
+          return current.filter(r => r.id !== resourceId);
+        }, `Delete study material: ${resourceId}`);
+
+        return json({ ok: true, source: result.source });
+      }
     }
-
-    // DELETE /api/teacher/recordings/:id
-    if (method === 'DELETE' && recId) {
-      const result = await updateRepoJson<ClassRecording[]>('recordings.json', current => {
-        const rec = current.find(r => r.id === recId);
-        if (!rec) throw new Error('Recording not found');
-        if (rec.teacherUserId !== session.id) throw new Error('Not authorized to delete this recording');
-        return current.filter(r => r.id !== recId);
-      }, `Delete recording: ${recId}`);
-
-      return json({ ok: true, source: result.source });
-    }
-  }
 
     return json({ error: 'Not found' }, 404);
   } catch (err) {

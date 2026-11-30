@@ -21,7 +21,7 @@ export default function UniversalSearchBar({
   compact = false,
   className = '',
 }: Props) {
-  const { faculty, subjects, recordings, loading: dataLoading } = useData();
+  const { faculty, subjects, recordings, resources, loading: dataLoading } = useData();
   const [internalValue, setInternalValue] = useState(value ?? '');
   const query = value !== undefined ? value : internalValue;
 
@@ -49,8 +49,8 @@ export default function UniversalSearchBar({
   }, [query, debouncedQuery]);
 
   const results = useMemo(
-    () => runUniversalSearch(debouncedQuery, { faculty, subjects, recordings }),
-    [debouncedQuery, faculty, subjects, recordings]
+    () => runUniversalSearch(debouncedQuery, { faculty, subjects, recordings, resources }),
+    [debouncedQuery, faculty, subjects, recordings, resources]
   );
 
   useEffect(() => {

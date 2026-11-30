@@ -7,7 +7,7 @@ import UniversalSearchBar from '../search/UniversalSearchBar';
 const navLinks = [
   { label: 'Home', to: '/' },
   { label: 'Faculty', to: '/faculty' },
-  { label: 'Resources', to: '/#resources' },
+  { label: 'Study Materials', to: '/study-materials' },
   { label: 'About', to: '/#about' },
 ];
 

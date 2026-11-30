@@ -1,4 +1,4 @@
-import type { FacultyMember, ClassRecording, SubjectItem } from '../types/portal';
+import type { FacultyMember, ClassRecording, SubjectItem, StudyMaterial } from '../types/portal';
 
 export interface LearningResourceItem {
   id: string;
@@ -6,8 +6,11 @@ export interface LearningResourceItem {
   description?: string;
   type: string;
   subject?: string;
+  unit?: string;
+  topic?: string;
   facultyId?: string;
-  url?: string;
+  downloadUrl?: string;
+  archiveUrl?: string;
 }
 
 export interface FacultySearchResult {
@@ -70,7 +73,7 @@ export function runUniversalSearch(
     faculty: FacultyMember[];
     subjects: SubjectItem[];
     recordings: ClassRecording[];
-    resources?: LearningResourceItem[];
+    resources?: (LearningResourceItem | StudyMaterial)[];
   }
 ): UniversalSearchOutput {
   const tokens = tokenizeQuery(rawQuery);
@@ -195,21 +198,50 @@ export function runUniversalSearch(
     }
   }
 
-  // 4. Learning Resources (if any exist)
+  // 4. Learning Resources / Study Materials (published & active faculty only)
   const resourceResults: ResourceSearchResult[] = (params.resources ?? [])
-    .filter(res => !res.facultyId || facultyMap.has(res.facultyId))
+    .filter(res => {
+      if ('status' in res && res.status !== 'published') return false;
+      return !res.facultyId || facultyMap.has(res.facultyId);
+    })
     .filter(res => {
       const fac = res.facultyId ? facultyMap.get(res.facultyId) : undefined;
+      const typeLabel = 'fileType' in res ? res.fileType : res.type;
       return matchesAllTokens(
-        [res.title, res.description ?? '', res.type, res.subject ?? '', fac?.name ?? ''],
+        [
+          res.title,
+          res.description ?? '',
+          typeLabel ?? '',
+          res.subject ?? '',
+          res.unit ?? '',
+          res.topic ?? '',
+          fac?.name ?? '',
+          fac?.department ?? '',
+        ],
         tokens
       );
     })
-    .map(res => ({
-      kind: 'resource',
-      item: res,
-      facultyName: res.facultyId ? facultyMap.get(res.facultyId)?.name : undefined,
-    }));
+    .map(res => {
+      const normalized: LearningResourceItem = 'fileType' in res
+        ? {
+            id: res.id,
+            title: res.title,
+            description: res.description,
+            type: res.fileType,
+            subject: res.subject,
+            unit: res.unit,
+            topic: res.topic,
+            facultyId: res.facultyId,
+            downloadUrl: res.downloadUrl,
+            archiveUrl: res.archiveUrl,
+          }
+        : res;
+      return {
+        kind: 'resource',
+        item: normalized,
+        facultyName: res.facultyId ? facultyMap.get(res.facultyId)?.name : undefined,
+      };
+    });
 
   const totalCount =
     facultyResults.length +
