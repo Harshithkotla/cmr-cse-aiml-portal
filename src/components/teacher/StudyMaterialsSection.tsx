@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   FileText, Upload, AlertTriangle, Check, Edit2, Trash2, Eye, EyeOff,
   ExternalLink, RefreshCw, Loader2, Download
 } from 'lucide-react';
 import ErrorMessage from '../ui/ErrorMessage';
+import { parseApiResponse } from '../../utils/apiResponse';
 import type { StudyMaterial, ResourceFileType } from '../../types/portal';
 
 interface Props {
@@ -39,7 +40,9 @@ export default function StudyMaterialsSection({ resources, iaConfigured, onRefre
   const [progressMsg, setProgressMsg] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [timeoutWarning, setTimeoutWarning] = useState(false);
   const [recovery, setRecovery] = useState<RecoveryPayload | null>(null);
+  const inFlightRef = useRef(false);
 
   const resetForm = () => {
     setShowForm(false);
@@ -53,6 +56,7 @@ export default function StudyMaterialsSection({ resources, iaConfigured, onRefre
     setSelectedFile(null);
     setProgressMsg('');
     setError('');
+    setTimeoutWarning(false);
     setRecovery(null);
   };
 
@@ -97,7 +101,9 @@ export default function StudyMaterialsSection({ resources, iaConfigured, onRefre
   };
 
   const handleSubmit = async (targetStatus: 'published' | 'draft') => {
+    if (inFlightRef.current) return;
     setError('');
+    setTimeoutWarning(false);
     if (!title.trim() || !subject.trim()) {
       setError('Document title and subject are required.');
       return;
@@ -107,6 +113,7 @@ export default function StudyMaterialsSection({ resources, iaConfigured, onRefre
       return;
     }
 
+    inFlightRef.current = true;
     setSubmitting(true);
     try {
       if (editingId) {
@@ -125,8 +132,8 @@ export default function StudyMaterialsSection({ resources, iaConfigured, onRefre
             status: targetStatus,
           }),
         });
-        const json = await res.json();
-        if (!res.ok) throw new Error(json.error ?? 'Update failed');
+        const parsed = await parseApiResponse<{ error?: string }>(res);
+        if (!parsed.ok) throw new Error(parsed.errorMessage ?? 'Update failed');
         onToast('Study material updated!');
         resetForm();
         await onRefresh();
@@ -151,13 +158,20 @@ export default function StudyMaterialsSection({ resources, iaConfigured, onRefre
           fileBase64: selectedFile!.base64,
         }),
       });
-      const json = await res.json();
-      if (!res.ok) {
-        if (json.recovery) setRecovery(json.recovery);
-        throw new Error(json.error ?? 'Upload failed');
+      const parsed = await parseApiResponse<{
+        error?: string;
+        processingPending?: boolean;
+        recovery?: RecoveryPayload;
+      }>(res);
+      if (!parsed.ok) {
+        if (parsed.data?.recovery) setRecovery(parsed.data.recovery);
+        if (parsed.isHtmlError || parsed.status === 504 || parsed.status === 502 || parsed.status === 503) {
+          setTimeoutWarning(true);
+        }
+        throw new Error(parsed.errorMessage ?? 'Upload failed');
       }
 
-      if (json.processingPending) {
+      if (parsed.data?.processingPending) {
         onToast(
           'Uploaded to Internet Archive! Saved as Draft while Internet Archive completes curation/scanning (2–10 mins). Click Publish once ready.'
         );
@@ -169,15 +183,18 @@ export default function StudyMaterialsSection({ resources, iaConfigured, onRefre
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Operation failed');
     } finally {
+      inFlightRef.current = false;
       setSubmitting(false);
       setProgressMsg('');
     }
   };
 
   const handleRecoverMetadata = async () => {
-    if (!recovery) return;
+    if (!recovery || inFlightRef.current) return;
+    inFlightRef.current = true;
     setSubmitting(true);
     setError('');
+    setTimeoutWarning(false);
     setProgressMsg('Retrying GitHub metadata save…');
     try {
       const res = await fetch('/api/teacher/resources/recover', {
@@ -195,9 +212,9 @@ export default function StudyMaterialsSection({ resources, iaConfigured, onRefre
           ...recovery,
         }),
       });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error ?? 'Recovery failed');
-      if (json.processingPending) {
+      const parsed = await parseApiResponse<{ error?: string; processingPending?: boolean }>(res);
+      if (!parsed.ok) throw new Error(parsed.errorMessage ?? 'Recovery failed');
+      if (parsed.data?.processingPending) {
         onToast(
           'Metadata recovered! Saved as Draft while Internet Archive finishes scanning. Click Publish once ready.'
         );
@@ -209,32 +226,52 @@ export default function StudyMaterialsSection({ resources, iaConfigured, onRefre
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Recovery failed');
     } finally {
+      inFlightRef.current = false;
       setSubmitting(false);
       setProgressMsg('');
     }
   };
 
   const toggleStatus = async (mat: StudyMaterial) => {
-    const nextStatus = mat.status === 'published' ? 'draft' : 'published';
-    const res = await fetch(`/api/teacher/resources/${mat.id}`, {
-      method: 'PUT',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ status: nextStatus }),
-    });
-    const json = await res.json();
-    if (!res.ok) { setError(json.error ?? 'Failed to update status'); return; }
-    onToast(nextStatus === 'published' ? 'Study material published.' : 'Study material moved to draft.');
-    await onRefresh();
+    if (inFlightRef.current) return;
+    inFlightRef.current = true;
+    setError('');
+    try {
+      const nextStatus = mat.status === 'published' ? 'draft' : 'published';
+      const res = await fetch(`/api/teacher/resources/${mat.id}`, {
+        method: 'PUT',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: nextStatus }),
+      });
+      const parsed = await parseApiResponse<{ error?: string }>(res);
+      if (!parsed.ok) {
+        setError(parsed.errorMessage ?? 'Failed to update status');
+        return;
+      }
+      onToast(nextStatus === 'published' ? 'Study material published.' : 'Study material moved to draft.');
+      await onRefresh();
+    } finally {
+      inFlightRef.current = false;
+    }
   };
 
   const handleDelete = async (id: string) => {
+    if (inFlightRef.current) return;
     if (!window.confirm('Delete this study material from the portal?')) return;
-    const res = await fetch(`/api/teacher/resources/${id}`, { method: 'DELETE', credentials: 'include' });
-    const json = await res.json();
-    if (!res.ok) { setError(json.error ?? 'Delete failed'); return; }
-    onToast('Study material removed.');
-    await onRefresh();
+    inFlightRef.current = true;
+    try {
+      const res = await fetch(`/api/teacher/resources/${id}`, { method: 'DELETE', credentials: 'include' });
+      const parsed = await parseApiResponse<{ error?: string }>(res);
+      if (!parsed.ok) {
+        setError(parsed.errorMessage ?? 'Delete failed');
+        return;
+      }
+      onToast('Study material removed.');
+      await onRefresh();
+    } finally {
+      inFlightRef.current = false;
+    }
   };
 
   return (
@@ -275,6 +312,21 @@ export default function StudyMaterialsSection({ resources, iaConfigured, onRefre
             )}
 
             {error && <ErrorMessage message={error} />}
+
+            {timeoutWarning && (
+              <div className="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-900 flex flex-wrap items-center justify-between gap-2">
+                <span>
+                  Your form data is preserved. Check if the upload already appears in your list before retrying.
+                </span>
+                <button
+                  type="button"
+                  onClick={() => onRefresh()}
+                  className="inline-flex items-center gap-1.5 bg-amber-700 hover:bg-amber-800 text-white font-semibold px-3 py-1.5 rounded-lg transition-colors"
+                >
+                  <RefreshCw size={12} /> Refresh Materials List
+                </button>
+              </div>
+            )}
 
             {recovery && (
               <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 text-xs text-blue-900 space-y-2">

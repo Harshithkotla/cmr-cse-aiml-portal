@@ -8,6 +8,7 @@ import StudyMaterialsSection from '../../components/teacher/StudyMaterialsSectio
 import ErrorMessage from '../../components/ui/ErrorMessage';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import { validateArchiveUrl } from '../../utils/archive';
+import { parseApiResponse } from '../../utils/apiResponse';
 import type { FacultyMember, ClassRecording, StudyMaterial } from '../../types/portal';
 
 interface TeacherDashData {
@@ -64,17 +65,12 @@ export default function TeacherDashboardPage() {
     setErr('');
     try {
       const res = await fetch('/api/teacher', { credentials: 'include' });
-      if (!res.ok) {
-        if (res.status === 401 || res.status === 403) { navigate('/teacher/login', { replace: true }); return; }
-        let msg = `Failed to load dashboard (${res.status})`;
-        try {
-          const errJson = await res.json() as { error?: string };
-          if (errJson?.error) msg = errJson.error;
-        } catch { /* non-JSON error */ }
-        throw new Error(msg);
+      if (res.status === 401 || res.status === 403) { navigate('/teacher/login', { replace: true }); return; }
+      const parsed = await parseApiResponse<TeacherDashData>(res);
+      if (!parsed.ok || !parsed.data) {
+        throw new Error(parsed.errorMessage ?? `Failed to load dashboard (${res.status})`);
       }
-      const json = await res.json() as TeacherDashData;
-      setDashData(json);
+      setDashData(parsed.data);
     } catch (e) {
       setErr(e instanceof Error ? e.message : 'Failed to load');
     } finally {
@@ -152,8 +148,8 @@ export default function TeacherDashboardPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error ?? 'Failed to publish');
+      const parsed = await parseApiResponse<{ error?: string }>(res);
+      if (!parsed.ok) throw new Error(parsed.errorMessage ?? 'Failed to publish');
 
       showToast(editingId ? 'Recording updated!' : 'Recording published!');
       resetForm();
@@ -169,8 +165,8 @@ export default function TeacherDashboardPage() {
   async function deleteRecording(id: string) {
     if (!window.confirm('Remove this recording from your profile? The video on Internet Archive is not affected.')) return;
     const res = await fetch(`/api/teacher/recordings/${id}`, { method: 'DELETE', credentials: 'include' });
-    const json = await res.json();
-    if (!res.ok) { setErr(json.error ?? 'Delete failed'); return; }
+    const parsed = await parseApiResponse<{ error?: string }>(res);
+    if (!parsed.ok) { setErr(parsed.errorMessage ?? 'Delete failed'); return; }
     showToast('Recording removed.');
     fetchData();
     refreshPublicData();

@@ -31,8 +31,12 @@ function localDataPath(filename: string): string {
   return path.resolve(process.cwd(), 'data', filename);
 }
 
-export async function readRepoJson<T>(filename: string): Promise<{ data: T; sha?: string; source: 'github' | 'local' }> {
+export async function readRepoJson<T>(
+  filename: string,
+  options?: { timeoutMs?: number }
+): Promise<{ data: T; sha?: string; source: 'github' | 'local' }> {
   const cfg = getGitHubConfig();
+  const timeoutMs = options?.timeoutMs ?? 4500;
   if (cfg.configured) {
     const url = `https://api.github.com/repos/${cfg.repo}/contents/data/${filename}?ref=${encodeURIComponent(cfg.branch)}`;
     const res = await fetch(url, {
@@ -42,6 +46,7 @@ export async function readRepoJson<T>(filename: string): Promise<{ data: T; sha?
         'X-GitHub-Api-Version': '2022-11-28',
         'User-Agent': 'cmr-cse-aiml-portal',
       },
+      signal: AbortSignal.timeout(timeoutMs),
     });
     if (!res.ok) {
       const errText = await res.text();
@@ -62,14 +67,23 @@ export async function readRepoJson<T>(filename: string): Promise<{ data: T; sha?
 export async function updateRepoJson<T>(
   filename: string,
   updater: (current: T) => T | Promise<T>,
-  commitMessage: string
+  commitMessage: string,
+  options?: {
+    timeoutMs?: number;
+    maxAttempts?: number;
+    initialRead?: { data: T; sha?: string; source: 'github' | 'local' };
+  }
 ): Promise<{ data: T; source: 'github' | 'local' }> {
   const cfg = getGitHubConfig();
+  const timeoutMs = options?.timeoutMs ?? 4500;
 
   if (cfg.configured) {
-    const maxAttempts = 3;
+    const maxAttempts = options?.maxAttempts ?? 3;
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-      const current = await readRepoJson<T>(filename);
+      const current =
+        attempt === 1 && options?.initialRead
+          ? options.initialRead
+          : await readRepoJson<T>(filename, { timeoutMs });
       const next = await updater(current.data);
       const encoded = Buffer.from(JSON.stringify(next, null, 2) + '\n', 'utf8').toString('base64');
       const url = `https://api.github.com/repos/${cfg.repo}/contents/data/${filename}`;
@@ -87,6 +101,7 @@ export async function updateRepoJson<T>(
           sha: current.sha,
           branch: cfg.branch,
         }),
+        signal: AbortSignal.timeout(timeoutMs),
       });
 
       if (res.ok) {

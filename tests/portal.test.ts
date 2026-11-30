@@ -8,6 +8,7 @@ import { generateBaseUsername, resolveUniqueUsername } from '../src/utils/userna
 import { runUniversalSearch } from '../src/utils/universalSearch';
 import { validateDocumentUpload, generateArchiveIdentifier } from '../netlify/functions/_lib/fileValidation';
 import { hashPassword, verifyPassword, signSession, verifySessionToken } from '../netlify/functions/_lib/crypto';
+import { parseApiResponse } from '../src/utils/apiResponse';
 import publicDataHandler from '../netlify/functions/public-data';
 import authHandler from '../netlify/functions/auth';
 import adminHandler from '../netlify/functions/admin';
@@ -671,10 +672,16 @@ describe('Study Materials Upload, Validation, Ownership & Search', () => {
 
     let iaDownloadReady = true;
     let s3UploadCount = 0;
+    let simulateS3Timeout = false;
     const origFetch = globalThis.fetch;
     globalThis.fetch = (async (input: RequestInfo | URL) => {
       const urlStr = String(input);
       if (urlStr.startsWith('https://s3.us.archive.org/')) {
+        if (simulateS3Timeout) {
+          const err = new Error('The operation was aborted due to timeout');
+          err.name = 'TimeoutError';
+          throw err;
+        }
         s3UploadCount++;
         return new Response('', { status: 200 });
       }
@@ -913,10 +920,96 @@ describe('Study Materials Upload, Validation, Ownership & Search', () => {
       );
       expect(recoverRes.status).toBe(200);
       expect(s3UploadCount).toBe(s3BeforeRecover);
+
+      // Duplicate submission prevention: same title + subject + fileName + size returns 409 without S3 upload
+      const dupRes = await teacherHandler(
+        new Request('http://localhost/api/teacher/resources', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Cookie: t1Cookie },
+          body: JSON.stringify({
+            title: 'AI Unit 1 PDF',
+            subject: 'Artificial Intelligence',
+            status: 'published',
+            fileName: 'ai-unit1.pdf',
+            mimeType: 'application/pdf',
+            fileBase64: Buffer.from('%PDF-1.4\n%test').toString('base64'),
+          }),
+        }),
+        dummyCtx
+      );
+      expect(dupRes.status).toBe(409);
+      expect(s3UploadCount).toBe(s3BeforeRecover);
+
+      // S3 timeout returns bounded 504 JSON error rather than hanging
+      simulateS3Timeout = true;
+      const timeoutRes = await teacherHandler(
+        new Request('http://localhost/api/teacher/resources', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Cookie: t1Cookie },
+          body: JSON.stringify({
+            title: 'Timeout Test PDF',
+            subject: 'Artificial Intelligence',
+            status: 'published',
+            fileName: 'timeout-test.pdf',
+            mimeType: 'application/pdf',
+            fileBase64: Buffer.from('%PDF-1.4\n%test').toString('base64'),
+          }),
+        }),
+        dummyCtx
+      );
+      expect(timeoutRes.status).toBe(504);
+      const timeoutJson = await timeoutRes.json();
+      expect(timeoutJson.error).toMatch(/timed out/i);
+      simulateS3Timeout = false;
+
+      // Concurrent duplicate submission prevention: only one S3 upload proceeds, second gets 409
+      const s3BeforeConcurrent = s3UploadCount;
+      const makeConcurrentReq = () =>
+        teacherHandler(
+          new Request('http://localhost/api/teacher/resources', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Cookie: t1Cookie },
+            body: JSON.stringify({
+              title: 'Concurrent Guard PDF',
+              subject: 'Artificial Intelligence',
+              status: 'published',
+              fileName: 'ai-unit1.pdf',
+              mimeType: 'application/pdf',
+              fileBase64: Buffer.from('%PDF-1.4\n%test').toString('base64'),
+            }),
+          }),
+          dummyCtx
+        );
+      const [c1, c2] = await Promise.all([makeConcurrentReq(), makeConcurrentReq()]);
+      const statuses = [c1.status, c2.status].sort();
+      expect(statuses).toEqual([200, 409]);
+      expect(s3UploadCount).toBe(s3BeforeConcurrent + 1);
     } finally {
       globalThis.fetch = origFetch;
       delete process.env.ARCHIVE_S3_ACCESS_KEY;
       delete process.env.ARCHIVE_S3_SECRET_KEY;
     }
+  });
+
+  it('parses HTML 502/503/504 gateway responses gracefully without JSON syntax errors', async () => {
+    const html504 = new Response('<HTML><HEAD><TITLE>504 Gateway Timeout</TITLE></HEAD><BODY>Timeout</BODY></HTML>', {
+      status: 504,
+      headers: { 'Content-Type': 'text/html' },
+    });
+    const parsed504 = await parseApiResponse(html504);
+    expect(parsed504.ok).toBe(false);
+    expect(parsed504.isHtmlError).toBe(true);
+    expect(parsed504.status).toBe(504);
+    expect(parsed504.errorMessage).toMatch(/504/);
+    expect(parsed504.errorMessage).toMatch(/Internet Archive/i);
+
+    const html502 = new Response('<html><body>Bad Gateway</body></html>', {
+      status: 502,
+      headers: { 'Content-Type': 'text/html' },
+    });
+    const parsed502 = await parseApiResponse(html502);
+    expect(parsed502.ok).toBe(false);
+    expect(parsed502.isHtmlError).toBe(true);
+    expect(parsed502.errorMessage).toMatch(/502/);
   });
 });

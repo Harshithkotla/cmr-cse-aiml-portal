@@ -11,6 +11,10 @@ import {
 } from './_lib/iaUpload';
 import crypto from 'node:crypto';
 
+const inFlightResourceUploads = new Set<string>();
+const UPLOAD_OVERALL_BUDGET_MS = 8500;
+const GITHUB_WRITE_RESERVE_MS = 2200;
+
 function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } });
 }
@@ -245,89 +249,182 @@ export default async function handler(req: Request, _ctx: Context): Promise<Resp
           );
         }
 
-        const existingResources = await readRepoJson<StudyMaterial[]>('resources.json').catch(() => ({ data: [] as StudyMaterial[] }));
-        const existingIdentifiers = new Set(existingResources.data.map(r => r.archiveIdentifier));
+        const requestId = crypto.randomUUID().slice(0, 8);
+        const reqStartMs = Date.now();
+        const deadlineMs = reqStartMs + UPLOAD_OVERALL_BUDGET_MS;
 
-        const identifier = generateArchiveIdentifier({
-          subject: body.subject,
-          unit: body.unit ?? '',
-          title: body.title,
-          academicYear: body.academicYear,
-          existingIdentifiers,
-        });
-
-        let iaResult;
+        let initialResourcesRead: { data: StudyMaterial[]; sha?: string; source: 'github' | 'local' } | undefined;
         try {
-          iaResult = await uploadDocumentToInternetArchive({
-            identifier,
-            fileName: validatedFile.safeFileName,
-            mimeType: validatedFile.mimeType,
-            buffer: validatedFile.buffer,
-            title: sanitize(body.title, 300),
-            creator: session.name || session.username,
-            subject: sanitize(body.subject, 200),
-            description: sanitize(body.description || body.topic || body.title, 1000),
-          });
-        } catch (uploadErr) {
-          const msg = uploadErr instanceof Error ? uploadErr.message : 'Internet Archive upload failed';
-          return json({ error: msg }, 502);
-        }
-
-        const now = new Date().toISOString();
-        const requestedStatus = body.status === 'draft' ? 'draft' : 'published';
-        const processingPending = requestedStatus === 'published' && !iaResult.verifiedAvailable;
-        const status = processingPending ? 'draft' : requestedStatus;
-        const newItem: StudyMaterial = {
-          id: `resource-${crypto.randomUUID()}`,
-          facultyId: session.facultyId!,
-          teacherUserId: session.id,
-          title: sanitize(body.title, 300),
-          subject: sanitize(body.subject, 200),
-          unit: sanitize(body.unit, 100),
-          topic: sanitize(body.topic, 300),
-          description: sanitize(body.description, 1000),
-          fileType: validatedFile.fileType,
-          fileName: validatedFile.safeFileName,
-          fileSizeBytes: validatedFile.buffer.length,
-          archiveIdentifier: iaResult.archiveIdentifier,
-          archiveUrl: iaResult.archiveUrl,
-          downloadUrl: iaResult.downloadUrl,
-          status,
-          academicYear: sanitize(body.academicYear, 50),
-          createdAt: now,
-          updatedAt: now,
-        };
-
-        try {
-          const result = await updateRepoJson<StudyMaterial[]>(
-            'resources.json',
-            current => [...current, newItem],
-            `Upload study material: ${newItem.title}`
+          initialResourcesRead = await readRepoJson<StudyMaterial[]>('resources.json', { timeoutMs: 1800 });
+          console.info(
+            `[teacher][upload][${requestId}] stage=github_read status=ok durationMs=${Date.now() - reqStartMs} count=${initialResourcesRead.data.length}`
           );
-          return json({
-            ok: true,
-            resource: newItem,
-            source: result.source,
-            processingPending,
-            message: processingPending ? iaResult.verificationMessage : undefined,
-          });
-        } catch (ghErr) {
-          // Safe recovery: IA upload succeeded, GitHub metadata save failed
-          const msg = ghErr instanceof Error ? ghErr.message : 'GitHub metadata save failed';
+        } catch (readErr) {
+          console.warn(
+            `[teacher][upload][${requestId}] stage=github_read status=error durationMs=${Date.now() - reqStartMs} msg=${readErr instanceof Error ? readErr.message.slice(0, 120) : 'unknown'}`
+          );
+          initialResourcesRead = undefined;
+        }
+        const existingResourcesList = initialResourcesRead?.data ?? [];
+
+        const normalizedTitle = sanitize(body.title, 300).toLowerCase();
+        const normalizedSubject = sanitize(body.subject, 200).toLowerCase();
+        const duplicate = existingResourcesList.find(
+          r =>
+            r.facultyId === session.facultyId &&
+            r.title.trim().toLowerCase() === normalizedTitle &&
+            r.subject.trim().toLowerCase() === normalizedSubject &&
+            r.fileName.toLowerCase() === validatedFile.safeFileName!.toLowerCase() &&
+            r.fileSizeBytes === validatedFile.buffer!.length
+        );
+        if (duplicate) {
           return json(
             {
-              error: `Document uploaded to Internet Archive, but saving metadata failed: ${msg}`,
-              recovery: {
-                archiveIdentifier: iaResult.archiveIdentifier,
-                archiveUrl: iaResult.archiveUrl,
-                downloadUrl: iaResult.downloadUrl,
-                fileName: validatedFile.safeFileName,
-                fileType: validatedFile.fileType,
-                fileSizeBytes: validatedFile.buffer.length,
-              },
+              error:
+                'This study material has already been uploaded. Please check your Study Materials list to verify and publish it instead of uploading a duplicate.',
+              duplicateResource: duplicate,
             },
-            500
+            409
           );
+        }
+
+        const uploadLockKey = `${session.facultyId}:${normalizedTitle}:${normalizedSubject}:${validatedFile.safeFileName.toLowerCase()}:${validatedFile.buffer.length}`;
+        if (inFlightResourceUploads.has(uploadLockKey)) {
+          return json(
+            {
+              error:
+                'An upload for this exact study material is already in progress. Please wait for it to finish before submitting again.',
+            },
+            409
+          );
+        }
+
+        const remainingBeforeS3 = deadlineMs - Date.now() - GITHUB_WRITE_RESERVE_MS;
+        if (remainingBeforeS3 < 1500) {
+          return json(
+            {
+              error: 'GitHub metadata lookup took too long, leaving insufficient time for upload. Please retry.',
+            },
+            504
+          );
+        }
+
+        inFlightResourceUploads.add(uploadLockKey);
+        try {
+          const existingIdentifiers = new Set(existingResourcesList.map(r => r.archiveIdentifier));
+
+          const identifier = generateArchiveIdentifier({
+            subject: body.subject,
+            unit: body.unit ?? '',
+            title: body.title,
+            academicYear: body.academicYear,
+            existingIdentifiers,
+          });
+
+          let iaResult;
+          const iaStartMs = Date.now();
+          try {
+            const s3TimeoutMs = Math.min(4800, remainingBeforeS3);
+            console.info(
+              `[teacher][upload][${requestId}] stage=ia_upload_start identifier=${identifier} fileType=${validatedFile.fileType} sizeBytes=${validatedFile.buffer.length} s3TimeoutMs=${s3TimeoutMs}`
+            );
+            iaResult = await uploadDocumentToInternetArchive({
+              identifier,
+              fileName: validatedFile.safeFileName,
+              mimeType: validatedFile.mimeType,
+              buffer: validatedFile.buffer,
+              title: sanitize(body.title, 300),
+              creator: session.name || session.username,
+              subject: sanitize(body.subject, 200),
+              description: sanitize(body.description || body.topic || body.title, 1000),
+              s3TimeoutMs,
+              verifyBudgetMs: remainingBeforeS3,
+            });
+            console.info(
+              `[teacher][upload][${requestId}] stage=ia_upload_done identifier=${identifier} verified=${iaResult.verifiedAvailable} pending=${iaResult.pendingProcessing} durationMs=${Date.now() - iaStartMs}`
+            );
+          } catch (uploadErr) {
+            const msg = uploadErr instanceof Error ? uploadErr.message : 'Internet Archive upload failed';
+            const status = /timed out/i.test(msg) ? 504 : 502;
+            console.error(
+              `[teacher][upload][${requestId}] stage=ia_upload_error status=${status} identifier=${identifier} durationMs=${Date.now() - iaStartMs} msg=${msg.slice(0, 160)}`
+            );
+            return json({ error: msg, requestId }, status);
+          }
+
+          const now = new Date().toISOString();
+          const requestedStatus = body.status === 'draft' ? 'draft' : 'published';
+          const processingPending = requestedStatus === 'published' && !iaResult.verifiedAvailable;
+          const status = processingPending ? 'draft' : requestedStatus;
+          const newItem: StudyMaterial = {
+            id: `resource-${crypto.randomUUID()}`,
+            facultyId: session.facultyId!,
+            teacherUserId: session.id,
+            title: sanitize(body.title, 300),
+            subject: sanitize(body.subject, 200),
+            unit: sanitize(body.unit, 100),
+            topic: sanitize(body.topic, 300),
+            description: sanitize(body.description, 1000),
+            fileType: validatedFile.fileType,
+            fileName: validatedFile.safeFileName,
+            fileSizeBytes: validatedFile.buffer.length,
+            archiveIdentifier: iaResult.archiveIdentifier,
+            archiveUrl: iaResult.archiveUrl,
+            downloadUrl: iaResult.downloadUrl,
+            status,
+            academicYear: sanitize(body.academicYear, 50),
+            createdAt: now,
+            updatedAt: now,
+          };
+
+          const githubRemainingMs = Math.max(1200, deadlineMs - Date.now());
+          const ghWriteStartMs = Date.now();
+          try {
+            const result = await updateRepoJson<StudyMaterial[]>(
+              'resources.json',
+              current => [...current, newItem],
+              `Upload study material: ${newItem.title}`,
+              {
+                timeoutMs: githubRemainingMs,
+                maxAttempts: githubRemainingMs > 3000 ? 2 : 1,
+                initialRead: initialResourcesRead,
+              }
+            );
+            console.info(
+              `[teacher][upload][${requestId}] stage=github_write status=ok source=${result.source} durationMs=${Date.now() - ghWriteStartMs} totalMs=${Date.now() - reqStartMs}`
+            );
+            return json({
+              ok: true,
+              requestId,
+              resource: newItem,
+              source: result.source,
+              processingPending,
+              message: processingPending ? iaResult.verificationMessage : undefined,
+            });
+          } catch (ghErr) {
+            // Safe recovery: IA upload succeeded, GitHub metadata save failed
+            const msg = ghErr instanceof Error ? ghErr.message : 'GitHub metadata save failed';
+            console.error(
+              `[teacher][upload][${requestId}] stage=github_write status=error durationMs=${Date.now() - ghWriteStartMs} totalMs=${Date.now() - reqStartMs} msg=${msg.slice(0, 160)}`
+            );
+            return json(
+              {
+                error: `Document uploaded to Internet Archive, but saving metadata failed: ${msg}`,
+                requestId,
+                recovery: {
+                  archiveIdentifier: iaResult.archiveIdentifier,
+                  archiveUrl: iaResult.archiveUrl,
+                  downloadUrl: iaResult.downloadUrl,
+                  fileName: validatedFile.safeFileName,
+                  fileType: validatedFile.fileType,
+                  fileSizeBytes: validatedFile.buffer.length,
+                },
+              },
+              500
+            );
+          }
+        } finally {
+          inFlightResourceUploads.delete(uploadLockKey);
         }
       }
 

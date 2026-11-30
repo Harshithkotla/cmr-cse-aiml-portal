@@ -46,23 +46,21 @@ function encodeIaMetaHeader(value: string): string {
   return `uri(${encodeURIComponent(value)})`;
 }
 
-function sleep(ms: number): Promise<void> {
-  return new Promise(resolve => setTimeout(resolve, ms));
-}
-
 export async function verifyInternetArchiveItemAvailability(params: {
   identifier: string;
   expectedFileName: string;
   expectedSizeBytes?: number;
   timeoutMs?: number;
 }): Promise<IAItemVerification> {
-  const timeoutMs = params.timeoutMs ?? 6000;
+  const totalBudgetMs = params.timeoutMs ?? 5000;
+  const verifyDeadline = Date.now() + totalBudgetMs;
   const fallbackDownloadUrl = `https://archive.org/download/${params.identifier}/${params.expectedFileName}`;
 
   try {
+    const metaTimeout = Math.max(400, verifyDeadline - Date.now());
     const metaRes = await fetch(
       `https://archive.org/metadata/${encodeURIComponent(params.identifier)}`,
-      { signal: AbortSignal.timeout(timeoutMs) }
+      { signal: AbortSignal.timeout(metaTimeout) }
     );
 
     if (!metaRes.ok) {
@@ -125,20 +123,33 @@ export async function verifyInternetArchiveItemAvailability(params: {
     }
 
     const resolvedDownloadUrl = `https://archive.org/download/${params.identifier}/${matchedFile.name}`;
+    const remainingForHead = verifyDeadline - Date.now();
+    if (remainingForHead < 300) {
+      return {
+        available: false,
+        fileExists: true,
+        isDark: false,
+        pendingTasks: Boolean(meta.pending_tasks),
+        resolvedFileName: matchedFile.name,
+        downloadUrl: resolvedDownloadUrl,
+        reason: 'Internet Archive received the file; availability check deferred to avoid timeout.',
+      };
+    }
 
     // Confirm the public download URL actually serves the binary file (not an HTML error/unavailable page)
     let dlRes = await fetch(resolvedDownloadUrl, {
       method: 'HEAD',
       redirect: 'follow',
-      signal: AbortSignal.timeout(timeoutMs),
+      signal: AbortSignal.timeout(remainingForHead),
     });
 
     if (dlRes.status === 405) {
+      const remainingForRange = Math.max(300, verifyDeadline - Date.now());
       dlRes = await fetch(resolvedDownloadUrl, {
         method: 'GET',
         headers: { Range: 'bytes=0-0' },
         redirect: 'follow',
-        signal: AbortSignal.timeout(timeoutMs),
+        signal: AbortSignal.timeout(remainingForRange),
       });
     }
 
@@ -186,6 +197,8 @@ export async function uploadDocumentToInternetArchive(params: {
   creator: string;
   subject: string;
   description: string;
+  s3TimeoutMs?: number;
+  verifyBudgetMs?: number;
 }): Promise<IAUploadResult> {
   const accessKey = process.env.ARCHIVE_S3_ACCESS_KEY?.trim();
   const secretKey = process.env.ARCHIVE_S3_SECRET_KEY?.trim();
@@ -198,23 +211,37 @@ export async function uploadDocumentToInternetArchive(params: {
 
   const normalizedFileName = params.fileName.toLowerCase();
   const endpoint = `https://s3.us.archive.org/${encodeURIComponent(params.identifier)}/${encodeURIComponent(normalizedFileName)}`;
+  const s3TimeoutMs = Math.max(1500, params.s3TimeoutMs ?? 4800);
+  const uploadStartMs = Date.now();
 
-  const res = await fetch(endpoint, {
-    method: 'PUT',
-    headers: {
-      Authorization: `LOW ${accessKey}:${secretKey}`,
-      'Content-Type': params.mimeType,
-      'Content-Length': String(params.buffer.byteLength),
-      'x-amz-auto-make-bucket': '1',
-      'x-archive-meta-mediatype': 'texts',
-      'x-archive-meta-title': encodeIaMetaHeader(params.title),
-      'x-archive-meta-creator': encodeIaMetaHeader(params.creator),
-      'x-archive-meta-subject': encodeIaMetaHeader(params.subject),
-      'x-archive-meta-description': encodeIaMetaHeader(params.description || params.title),
-      'x-archive-meta-collection': 'opensource',
-    },
-    body: new Uint8Array(params.buffer),
-  });
+  let res: Response;
+  try {
+    res = await fetch(endpoint, {
+      method: 'PUT',
+      headers: {
+        Authorization: `LOW ${accessKey}:${secretKey}`,
+        'Content-Type': params.mimeType,
+        'Content-Length': String(params.buffer.byteLength),
+        'x-amz-auto-make-bucket': '1',
+        'x-archive-meta-mediatype': 'texts',
+        'x-archive-meta-title': encodeIaMetaHeader(params.title),
+        'x-archive-meta-creator': encodeIaMetaHeader(params.creator),
+        'x-archive-meta-subject': encodeIaMetaHeader(params.subject),
+        'x-archive-meta-description': encodeIaMetaHeader(params.description || params.title),
+        'x-archive-meta-collection': 'opensource',
+      },
+      body: new Uint8Array(params.buffer),
+      signal: AbortSignal.timeout(s3TimeoutMs),
+    });
+  } catch (err) {
+    const isTimeout = err instanceof Error && (err.name === 'TimeoutError' || err.name === 'AbortError');
+    if (isTimeout) {
+      throw new Error(
+        `Internet Archive upload timed out after ${(s3TimeoutMs / 1000).toFixed(1)}s (identifier: ${params.identifier}). The file may still be processing on archive.org — please wait 1–2 minutes before retrying to avoid duplicate uploads.`
+      );
+    }
+    throw err;
+  }
 
   if (!res.ok) {
     const errText = await res.text().catch(() => '');
@@ -222,34 +249,31 @@ export async function uploadDocumentToInternetArchive(params: {
     throw new Error(`Internet Archive upload failed (${res.status}): ${errText.slice(0, 200) || res.statusText}`);
   }
 
-  // Poll briefly to verify item registration and download readiness without exceeding function timeout.
+  const elapsedMs = Date.now() - uploadStartMs;
+  const fallbackDownloadUrl = `https://archive.org/download/${params.identifier}/${normalizedFileName}`;
+  const remainingVerifyBudget =
+    params.verifyBudgetMs !== undefined ? Math.max(0, params.verifyBudgetMs - elapsedMs) : 1200;
+
   let verification: IAItemVerification = {
     available: false,
-    fileExists: false,
+    fileExists: true,
     isDark: false,
     pendingTasks: true,
     resolvedFileName: normalizedFileName,
-    downloadUrl: `https://archive.org/download/${params.identifier}/${normalizedFileName}`,
-    reason: 'Internet Archive is processing the uploaded file.',
+    downloadUrl: fallbackDownloadUrl,
+    reason: 'Uploaded to Internet Archive. Processing/curation is running asynchronously; verify and publish shortly.',
   };
 
-  const retryDelaysMs = [800, 1200];
-  for (let attempt = 0; attempt <= retryDelaysMs.length; attempt++) {
+  if (remainingVerifyBudget >= 800) {
     verification = await verifyInternetArchiveItemAvailability({
       identifier: params.identifier,
       expectedFileName: normalizedFileName,
       expectedSizeBytes: params.buffer.byteLength,
-      timeoutMs: 3500,
+      timeoutMs: Math.min(1200, remainingVerifyBudget),
     });
 
     if (verification.isDark) {
       throw new Error(verification.reason || 'Internet Archive rejected the uploaded item.');
-    }
-    if (verification.available) {
-      break;
-    }
-    if (attempt < retryDelaysMs.length) {
-      await sleep(retryDelaysMs[attempt]);
     }
   }
 
