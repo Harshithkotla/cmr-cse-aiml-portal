@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   FileText, Upload, AlertTriangle, Check, Edit2, Trash2, Eye, EyeOff,
   ExternalLink, RefreshCw, Loader2, Download
@@ -21,8 +21,12 @@ interface RecoveryPayload {
   fileName: string;
   fileType: ResourceFileType;
   fileSizeBytes: number;
+  fileMd5?: string;
+  recoveryToken?: string;
+  s3Timeout?: boolean;
 }
 
+const RECOVERY_STORAGE_KEY = 'cmr_ia_recovery_v1';
 const MAX_BYTES = 4 * 1024 * 1024;
 
 export default function StudyMaterialsSection({ resources, iaConfigured, onRefresh, onToast }: Props) {
@@ -44,6 +48,51 @@ export default function StudyMaterialsSection({ resources, iaConfigured, onRefre
   const [recovery, setRecovery] = useState<RecoveryPayload | null>(null);
   const inFlightRef = useRef(false);
 
+  useEffect(() => {
+    try {
+      const saved = sessionStorage.getItem(RECOVERY_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved) as {
+          title?: string;
+          subject?: string;
+          unit?: string;
+          topic?: string;
+          description?: string;
+          academicYear?: string;
+          recovery?: RecoveryPayload;
+        };
+        if (parsed.recovery?.archiveIdentifier) {
+          setShowForm(true);
+          if (parsed.title) setTitle(parsed.title);
+          if (parsed.subject) setSubject(parsed.subject);
+          if (parsed.unit) setUnit(parsed.unit);
+          if (parsed.topic) setTopic(parsed.topic);
+          if (parsed.description) setDescription(parsed.description);
+          if (parsed.academicYear) setAcademicYear(parsed.academicYear);
+          setRecovery(parsed.recovery);
+        }
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const persistRecovery = (rec: RecoveryPayload | null) => {
+    setRecovery(rec);
+    try {
+      if (!rec) {
+        sessionStorage.removeItem(RECOVERY_STORAGE_KEY);
+      } else {
+        sessionStorage.setItem(
+          RECOVERY_STORAGE_KEY,
+          JSON.stringify({ title, subject, unit, topic, description, academicYear, recovery: rec })
+        );
+      }
+    } catch {
+      // ignore storage errors
+    }
+  };
+
   const resetForm = () => {
     setShowForm(false);
     setEditingId(null);
@@ -57,7 +106,7 @@ export default function StudyMaterialsSection({ resources, iaConfigured, onRefre
     setProgressMsg('');
     setError('');
     setTimeoutWarning(false);
-    setRecovery(null);
+    persistRecovery(null);
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -164,7 +213,7 @@ export default function StudyMaterialsSection({ resources, iaConfigured, onRefre
         recovery?: RecoveryPayload;
       }>(res);
       if (!parsed.ok) {
-        if (parsed.data?.recovery) setRecovery(parsed.data.recovery);
+        if (parsed.data?.recovery) persistRecovery(parsed.data.recovery);
         if (parsed.isHtmlError || parsed.status === 504 || parsed.status === 502 || parsed.status === 503) {
           setTimeoutWarning(true);
         }
@@ -331,19 +380,27 @@ export default function StudyMaterialsSection({ resources, iaConfigured, onRefre
             {recovery && (
               <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 text-xs text-blue-900 space-y-2">
                 <p>
-                  <strong>Document Saved on Internet Archive:</strong>{' '}
+                  <strong>
+                    {recovery.s3Timeout
+                      ? 'Pending Internet Archive Upload Check:'
+                      : 'Document Saved on Internet Archive:'}
+                  </strong>{' '}
                   <a href={recovery.archiveUrl} target="_blank" rel="noopener noreferrer" className="underline">
                     {recovery.archiveUrl}
                   </a>
                 </p>
-                <p>Click below to retry saving metadata to the portal without re-uploading the file:</p>
+                <p>
+                  {recovery.s3Timeout
+                    ? 'The upload may have reached Internet Archive before the timeout. Click below to verify the file on Internet Archive and save metadata without uploading again:'
+                    : 'Click below to verify the file on Internet Archive and save metadata without re-uploading:'}
+                </p>
                 <button
                   type="button"
                   onClick={handleRecoverMetadata}
                   disabled={submitting}
-                  className="inline-flex items-center gap-1.5 bg-blue-700 text-white font-semibold px-3.5 py-2 rounded-lg hover:bg-blue-800 transition-colors"
+                  className="inline-flex items-center gap-1.5 bg-blue-700 text-white font-semibold px-3.5 py-2 rounded-lg hover:bg-blue-800 transition-colors disabled:opacity-50"
                 >
-                  <RefreshCw size={12} /> Retry Saving Metadata
+                  <RefreshCw size={12} /> Check Internet Archive & Save
                 </button>
               </div>
             )}

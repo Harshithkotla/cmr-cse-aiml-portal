@@ -7,7 +7,7 @@ import { validateArchiveUrl as validateBackendArchive } from '../netlify/functio
 import { generateBaseUsername, resolveUniqueUsername } from '../src/utils/username';
 import { runUniversalSearch } from '../src/utils/universalSearch';
 import { validateDocumentUpload, generateArchiveIdentifier } from '../netlify/functions/_lib/fileValidation';
-import { hashPassword, verifyPassword, signSession, verifySessionToken } from '../netlify/functions/_lib/crypto';
+import { hashPassword, verifyPassword, signSession, verifySessionToken, signRecoveryToken } from '../netlify/functions/_lib/crypto';
 import { parseApiResponse } from '../src/utils/apiResponse';
 import publicDataHandler from '../netlify/functions/public-data';
 import authHandler from '../netlify/functions/auth';
@@ -686,11 +686,19 @@ describe('Study Materials Upload, Validation, Ownership & Search', () => {
         return new Response('', { status: 200 });
       }
       if (urlStr.startsWith('https://archive.org/metadata/')) {
+        if (urlStr.includes('missing-file-test')) {
+          return new Response(JSON.stringify({}), { status: 404 });
+        }
+        const testPdfBuf = Buffer.from('%PDF-1.4\n%test');
         return new Response(
           JSON.stringify({
             is_dark: false,
             pending_tasks: !iaDownloadReady,
-            files: [{ name: 'ai-unit1.pdf', size: String(Buffer.from('%PDF-1.4\n%test').length) }],
+            metadata: { creator: 'Dr. Resource Owner' },
+            files: [
+              { name: 'ai-unit1.pdf', size: String(testPdfBuf.length) },
+              { name: 'timeout-test.pdf', size: String(testPdfBuf.length) },
+            ],
           }),
           { status: 200, headers: { 'Content-Type': 'application/json' } }
         );
@@ -899,6 +907,20 @@ describe('Study Materials Upload, Validation, Ownership & Search', () => {
 
       // Recovery path saves metadata without performing another S3 upload
       const s3BeforeRecover = s3UploadCount;
+      const t1DashRes = await teacherHandler(
+        new Request('http://localhost/api/teacher', { headers: { Cookie: t1Cookie } }),
+        dummyCtx
+      );
+      const t1Dash = await t1DashRes.json();
+      const t1UserId = t1Dash.resources?.[0]?.teacherUserId;
+      const validRecoveryToken = signRecoveryToken({
+        teacherUserId: t1UserId,
+        facultyId: fac1.id,
+        archiveIdentifier: 'cmr-aiml-recovered-test-2026',
+        fileName: 'ai-unit1.pdf',
+        fileSizeBytes: Buffer.from('%PDF-1.4\n%test').length,
+      });
+
       const recoverRes = await teacherHandler(
         new Request('http://localhost/api/teacher/resources/recover', {
           method: 'POST',
@@ -913,6 +935,7 @@ describe('Study Materials Upload, Validation, Ownership & Search', () => {
             archiveIdentifier: 'cmr-aiml-recovered-test-2026',
             archiveUrl: 'https://archive.org/details/cmr-aiml-recovered-test-2026',
             downloadUrl: 'https://archive.org/download/cmr-aiml-recovered-test-2026/ai-unit1.pdf',
+            recoveryToken: validRecoveryToken,
             status: 'published',
           }),
         }),
@@ -960,7 +983,110 @@ describe('Study Materials Upload, Validation, Ownership & Search', () => {
       expect(timeoutRes.status).toBe(504);
       const timeoutJson = await timeoutRes.json();
       expect(timeoutJson.error).toMatch(/timed out/i);
+      expect(timeoutJson.s3Timeout).toBe(true);
+      expect(timeoutJson.recovery?.archiveIdentifier).toBeTruthy();
+      expect(timeoutJson.recovery?.fileMd5).toBeTruthy();
       simulateS3Timeout = false;
+
+      // Recover after S3 timeout without performing another S3 PUT
+      const s3BeforeTimeoutRecover = s3UploadCount;
+      const recoverAfterTimeout = await teacherHandler(
+        new Request('http://localhost/api/teacher/resources/recover', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Cookie: t1Cookie },
+          body: JSON.stringify({
+            title: 'Timeout Test PDF',
+            subject: 'Artificial Intelligence',
+            status: 'published',
+            ...timeoutJson.recovery,
+          }),
+        }),
+        dummyCtx
+      );
+      expect(recoverAfterTimeout.status).toBe(200);
+      expect(s3UploadCount).toBe(s3BeforeTimeoutRecover);
+
+      // Duplicate recovery is prevented (409)
+      const dupRecover = await teacherHandler(
+        new Request('http://localhost/api/teacher/resources/recover', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Cookie: t1Cookie },
+          body: JSON.stringify({
+            title: 'Timeout Test PDF',
+            subject: 'Artificial Intelligence',
+            status: 'published',
+            ...timeoutJson.recovery,
+          }),
+        }),
+        dummyCtx
+      );
+      expect(dupRecover.status).toBe(409);
+
+      // Another teacher cannot recover Dr. Resource Owner's IA upload even with t1's recoveryToken (403)
+      const otherRecover = await teacherHandler(
+        new Request('http://localhost/api/teacher/resources/recover', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Cookie: t2Cookie },
+          body: JSON.stringify({
+            title: 'Hijacked Recovery',
+            subject: 'Artificial Intelligence',
+            status: 'published',
+            ...timeoutJson.recovery,
+          }),
+        }),
+        dummyCtx
+      );
+      expect(otherRecover.status).toBe(403);
+
+      // Missing recoveryToken or tampered archiveIdentifier is rejected (403)
+      const missingTokenRecover = await teacherHandler(
+        new Request('http://localhost/api/teacher/resources/recover', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Cookie: t1Cookie },
+          body: JSON.stringify({
+            title: 'Missing Token',
+            subject: 'Artificial Intelligence',
+            status: 'published',
+            archiveIdentifier: 'cmr-aiml-other-check-2026',
+            archiveUrl: 'https://archive.org/details/cmr-aiml-other-check-2026',
+            downloadUrl: 'https://archive.org/download/cmr-aiml-other-check-2026/ai-unit1.pdf',
+            fileName: 'ai-unit1.pdf',
+            fileType: 'PDF',
+            fileSizeBytes: 14,
+          }),
+        }),
+        dummyCtx
+      );
+      expect(missingTokenRecover.status).toBe(403);
+
+      // Recovering a non-existent IA file with a valid signed recoveryToken returns 404 without saving broken metadata
+      const missingToken = signRecoveryToken({
+        teacherUserId: t1UserId,
+        facultyId: fac1.id,
+        archiveIdentifier: 'cmr-aiml-missing-file-test-2026',
+        fileName: 'missing.pdf',
+        fileSizeBytes: 14,
+      });
+      const missingRecover = await teacherHandler(
+        new Request('http://localhost/api/teacher/resources/recover', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Cookie: t1Cookie },
+          body: JSON.stringify({
+            title: 'Missing IA File',
+            subject: 'Artificial Intelligence',
+            status: 'published',
+            archiveIdentifier: 'cmr-aiml-missing-file-test-2026',
+            archiveUrl: 'https://archive.org/details/cmr-aiml-missing-file-test-2026',
+            downloadUrl: 'https://archive.org/download/cmr-aiml-missing-file-test-2026/missing.pdf',
+            fileName: 'missing.pdf',
+            fileType: 'PDF',
+            fileSizeBytes: 14,
+            recoveryToken: missingToken,
+          }),
+        }),
+        dummyCtx
+      );
+      expect(missingRecover.status).toBe(404);
 
       // Concurrent duplicate submission prevention: only one S3 upload proceeds, second gets 409
       const s3BeforeConcurrent = s3UploadCount;

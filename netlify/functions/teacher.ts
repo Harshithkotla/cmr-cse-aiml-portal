@@ -1,5 +1,5 @@
 import type { Context } from '@netlify/functions';
-import { getSessionFromRequest } from './_lib/crypto';
+import { getSessionFromRequest, signRecoveryToken, verifyRecoveryToken } from './_lib/crypto';
 import { readRepoJson, updateRepoJson } from './_lib/github';
 import type { FacultyMember, ClassRecording, StudyMaterial, ResourceFileType } from '../../src/types/portal';
 import { validateArchiveUrl } from './_lib/archive';
@@ -148,9 +148,9 @@ export default async function handler(req: Request, _ctx: Context): Promise<Resp
     if (segments[2] === 'resources') {
       const resourceId = segments[3];
 
-      // POST /api/teacher/resources/recover — save metadata if IA upload succeeded but GitHub write failed
+      // POST /api/teacher/resources/recover — verify cryptographic recoveryToken & IA item, then save metadata without repeating S3 PUT
       if (method === 'POST' && resourceId === 'recover') {
-        let body: Partial<StudyMaterial>;
+        let body: Partial<StudyMaterial> & { fileMd5?: string; recoveryToken?: string };
         try { body = await req.json(); } catch { return json({ error: 'Invalid body' }, 400); }
 
         if (!body.title?.trim() || !body.subject?.trim() || !body.archiveIdentifier || !body.archiveUrl || !body.downloadUrl) {
@@ -160,23 +160,71 @@ export default async function handler(req: Request, _ctx: Context): Promise<Resp
           return json({ error: 'Only trusted archive.org URLs are permitted.' }, 400);
         }
 
+        const identifier = sanitize(body.archiveIdentifier, 150);
+        const expectedFileName = sanitize(body.fileName, 200) || String(body.downloadUrl).split('/').pop() || 'document.pdf';
+
+        const tokenPayload = verifyRecoveryToken(body.recoveryToken);
+        if (
+          !tokenPayload ||
+          tokenPayload.teacherUserId !== session.id ||
+          tokenPayload.facultyId !== session.facultyId ||
+          tokenPayload.archiveIdentifier !== identifier ||
+          tokenPayload.fileName.toLowerCase() !== expectedFileName.toLowerCase()
+        ) {
+          return json(
+            {
+              error:
+                'Invalid, expired, or unauthorized recovery token. Recovery is strictly bound to the authenticated teacher who initiated the upload.',
+            },
+            403
+          );
+        }
+
         const now = new Date().toISOString();
         const requestedStatus = body.status === 'draft' ? 'draft' : 'published';
         const fileType: ResourceFileType = body.fileType === 'PPT' || body.fileType === 'PPTX' ? body.fileType : 'PDF';
         const verification = await verifyInternetArchiveItemAvailability({
-          identifier: sanitize(body.archiveIdentifier, 150),
-          expectedFileName: sanitize(body.fileName, 200) || String(body.downloadUrl).split('/').pop() || 'document.pdf',
-          expectedSizeBytes: Number(body.fileSizeBytes) || undefined,
+          identifier,
+          expectedFileName: tokenPayload.fileName,
+          expectedSizeBytes: tokenPayload.fileSizeBytes || undefined,
+          expectedMd5: tokenPayload.fileMd5,
+          timeoutMs: 4500,
         });
         if (verification.isDark) {
           return json({ error: verification.reason || 'Internet Archive item is unavailable.' }, 422);
         }
+        if (!verification.fileExists) {
+          return json(
+            {
+              error:
+                verification.reason ||
+                'File was not found on Internet Archive yet. If you just uploaded it, wait 1–2 minutes and check again, or upload again if it never reached Internet Archive.',
+              fileExists: false,
+              pendingProcessing: verification.pendingTasks,
+            },
+            404
+          );
+        }
+
+        if (verification.creator) {
+          const iaCreator = verification.creator.trim().toLowerCase();
+          const teacherName = (session.name || '').trim().toLowerCase();
+          const teacherUser = (session.username || '').trim().toLowerCase();
+          if (iaCreator && iaCreator !== teacherName && iaCreator !== teacherUser) {
+            return json({ error: 'Not authorized to recover another teacher\'s Internet Archive upload.' }, 403);
+          }
+        }
+
         const status = requestedStatus === 'published' && !verification.available ? 'draft' : requestedStatus;
         const resolvedDownloadUrl = verification.downloadUrl || String(body.downloadUrl);
 
+        let recoveredItem: StudyMaterial | undefined;
+        let isDuplicate = false;
         const result = await updateRepoJson<StudyMaterial[]>('resources.json', current => {
-          if (current.some(r => r.archiveIdentifier === body.archiveIdentifier)) {
-            throw new Error('A study material with this Internet Archive identifier already exists.');
+          const existingDup = current.find(r => r.archiveIdentifier === identifier);
+          if (existingDup) {
+            isDuplicate = true;
+            return current;
           }
           const item: StudyMaterial = {
             id: `resource-${crypto.randomUUID()}`,
@@ -188,9 +236,9 @@ export default async function handler(req: Request, _ctx: Context): Promise<Resp
             topic: sanitize(body.topic, 300),
             description: sanitize(body.description, 1000),
             fileType,
-            fileName: sanitize(body.fileName, 200),
-            fileSizeBytes: Number(body.fileSizeBytes) || 0,
-            archiveIdentifier: sanitize(body.archiveIdentifier, 150),
+            fileName: verification.resolvedFileName || tokenPayload.fileName,
+            fileSizeBytes: tokenPayload.fileSizeBytes || 0,
+            archiveIdentifier: identifier,
             archiveUrl: String(body.archiveUrl),
             downloadUrl: resolvedDownloadUrl,
             status,
@@ -198,12 +246,20 @@ export default async function handler(req: Request, _ctx: Context): Promise<Resp
             createdAt: now,
             updatedAt: now,
           };
+          recoveredItem = item;
           return [...current, item];
         }, `Recover study material metadata: ${body.title}`);
+
+        if (isDuplicate) {
+          return json({ error: 'A study material with this Internet Archive identifier already exists.' }, 409);
+        }
 
         return json({
           ok: true,
           source: result.source,
+          resource: recoveredItem,
+          fileExists: true,
+          verifiedAvailable: verification.available,
           processingPending: requestedStatus === 'published' && status === 'draft',
           message: status === 'draft' && requestedStatus === 'published' ? verification.reason : undefined,
         });
@@ -321,6 +377,16 @@ export default async function handler(req: Request, _ctx: Context): Promise<Resp
             existingIdentifiers,
           });
 
+          const fileMd5 = crypto.createHash('md5').update(validatedFile.buffer).digest('hex');
+          const normalizedSafeName = validatedFile.safeFileName.toLowerCase();
+          const recoveryToken = signRecoveryToken({
+            teacherUserId: session.id,
+            facultyId: session.facultyId!,
+            archiveIdentifier: identifier,
+            fileName: normalizedSafeName,
+            fileSizeBytes: validatedFile.buffer.length,
+            fileMd5,
+          });
           let iaResult;
           const iaStartMs = Date.now();
           try {
@@ -345,11 +411,34 @@ export default async function handler(req: Request, _ctx: Context): Promise<Resp
             );
           } catch (uploadErr) {
             const msg = uploadErr instanceof Error ? uploadErr.message : 'Internet Archive upload failed';
-            const status = /timed out/i.test(msg) ? 504 : 502;
+            const isTimeout = /timed out/i.test(msg);
+            const status = isTimeout ? 504 : 502;
             console.error(
               `[teacher][upload][${requestId}] stage=ia_upload_error status=${status} identifier=${identifier} durationMs=${Date.now() - iaStartMs} msg=${msg.slice(0, 160)}`
             );
-            return json({ error: msg, requestId }, status);
+            return json(
+              {
+                error: msg,
+                requestId,
+                ...(isTimeout
+                  ? {
+                      s3Timeout: true,
+                      recovery: {
+                        archiveIdentifier: identifier,
+                        archiveUrl: `https://archive.org/details/${identifier}`,
+                        downloadUrl: `https://archive.org/download/${identifier}/${normalizedSafeName}`,
+                        fileName: normalizedSafeName,
+                        fileType: validatedFile.fileType,
+                        fileSizeBytes: validatedFile.buffer.length,
+                        fileMd5,
+                        recoveryToken,
+                        s3Timeout: true,
+                      },
+                    }
+                  : {}),
+              },
+              status
+            );
           }
 
           const now = new Date().toISOString();
@@ -418,6 +507,8 @@ export default async function handler(req: Request, _ctx: Context): Promise<Resp
                   fileName: validatedFile.safeFileName,
                   fileType: validatedFile.fileType,
                   fileSizeBytes: validatedFile.buffer.length,
+                  fileMd5,
+                  recoveryToken,
                 },
               },
               500

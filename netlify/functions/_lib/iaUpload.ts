@@ -15,12 +15,15 @@ export interface IAItemVerification {
   pendingTasks: boolean;
   resolvedFileName: string;
   downloadUrl: string;
+  md5?: string;
+  creator?: string;
   reason?: string;
 }
 
 interface IAMetadataFile {
   name?: string;
   size?: string | number;
+  md5?: string;
   format?: string;
 }
 
@@ -28,6 +31,9 @@ interface IAMetadataResponse {
   is_dark?: boolean;
   pending_tasks?: boolean;
   servers_unavailable?: boolean;
+  metadata?: {
+    creator?: string;
+  };
   files?: IAMetadataFile[];
 }
 
@@ -50,6 +56,7 @@ export async function verifyInternetArchiveItemAvailability(params: {
   identifier: string;
   expectedFileName: string;
   expectedSizeBytes?: number;
+  expectedMd5?: string;
   timeoutMs?: number;
 }): Promise<IAItemVerification> {
   const totalBudgetMs = params.timeoutMs ?? 5000;
@@ -118,7 +125,27 @@ export async function verifyInternetArchiveItemAvailability(params: {
         pendingTasks: Boolean(meta.pending_tasks),
         resolvedFileName: matchedFile.name,
         downloadUrl: `https://archive.org/download/${params.identifier}/${matchedFile.name}`,
+        md5: matchedFile.md5,
+        creator: meta.metadata?.creator,
         reason: `Uploaded file size (${matchedFile.size} bytes) does not match expected size (${params.expectedSizeBytes} bytes).`,
+      };
+    }
+
+    if (
+      params.expectedMd5 &&
+      matchedFile.md5 &&
+      matchedFile.md5.toLowerCase() !== params.expectedMd5.toLowerCase()
+    ) {
+      return {
+        available: false,
+        fileExists: false,
+        isDark: false,
+        pendingTasks: Boolean(meta.pending_tasks),
+        resolvedFileName: matchedFile.name,
+        downloadUrl: `https://archive.org/download/${params.identifier}/${matchedFile.name}`,
+        md5: matchedFile.md5,
+        creator: meta.metadata?.creator,
+        reason: 'Uploaded file checksum (MD5) on Internet Archive does not match the expected file.',
       };
     }
 
@@ -162,6 +189,8 @@ export async function verifyInternetArchiveItemAvailability(params: {
         pendingTasks: Boolean(meta.pending_tasks),
         resolvedFileName: matchedFile.name,
         downloadUrl: resolvedDownloadUrl,
+        md5: matchedFile.md5,
+        creator: meta.metadata?.creator,
         reason:
           'Internet Archive has received the file and is still running curation/malware checks (typically 2–10 minutes).',
       };
@@ -174,6 +203,8 @@ export async function verifyInternetArchiveItemAvailability(params: {
       pendingTasks: Boolean(meta.pending_tasks),
       resolvedFileName: matchedFile.name,
       downloadUrl: resolvedDownloadUrl,
+      md5: matchedFile.md5,
+      creator: meta.metadata?.creator,
     };
   } catch (err) {
     return {
