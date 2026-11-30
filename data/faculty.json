@@ -221,21 +221,8 @@
     "active": true
   },
   {
-    "id": "faculty-016",
-    "order": 18,
-    "name": "Ms.SanaAfreen",
-    "designation": "Assistant Professor",
-    "qualification": "",
-    "department": "CSE",
-    "jntuId": "9993-230413-122128",
-    "subjects": [],
-    "image": "/assets/faculty/faculty-016.jpeg",
-    "bio": "Ms.SanaAfreen serves as Assistant Professor in the Department of Computer Science & Engineering (Artificial Intelligence & Machine Learning) at CMR College of Engineering & Technology, Hyderabad.",
-    "active": true
-  },
-  {
     "id": "faculty-118",
-    "order": 19,
+    "order": 18,
     "name": "Dr.G.Sharada",
     "designation": "Professor & HOD",
     "qualification": "",
@@ -244,6 +231,19 @@
     "subjects": [],
     "image": "/assets/leadership/hod.jpg",
     "bio": "Dr.G.Sharada serves as Professor & HOD in the Department of CSE (AI & ML) at CMR College of Engineering & Technology.",
+    "active": true
+  },
+  {
+    "id": "faculty-016",
+    "order": 19,
+    "name": "Ms.SanaAfreen",
+    "designation": "Assistant Professor",
+    "qualification": "",
+    "department": "CSE",
+    "jntuId": "9993-230413-122128",
+    "subjects": [],
+    "image": "/assets/faculty/faculty-016.jpeg",
+    "bio": "Ms.SanaAfreen serves as Assistant Professor in the Department of Computer Science & Engineering (Artificial Intelligence & Machine Learning) at CMR College of Engineering & Technology, Hyderabad.",
     "active": true
   },
   {
