@@ -13,8 +13,21 @@
     "active": true
   },
   {
-    "id": "faculty-102",
+    "id": "faculty-118",
     "order": 2,
+    "name": "Dr.G.Sharada",
+    "designation": "Professor & HOD",
+    "qualification": "",
+    "department": "CSE (AI & ML)",
+    "jntuId": "",
+    "subjects": [],
+    "image": "/assets/leadership/hod.jpg",
+    "bio": "Dr.G.Sharada serves as Professor & HOD in the Department of CSE (AI & ML) at CMR College of Engineering & Technology.",
+    "active": true
+  },
+  {
+    "id": "faculty-102",
+    "order": 3,
     "name": "NAYAK CHANDRA SARAT",
     "designation": "",
     "qualification": "",
@@ -27,7 +40,7 @@
   },
   {
     "id": "faculty-013",
-    "order": 3,
+    "order": 4,
     "name": "R.VIJETHA VIJETHA",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -40,7 +53,7 @@
   },
   {
     "id": "faculty-007",
-    "order": 4,
+    "order": 5,
     "name": "Ms.B.Sujani",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -49,19 +62,6 @@
     "subjects": [],
     "image": "/assets/faculty/faculty-007.jpeg",
     "bio": "Ms.B.Sujani serves as Assistant Professor in the Department of Computer Science & Engineering (Artificial Intelligence & Machine Learning) at CMR College of Engineering & Technology, Hyderabad.",
-    "active": true
-  },
-  {
-    "id": "faculty-118",
-    "order": 5,
-    "name": "Dr.G.Sharada",
-    "designation": "Professor & HOD",
-    "qualification": "",
-    "department": "CSE (AI & ML)",
-    "jntuId": "",
-    "subjects": [],
-    "image": "/assets/leadership/hod.jpg",
-    "bio": "Dr.G.Sharada serves as Professor & HOD in the Department of CSE (AI & ML) at CMR College of Engineering & Technology.",
     "active": true
   },
   {
