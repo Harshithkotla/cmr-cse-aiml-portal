@@ -669,11 +669,36 @@ describe('Study Materials Upload, Validation, Ownership & Search', () => {
     process.env.ARCHIVE_S3_ACCESS_KEY = 'test-access';
     process.env.ARCHIVE_S3_SECRET_KEY = 'test-secret';
 
+    let iaDownloadReady = true;
+    let s3UploadCount = 0;
     const origFetch = globalThis.fetch;
     globalThis.fetch = (async (input: RequestInfo | URL) => {
       const urlStr = String(input);
       if (urlStr.startsWith('https://s3.us.archive.org/')) {
+        s3UploadCount++;
         return new Response('', { status: 200 });
+      }
+      if (urlStr.startsWith('https://archive.org/metadata/')) {
+        return new Response(
+          JSON.stringify({
+            is_dark: false,
+            pending_tasks: !iaDownloadReady,
+            files: [{ name: 'ai-unit1.pdf', size: String(Buffer.from('%PDF-1.4\n%test').length) }],
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      if (urlStr.startsWith('https://archive.org/download/')) {
+        if (!iaDownloadReady) {
+          return new Response('<html>Item not available</html>', {
+            status: 404,
+            headers: { 'Content-Type': 'text/html' },
+          });
+        }
+        return new Response('', {
+          status: 200,
+          headers: { 'Content-Type': 'application/pdf' },
+        });
       }
       return origFetch(input);
     }) as typeof fetch;
@@ -818,6 +843,76 @@ describe('Study Materials Upload, Validation, Ownership & Search', () => {
       const pubAfterUnpub = await publicDataHandler(new Request('http://localhost/api/public-data'), dummyCtx);
       const pubAfterJson = await pubAfterUnpub.json();
       expect(pubAfterJson.resources.some((r: { id: string }) => r.id === createdId)).toBe(false);
+
+      // Processing-delay test: when IA download is not ready yet, upload is saved as draft (not published)
+      iaDownloadReady = false;
+      const delayedUploadRes = await teacherHandler(
+        new Request('http://localhost/api/teacher/resources', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Cookie: t1Cookie },
+          body: JSON.stringify({
+            title: 'Delayed PDF',
+            subject: 'Artificial Intelligence',
+            unit: 'Unit 2',
+            status: 'published',
+            fileName: 'ai-unit1.pdf',
+            mimeType: 'application/pdf',
+            fileBase64: Buffer.from('%PDF-1.4\n%test').toString('base64'),
+          }),
+        }),
+        dummyCtx
+      );
+      expect(delayedUploadRes.status).toBe(200);
+      const delayedJson = await delayedUploadRes.json();
+      expect(delayedJson.processingPending).toBe(true);
+      expect(delayedJson.resource.status).toBe('draft');
+
+      // Attempting to publish while IA is still processing returns 409
+      const publishWhilePending = await teacherHandler(
+        new Request(`http://localhost/api/teacher/resources/${delayedJson.resource.id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', Cookie: t1Cookie },
+          body: JSON.stringify({ status: 'published' }),
+        }),
+        dummyCtx
+      );
+      expect(publishWhilePending.status).toBe(409);
+
+      // Once IA finishes processing, publishing succeeds
+      iaDownloadReady = true;
+      const publishAfterReady = await teacherHandler(
+        new Request(`http://localhost/api/teacher/resources/${delayedJson.resource.id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', Cookie: t1Cookie },
+          body: JSON.stringify({ status: 'published' }),
+        }),
+        dummyCtx
+      );
+      expect(publishAfterReady.status).toBe(200);
+
+      // Recovery path saves metadata without performing another S3 upload
+      const s3BeforeRecover = s3UploadCount;
+      const recoverRes = await teacherHandler(
+        new Request('http://localhost/api/teacher/resources/recover', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Cookie: t1Cookie },
+          body: JSON.stringify({
+            title: 'Recovered Guide',
+            subject: 'Artificial Intelligence',
+            unit: 'Unit 1',
+            fileType: 'PDF',
+            fileName: 'ai-unit1.pdf',
+            fileSizeBytes: Buffer.from('%PDF-1.4\n%test').length,
+            archiveIdentifier: 'cmr-aiml-recovered-test-2026',
+            archiveUrl: 'https://archive.org/details/cmr-aiml-recovered-test-2026',
+            downloadUrl: 'https://archive.org/download/cmr-aiml-recovered-test-2026/ai-unit1.pdf',
+            status: 'published',
+          }),
+        }),
+        dummyCtx
+      );
+      expect(recoverRes.status).toBe(200);
+      expect(s3UploadCount).toBe(s3BeforeRecover);
     } finally {
       globalThis.fetch = origFetch;
       delete process.env.ARCHIVE_S3_ACCESS_KEY;

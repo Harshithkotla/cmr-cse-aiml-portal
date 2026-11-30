@@ -157,7 +157,13 @@ export default function StudyMaterialsSection({ resources, iaConfigured, onRefre
         throw new Error(json.error ?? 'Upload failed');
       }
 
-      onToast(targetStatus === 'published' ? 'Study material published!' : 'Study material saved as draft!');
+      if (json.processingPending) {
+        onToast(
+          'Uploaded to Internet Archive! Saved as Draft while Internet Archive completes curation/scanning (2–10 mins). Click Publish once ready.'
+        );
+      } else {
+        onToast(targetStatus === 'published' ? 'Study material published!' : 'Study material saved as draft!');
+      }
       resetForm();
       await onRefresh();
     } catch (err) {
@@ -191,7 +197,13 @@ export default function StudyMaterialsSection({ resources, iaConfigured, onRefre
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? 'Recovery failed');
-      onToast('Metadata recovered and study material published!');
+      if (json.processingPending) {
+        onToast(
+          'Metadata recovered! Saved as Draft while Internet Archive finishes scanning. Click Publish once ready.'
+        );
+      } else {
+        onToast('Metadata recovered and study material published!');
+      }
       resetForm();
       await onRefresh();
     } catch (err) {
@@ -460,7 +472,7 @@ export default function StudyMaterialsSection({ resources, iaConfigured, onRefre
                       type="button"
                       onClick={() => toggleStatus(mat)}
                       className="p-1.5 text-slate-400 hover:text-cmr-green-700 rounded-lg transition-colors"
-                      title={mat.status === 'published' ? 'Unpublish (move to draft)' : 'Publish'}
+                      title={mat.status === 'published' ? 'Unpublish (move to draft)' : 'Verify on Internet Archive & Publish'}
                     >
                       {mat.status === 'published' ? <EyeOff size={13} /> : <Eye size={13} />}
                     </button>

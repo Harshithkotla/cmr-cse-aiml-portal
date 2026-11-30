@@ -4,7 +4,11 @@ import { readRepoJson, updateRepoJson } from './_lib/github';
 import type { FacultyMember, ClassRecording, StudyMaterial, ResourceFileType } from '../../src/types/portal';
 import { validateArchiveUrl } from './_lib/archive';
 import { validateDocumentUpload, generateArchiveIdentifier } from './_lib/fileValidation';
-import { uploadDocumentToInternetArchive, isInternetArchiveUploadConfigured } from './_lib/iaUpload';
+import {
+  uploadDocumentToInternetArchive,
+  isInternetArchiveUploadConfigured,
+  verifyInternetArchiveItemAvailability,
+} from './_lib/iaUpload';
 import crypto from 'node:crypto';
 
 function json(data: unknown, status = 200): Response {
@@ -153,8 +157,18 @@ export default async function handler(req: Request, _ctx: Context): Promise<Resp
         }
 
         const now = new Date().toISOString();
-        const status = body.status === 'draft' ? 'draft' : 'published';
+        const requestedStatus = body.status === 'draft' ? 'draft' : 'published';
         const fileType: ResourceFileType = body.fileType === 'PPT' || body.fileType === 'PPTX' ? body.fileType : 'PDF';
+        const verification = await verifyInternetArchiveItemAvailability({
+          identifier: sanitize(body.archiveIdentifier, 150),
+          expectedFileName: sanitize(body.fileName, 200) || String(body.downloadUrl).split('/').pop() || 'document.pdf',
+          expectedSizeBytes: Number(body.fileSizeBytes) || undefined,
+        });
+        if (verification.isDark) {
+          return json({ error: verification.reason || 'Internet Archive item is unavailable.' }, 422);
+        }
+        const status = requestedStatus === 'published' && !verification.available ? 'draft' : requestedStatus;
+        const resolvedDownloadUrl = verification.downloadUrl || String(body.downloadUrl);
 
         const result = await updateRepoJson<StudyMaterial[]>('resources.json', current => {
           if (current.some(r => r.archiveIdentifier === body.archiveIdentifier)) {
@@ -174,7 +188,7 @@ export default async function handler(req: Request, _ctx: Context): Promise<Resp
             fileSizeBytes: Number(body.fileSizeBytes) || 0,
             archiveIdentifier: sanitize(body.archiveIdentifier, 150),
             archiveUrl: String(body.archiveUrl),
-            downloadUrl: String(body.downloadUrl),
+            downloadUrl: resolvedDownloadUrl,
             status,
             academicYear: sanitize(body.academicYear, 50),
             createdAt: now,
@@ -183,7 +197,12 @@ export default async function handler(req: Request, _ctx: Context): Promise<Resp
           return [...current, item];
         }, `Recover study material metadata: ${body.title}`);
 
-        return json({ ok: true, source: result.source });
+        return json({
+          ok: true,
+          source: result.source,
+          processingPending: requestedStatus === 'published' && status === 'draft',
+          message: status === 'draft' && requestedStatus === 'published' ? verification.reason : undefined,
+        });
       }
 
       // POST /api/teacher/resources — validate file, upload to Internet Archive, persist to GitHub
@@ -255,7 +274,9 @@ export default async function handler(req: Request, _ctx: Context): Promise<Resp
         }
 
         const now = new Date().toISOString();
-        const status = body.status === 'draft' ? 'draft' : 'published';
+        const requestedStatus = body.status === 'draft' ? 'draft' : 'published';
+        const processingPending = requestedStatus === 'published' && !iaResult.verifiedAvailable;
+        const status = processingPending ? 'draft' : requestedStatus;
         const newItem: StudyMaterial = {
           id: `resource-${crypto.randomUUID()}`,
           facultyId: session.facultyId!,
@@ -283,7 +304,13 @@ export default async function handler(req: Request, _ctx: Context): Promise<Resp
             current => [...current, newItem],
             `Upload study material: ${newItem.title}`
           );
-          return json({ ok: true, resource: newItem, source: result.source });
+          return json({
+            ok: true,
+            resource: newItem,
+            source: result.source,
+            processingPending,
+            message: processingPending ? iaResult.verificationMessage : undefined,
+          });
         } catch (ghErr) {
           // Safe recovery: IA upload succeeded, GitHub metadata save failed
           const msg = ghErr instanceof Error ? ghErr.message : 'GitHub metadata save failed';
@@ -309,6 +336,35 @@ export default async function handler(req: Request, _ctx: Context): Promise<Resp
         let body: Partial<StudyMaterial>;
         try { body = await req.json(); } catch { return json({ error: 'Invalid body' }, 400); }
 
+        let verifiedDownloadUrl: string | undefined;
+        if (body.status === 'published') {
+          const currentResources = await readRepoJson<StudyMaterial[]>('resources.json').catch(() => ({ data: [] as StudyMaterial[] }));
+          const existing = currentResources.data.find(r => r.id === resourceId);
+          if (!existing) {
+            return json({ error: 'Study material not found' }, 404);
+          }
+          if (existing.teacherUserId !== session.id || existing.facultyId !== session.facultyId) {
+            return json({ error: 'Not authorized to edit this study material' }, 403);
+          }
+          const verification = await verifyInternetArchiveItemAvailability({
+            identifier: existing.archiveIdentifier,
+            expectedFileName: existing.fileName,
+            expectedSizeBytes: existing.fileSizeBytes || undefined,
+          });
+          if (!verification.available) {
+            return json(
+              {
+                error:
+                  verification.reason ||
+                  'Internet Archive is still processing this file. Please wait a few minutes and try publishing again.',
+                pendingProcessing: !verification.isDark,
+              },
+              verification.isDark ? 422 : 409
+            );
+          }
+          verifiedDownloadUrl = verification.downloadUrl;
+        }
+
         const result = await updateRepoJson<StudyMaterial[]>('resources.json', current => {
           const idx = current.findIndex(r => r.id === resourceId);
           if (idx === -1) throw new Error('Study material not found');
@@ -324,6 +380,7 @@ export default async function handler(req: Request, _ctx: Context): Promise<Resp
           if (body.description !== undefined) updated.description = sanitize(body.description, 1000);
           if (body.academicYear !== undefined) updated.academicYear = sanitize(body.academicYear, 50);
           if (body.status === 'published' || body.status === 'draft') updated.status = body.status;
+          if (verifiedDownloadUrl) updated.downloadUrl = verifiedDownloadUrl;
 
           const next = [...current];
           next[idx] = updated;
