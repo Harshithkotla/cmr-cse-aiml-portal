@@ -31,7 +31,9 @@ function localData(): PublicPortalData {
   const activeIds = new Set(activeFaculty.map(f => f.id));
   const approvedNames = new Set(activeFaculty.map(f => normName(f.name)));
   return {
-    leadership: (leadershipJson as LeadershipProfile[]).filter(l => approvedNames.has(normName(l.name))),
+    leadership: (leadershipJson as LeadershipProfile[]).filter(
+      l => l.category === 'principal' || approvedNames.has(normName(l.name))
+    ),
     faculty: activeFaculty,
     recordings: (recordingsJson as ClassRecording[]).filter(r => r.status === 'published' && activeIds.has(r.facultyId)),
     resources: (resourcesJson as StudyMaterial[]).filter(r => r.status === 'published' && activeIds.has(r.facultyId)),

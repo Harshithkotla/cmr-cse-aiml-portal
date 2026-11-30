@@ -85,6 +85,7 @@ describe('Serverless API Endpoints & RBAC', () => {
     expect(body.faculty.filter((f: { department: string }) => f.department === 'AIML').length).toBe(4);
     expect(body.faculty.filter((f: { department: string }) => f.department === 'CSE (AI & ML)').length).toBe(40);
     expect(new Set(body.faculty.map((f: { id: string }) => f.id)).size).toBe(73);
+    expect(body.leadership[0].id).toBe('principal');
     expect(body.leadership.some((l: { id: string }) => l.id === 'hod')).toBe(true);
     expect(body.leadership.some((l: { id: string }) => l.id === 'dean-academics')).toBe(true);
     expect(body.users).toBeUndefined();

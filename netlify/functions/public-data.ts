@@ -34,7 +34,9 @@ export default async function handler(_req: Request, _ctx: Context): Promise<Res
     const approvedNames = new Set(activeFaculty.map(f => normName(f.name)));
 
     const result = {
-      leadership: leadershipResult.data.filter(l => approvedNames.has(normName(l.name))),
+      leadership: leadershipResult.data.filter(
+        l => l.category === 'principal' || approvedNames.has(normName(l.name))
+      ),
       faculty: activeFaculty,
       recordings: recordingsResult.data.filter(r => r.status === 'published' && activeFacultyIds.has(r.facultyId)),
       resources: resourcesResult.data.filter(r => r.status === 'published' && activeFacultyIds.has(r.facultyId)),
