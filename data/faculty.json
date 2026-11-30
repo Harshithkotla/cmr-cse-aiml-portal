@@ -312,8 +312,21 @@
     "active": true
   },
   {
-    "id": "faculty-028",
+    "id": "faculty-001",
     "order": 25,
+    "name": "Dr.T.Bhaskar",
+    "designation": "Associate Professor",
+    "qualification": "",
+    "department": "CSE (AI & ML)",
+    "jntuId": "8999-210706-160423",
+    "subjects": [],
+    "image": "/assets/faculty/faculty-001.jpeg",
+    "bio": "Dr.T.Bhaskar serves as Associate Professor in the Department of Computer Science & Engineering (Artificial Intelligence & Machine Learning) at CMR College of Engineering & Technology, Hyderabad.",
+    "active": true
+  },
+  {
+    "id": "faculty-028",
+    "order": 26,
     "name": "SHAIK Abdul MUKHTADAR",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -326,7 +339,7 @@
   },
   {
     "id": "faculty-113",
-    "order": 26,
+    "order": 27,
     "name": "GOLLAPALLI RAMESH",
     "designation": "",
     "qualification": "",
@@ -339,7 +352,7 @@
   },
   {
     "id": "faculty-020",
-    "order": 27,
+    "order": 28,
     "name": "Mr.M.Saikiran",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -352,7 +365,7 @@
   },
   {
     "id": "faculty-114",
-    "order": 28,
+    "order": 29,
     "name": "SRINIVAS GUMMADAVELLY",
     "designation": "",
     "qualification": "",
@@ -365,7 +378,7 @@
   },
   {
     "id": "faculty-046",
-    "order": 29,
+    "order": 30,
     "name": "TULASI PAMPANA",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -378,7 +391,7 @@
   },
   {
     "id": "faculty-021",
-    "order": 30,
+    "order": 31,
     "name": "RANDEEP REDDY DUMBALA",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -391,7 +404,7 @@
   },
   {
     "id": "faculty-115",
-    "order": 31,
+    "order": 32,
     "name": "SYED NURJA",
     "designation": "",
     "qualification": "",
@@ -404,7 +417,7 @@
   },
   {
     "id": "faculty-116",
-    "order": 32,
+    "order": 33,
     "name": "BEDHALANNAGARI SHIVA KUMAR",
     "designation": "",
     "qualification": "",
@@ -413,19 +426,6 @@
     "subjects": [],
     "image": "",
     "bio": "",
-    "active": true
-  },
-  {
-    "id": "faculty-001",
-    "order": 33,
-    "name": "Dr.T.Bhaskar",
-    "designation": "Associate Professor",
-    "qualification": "",
-    "department": "CSE (AI & ML)",
-    "jntuId": "8999-210706-160423",
-    "subjects": [],
-    "image": "/assets/faculty/faculty-001.jpeg",
-    "bio": "Dr.T.Bhaskar serves as Associate Professor in the Department of Computer Science & Engineering (Artificial Intelligence & Machine Learning) at CMR College of Engineering & Technology, Hyderabad.",
     "active": true
   },
   {
