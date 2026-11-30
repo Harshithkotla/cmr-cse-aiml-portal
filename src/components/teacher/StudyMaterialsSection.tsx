@@ -1,11 +1,24 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   FileText, Upload, AlertTriangle, Check, Edit2, Trash2, Eye, EyeOff,
-  ExternalLink, RefreshCw, Loader2, Download
+  ExternalLink, RefreshCw, Loader2, Download, Clock, CheckCircle2, XCircle
 } from 'lucide-react';
 import ErrorMessage from '../ui/ErrorMessage';
 import { parseApiResponse } from '../../utils/apiResponse';
-import type { StudyMaterial, ResourceFileType } from '../../types/portal';
+import {
+  UPLOAD_STAGES,
+  MAX_AUTO_POLL_DURATION_MS,
+  getNextPollDelayMs,
+  formatElapsedTime,
+  loadPersistedRecovery,
+  savePersistedRecovery,
+  clearPersistedRecovery,
+  classifyRecoveryResponse,
+  type UploadStageKey,
+  type RecoveryPayload,
+  type RecoverEndpointResponse,
+} from '../../utils/uploadRecovery';
+import type { StudyMaterial } from '../../types/portal';
 
 interface Props {
   resources: StudyMaterial[];
@@ -14,19 +27,8 @@ interface Props {
   onToast: (msg: string) => void;
 }
 
-interface RecoveryPayload {
-  archiveIdentifier: string;
-  archiveUrl: string;
-  downloadUrl: string;
-  fileName: string;
-  fileType: ResourceFileType;
-  fileSizeBytes: number;
-  fileMd5?: string;
-  recoveryToken?: string;
-  s3Timeout?: boolean;
-}
+type PanelTone = 'idle' | 'active' | 'delayed' | 'success' | 'error';
 
-const RECOVERY_STORAGE_KEY = 'cmr_ia_recovery_v1';
 const MAX_BYTES = 4 * 1024 * 1024;
 
 export default function StudyMaterialsSection({ resources, iaConfigured, onRefresh, onToast }: Props) {
@@ -44,56 +46,245 @@ export default function StudyMaterialsSection({ resources, iaConfigured, onRefre
   const [progressMsg, setProgressMsg] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
-  const [timeoutWarning, setTimeoutWarning] = useState(false);
-  const [recovery, setRecovery] = useState<RecoveryPayload | null>(null);
-  const inFlightRef = useRef(false);
 
-  useEffect(() => {
-    try {
-      const saved = sessionStorage.getItem(RECOVERY_STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved) as {
-          title?: string;
-          subject?: string;
-          unit?: string;
-          topic?: string;
-          description?: string;
-          academicYear?: string;
-          recovery?: RecoveryPayload;
-        };
-        if (parsed.recovery?.archiveIdentifier) {
-          setShowForm(true);
-          if (parsed.title) setTitle(parsed.title);
-          if (parsed.subject) setSubject(parsed.subject);
-          if (parsed.unit) setUnit(parsed.unit);
-          if (parsed.topic) setTopic(parsed.topic);
-          if (parsed.description) setDescription(parsed.description);
-          if (parsed.academicYear) setAcademicYear(parsed.academicYear);
-          setRecovery(parsed.recovery);
-        }
-      }
-    } catch {
-      // ignore storage errors
+  // Stage-based upload & automatic recovery status
+  const [stageKey, setStageKey] = useState<UploadStageKey>('preparing');
+  const [panelTone, setPanelTone] = useState<PanelTone>('idle');
+  const [statusMessage, setStatusMessage] = useState('');
+  const [elapsedMs, setElapsedMs] = useState(0);
+  const [autoPolling, setAutoPolling] = useState(false);
+  const [recovery, setRecovery] = useState<RecoveryPayload | null>(null);
+
+  const inFlightRef = useRef(false);
+  const pollInFlightRef = useRef(false);
+  const pollTimerRef = useRef<number | null>(null);
+  const pollStartRef = useRef<number>(0);
+  const pollAttemptRef = useRef<number>(0);
+  const cancelledRef = useRef(false);
+
+  const stopPolling = useCallback(() => {
+    if (pollTimerRef.current !== null) {
+      window.clearTimeout(pollTimerRef.current);
+      pollTimerRef.current = null;
     }
+    setAutoPolling(false);
   }, []);
 
-  const persistRecovery = (rec: RecoveryPayload | null) => {
-    setRecovery(rec);
-    try {
-      if (!rec) {
-        sessionStorage.removeItem(RECOVERY_STORAGE_KEY);
-      } else {
-        sessionStorage.setItem(
-          RECOVERY_STORAGE_KEY,
-          JSON.stringify({ title, subject, unit, topic, description, academicYear, recovery: rec })
+  // Elapsed-time counter while upload or automatic polling is active
+  useEffect(() => {
+    if (panelTone !== 'active' && panelTone !== 'delayed') return;
+    if (!pollStartRef.current) pollStartRef.current = Date.now();
+    const id = window.setInterval(() => {
+      setElapsedMs(Date.now() - pollStartRef.current);
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [panelTone]);
+
+  // Cleanup timer on unmount
+  useEffect(() => () => stopPolling(), [stopPolling]);
+
+  const executeRecoveryCheck = useCallback(
+    async (
+      rec: RecoveryPayload,
+      meta: {
+        title: string;
+        subject: string;
+        unit: string;
+        topic: string;
+        description: string;
+        academicYear: string;
+        targetStatus: 'published' | 'draft';
+      },
+      isManual = false
+    ) => {
+      if (pollInFlightRef.current || cancelledRef.current) return;
+      pollInFlightRef.current = true;
+      setStageKey('verifying');
+      setStatusMessage('Checking document availability and file integrity.');
+
+      try {
+        const res = await fetch('/api/teacher/resources/recover', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            title: meta.title.trim(),
+            subject: meta.subject.trim(),
+            unit: meta.unit.trim(),
+            topic: meta.topic.trim(),
+            description: meta.description.trim(),
+            academicYear: meta.academicYear.trim(),
+            status: meta.targetStatus,
+            ...rec,
+          }),
+        });
+
+        if (cancelledRef.current) return;
+        const parsed = await parseApiResponse<RecoverEndpointResponse>(res);
+        const outcome = classifyRecoveryResponse(parsed);
+
+        if (outcome.kind === 'saved') {
+          setStageKey('saving');
+          setStatusMessage('Your document is verified. Saving it to your faculty portal.');
+          clearPersistedRecovery();
+          stopPolling();
+          setRecovery(null);
+          setStageKey('saved');
+          setPanelTone('success');
+          setStatusMessage(outcome.message);
+          setError('');
+          onToast(outcome.message);
+          await onRefresh();
+          return;
+        }
+
+        if (outcome.kind === 'already_saved') {
+          clearPersistedRecovery();
+          stopPolling();
+          setRecovery(null);
+          setStageKey('saved');
+          setPanelTone('success');
+          setStatusMessage(outcome.message);
+          setError('');
+          onToast(outcome.message);
+          await onRefresh();
+          return;
+        }
+
+        if (outcome.kind === 'fatal_error') {
+          clearPersistedRecovery();
+          stopPolling();
+          setRecovery(null);
+          setPanelTone('error');
+          setStatusMessage(outcome.message);
+          setError(outcome.message);
+          return;
+        }
+
+        // Pending or retryable error: schedule next check if within 5-minute window
+        const totalElapsed = Date.now() - pollStartRef.current;
+        if (!isManual && totalElapsed >= MAX_AUTO_POLL_DURATION_MS) {
+          stopPolling();
+          setStageKey('processing');
+          setPanelTone('delayed');
+          setStatusMessage(
+            'Internet Archive is taking longer than usual. No need to upload again. Click Check Now to continue checking.'
+          );
+          return;
+        }
+
+        setStageKey('processing');
+        const isDelayed = totalElapsed > 45000;
+        setPanelTone(isDelayed ? 'delayed' : 'active');
+        setStatusMessage(
+          isDelayed
+            ? 'Internet Archive is taking longer than usual. No need to upload again. We are still checking.'
+            : outcome.message
         );
+
+        const delayMs = getNextPollDelayMs(pollAttemptRef.current);
+        pollAttemptRef.current += 1;
+        setAutoPolling(true);
+        pollTimerRef.current = window.setTimeout(() => {
+          void executeRecoveryCheck(rec, meta, false);
+        }, delayMs);
+      } catch (err) {
+        if (cancelledRef.current) return;
+        const msg = err instanceof Error ? err.message : 'Network error while checking Internet Archive.';
+        const delayMs = getNextPollDelayMs(pollAttemptRef.current);
+        pollAttemptRef.current += 1;
+        setStageKey('processing');
+        setPanelTone('delayed');
+        setStatusMessage(`${msg} Retrying automatically without re-uploading.`);
+        setAutoPolling(true);
+        pollTimerRef.current = window.setTimeout(() => {
+          void executeRecoveryCheck(rec, meta, false);
+        }, delayMs);
+      } finally {
+        pollInFlightRef.current = false;
       }
-    } catch {
-      // ignore storage errors
+    },
+    [onRefresh, onToast, stopPolling]
+  );
+
+  const startAutoRecovery = useCallback(
+    (
+      rec: RecoveryPayload,
+      meta: {
+        title: string;
+        subject: string;
+        unit: string;
+        topic: string;
+        description: string;
+        academicYear: string;
+        targetStatus: 'published' | 'draft';
+      },
+      startedAt: number,
+      immediateFirstCheck = false
+    ) => {
+      stopPolling();
+      cancelledRef.current = false;
+      pollStartRef.current = startedAt;
+      pollAttemptRef.current = 0;
+      setRecovery(rec);
+      savePersistedRecovery({ ...meta, startedAt, recovery: rec });
+      setStageKey(rec.s3Timeout ? 'received' : 'processing');
+      setPanelTone('active');
+      setStatusMessage(
+        rec.s3Timeout
+          ? 'Your upload reached Internet Archive and is being indexed. Checking availability automatically.'
+          : 'Internet Archive is indexing your document. We are checking automatically.'
+      );
+      setAutoPolling(true);
+
+      const firstDelay = immediateFirstCheck ? 250 : getNextPollDelayMs(0);
+      if (!immediateFirstCheck) pollAttemptRef.current = 1;
+      pollTimerRef.current = window.setTimeout(() => {
+        void executeRecoveryCheck(rec, meta, false);
+      }, firstDelay);
+    },
+    [executeRecoveryCheck, stopPolling]
+  );
+
+  // Resume unfinished recovery on dashboard reopen / page reload
+  useEffect(() => {
+    const saved = loadPersistedRecovery();
+    if (!saved) return;
+
+    // If the resource already appears in the refreshed list, clear stale recovery
+    if (resources.some(r => r.archiveIdentifier === saved.recovery.archiveIdentifier)) {
+      clearPersistedRecovery();
+      return;
     }
-  };
+
+    setShowForm(true);
+    setTitle(saved.title);
+    setSubject(saved.subject);
+    setUnit(saved.unit);
+    setTopic(saved.topic);
+    setDescription(saved.description);
+    setAcademicYear(saved.academicYear);
+
+    startAutoRecovery(
+      saved.recovery,
+      {
+        title: saved.title,
+        subject: saved.subject,
+        unit: saved.unit,
+        topic: saved.topic,
+        description: saved.description,
+        academicYear: saved.academicYear,
+        targetStatus: saved.targetStatus,
+      },
+      saved.startedAt || Date.now(),
+      true
+    );
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const resetForm = () => {
+    stopPolling();
+    cancelledRef.current = true;
+    clearPersistedRecovery();
     setShowForm(false);
     setEditingId(null);
     setTitle('');
@@ -105,8 +296,10 @@ export default function StudyMaterialsSection({ resources, iaConfigured, onRefre
     setSelectedFile(null);
     setProgressMsg('');
     setError('');
-    setTimeoutWarning(false);
-    persistRecovery(null);
+    setPanelTone('idle');
+    setStatusMessage('');
+    setElapsedMs(0);
+    setRecovery(null);
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -152,7 +345,6 @@ export default function StudyMaterialsSection({ resources, iaConfigured, onRefre
   const handleSubmit = async (targetStatus: 'published' | 'draft') => {
     if (inFlightRef.current) return;
     setError('');
-    setTimeoutWarning(false);
     if (!title.trim() || !subject.trim()) {
       setError('Document title and subject are required.');
       return;
@@ -164,6 +356,7 @@ export default function StudyMaterialsSection({ resources, iaConfigured, onRefre
 
     inFlightRef.current = true;
     setSubmitting(true);
+    cancelledRef.current = false;
     try {
       if (editingId) {
         setProgressMsg('Saving metadata updates…');
@@ -189,7 +382,17 @@ export default function StudyMaterialsSection({ resources, iaConfigured, onRefre
         return;
       }
 
-      setProgressMsg('Uploading document to Internet Archive & saving metadata…');
+      const startTime = Date.now();
+      pollStartRef.current = startTime;
+      setElapsedMs(0);
+      setStageKey('preparing');
+      setPanelTone('active');
+      setStatusMessage('Preparing document.');
+      setProgressMsg('Uploading your document to Internet Archive. Please wait.');
+
+      setStageKey('uploading');
+      setStatusMessage('Uploading your document to Internet Archive. Please wait.');
+
       const res = await fetch('/api/teacher/resources', {
         method: 'POST',
         credentials: 'include',
@@ -210,24 +413,55 @@ export default function StudyMaterialsSection({ resources, iaConfigured, onRefre
       const parsed = await parseApiResponse<{
         error?: string;
         processingPending?: boolean;
+        resource?: StudyMaterial;
         recovery?: RecoveryPayload;
       }>(res);
+
+      const metaSnapshot = {
+        title: title.trim(),
+        subject: subject.trim(),
+        unit: unit.trim(),
+        topic: topic.trim(),
+        description: description.trim(),
+        academicYear: academicYear.trim(),
+        targetStatus,
+      };
+
+      // 409 already saved: refresh materials list and clear recovery
+      if (parsed.status === 409) {
+        clearPersistedRecovery();
+        setStageKey('saved');
+        setPanelTone('success');
+        setStatusMessage(parsed.errorMessage || 'This study material is already saved in your portal.');
+        onToast('Study material is already saved.');
+        await onRefresh();
+        return;
+      }
+
+      // 504 / 500 / 202 with recovery info: automatically begin verification without re-uploading
+      if ((!parsed.ok || parsed.status === 202) && parsed.data?.recovery?.recoveryToken) {
+        startAutoRecovery(parsed.data.recovery, metaSnapshot, startTime, parsed.status === 500);
+        return;
+      }
+
       if (!parsed.ok) {
-        if (parsed.data?.recovery) persistRecovery(parsed.data.recovery);
-        if (parsed.isHtmlError || parsed.status === 504 || parsed.status === 502 || parsed.status === 503) {
-          setTimeoutWarning(true);
-        }
+        setPanelTone('error');
+        setStatusMessage(parsed.errorMessage ?? 'Upload failed');
         throw new Error(parsed.errorMessage ?? 'Upload failed');
       }
 
-      if (parsed.data?.processingPending) {
-        onToast(
-          'Uploaded to Internet Archive! Saved as Draft while Internet Archive completes curation/scanning (2–10 mins). Click Publish once ready.'
-        );
+      clearPersistedRecovery();
+      setStageKey('saved');
+      setPanelTone('success');
+      if (parsed.data?.processingPending || parsed.data?.resource?.status === 'draft') {
+        const msg = 'Your study material is ready! It has been saved as a draft.';
+        setStatusMessage(msg);
+        onToast(msg);
       } else {
-        onToast(targetStatus === 'published' ? 'Study material published!' : 'Study material saved as draft!');
+        const msg = 'Your study material has been verified and published.';
+        setStatusMessage(msg);
+        onToast(msg);
       }
-      resetForm();
       await onRefresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Operation failed');
@@ -238,47 +472,31 @@ export default function StudyMaterialsSection({ resources, iaConfigured, onRefre
     }
   };
 
-  const handleRecoverMetadata = async () => {
-    if (!recovery || inFlightRef.current) return;
-    inFlightRef.current = true;
-    setSubmitting(true);
-    setError('');
-    setTimeoutWarning(false);
-    setProgressMsg('Retrying GitHub metadata save…');
-    try {
-      const res = await fetch('/api/teacher/resources/recover', {
-        method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          title: title.trim(),
-          subject: subject.trim(),
-          unit: unit.trim(),
-          topic: topic.trim(),
-          description: description.trim(),
-          academicYear: academicYear.trim(),
-          status: 'published',
-          ...recovery,
-        }),
-      });
-      const parsed = await parseApiResponse<{ error?: string; processingPending?: boolean }>(res);
-      if (!parsed.ok) throw new Error(parsed.errorMessage ?? 'Recovery failed');
-      if (parsed.data?.processingPending) {
-        onToast(
-          'Metadata recovered! Saved as Draft while Internet Archive finishes scanning. Click Publish once ready.'
-        );
-      } else {
-        onToast('Metadata recovered and study material published!');
-      }
-      resetForm();
-      await onRefresh();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Recovery failed');
-    } finally {
-      inFlightRef.current = false;
-      setSubmitting(false);
-      setProgressMsg('');
-    }
+  const handleManualCheckNow = () => {
+    if (!recovery) return;
+    cancelledRef.current = false;
+    void executeRecoveryCheck(
+      recovery,
+      {
+        title,
+        subject,
+        unit,
+        topic,
+        description,
+        academicYear,
+        targetStatus: 'published',
+      },
+      true
+    );
+  };
+
+  const handleCancelAutoCheck = () => {
+    cancelledRef.current = true;
+    stopPolling();
+    clearPersistedRecovery();
+    setRecovery(null);
+    setPanelTone('idle');
+    setStatusMessage('');
   };
 
   const toggleStatus = async (mat: StudyMaterial) => {
@@ -362,46 +580,100 @@ export default function StudyMaterialsSection({ resources, iaConfigured, onRefre
 
             {error && <ErrorMessage message={error} />}
 
-            {timeoutWarning && (
-              <div className="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-900 flex flex-wrap items-center justify-between gap-2">
-                <span>
-                  Your form data is preserved. Check if the upload already appears in your list before retrying.
-                </span>
-                <button
-                  type="button"
-                  onClick={() => onRefresh()}
-                  className="inline-flex items-center gap-1.5 bg-amber-700 hover:bg-amber-800 text-white font-semibold px-3 py-1.5 rounded-lg transition-colors"
-                >
-                  <RefreshCw size={12} /> Refresh Materials List
-                </button>
-              </div>
-            )}
+            {panelTone !== 'idle' && (
+              <div
+                className={`rounded-2xl border p-4 space-y-3 ${
+                  panelTone === 'success'
+                    ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
+                    : panelTone === 'error'
+                      ? 'bg-red-50 border-red-200 text-red-950'
+                      : panelTone === 'delayed'
+                        ? 'bg-amber-50 border-amber-200 text-amber-950'
+                        : 'bg-blue-50 border-blue-200 text-navy-950'
+                }`}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-xs font-bold">
+                    {panelTone === 'success' ? (
+                      <CheckCircle2 size={16} className="text-emerald-600 shrink-0" />
+                    ) : panelTone === 'error' ? (
+                      <XCircle size={16} className="text-red-600 shrink-0" />
+                    ) : (
+                      <Loader2 size={16} className="animate-spin text-cmr-orange shrink-0" />
+                    )}
+                    <span>{statusMessage || 'Processing document…'}</span>
+                  </div>
+                  <span className="inline-flex items-center gap-1 text-[11px] font-mono text-slate-600 bg-white/80 px-2 py-0.5 rounded-full border border-slate-200/80">
+                    <Clock size={11} /> {formatElapsedTime(elapsedMs)}
+                  </span>
+                </div>
 
-            {recovery && (
-              <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 text-xs text-blue-900 space-y-2">
-                <p>
-                  <strong>
-                    {recovery.s3Timeout
-                      ? 'Pending Internet Archive Upload Check:'
-                      : 'Document Saved on Internet Archive:'}
-                  </strong>{' '}
-                  <a href={recovery.archiveUrl} target="_blank" rel="noopener noreferrer" className="underline">
-                    {recovery.archiveUrl}
-                  </a>
-                </p>
-                <p>
-                  {recovery.s3Timeout
-                    ? 'The upload may have reached Internet Archive before the timeout. Click below to verify the file on Internet Archive and save metadata without uploading again:'
-                    : 'Click below to verify the file on Internet Archive and save metadata without re-uploading:'}
-                </p>
-                <button
-                  type="button"
-                  onClick={handleRecoverMetadata}
-                  disabled={submitting}
-                  className="inline-flex items-center gap-1.5 bg-blue-700 text-white font-semibold px-3.5 py-2 rounded-lg hover:bg-blue-800 transition-colors disabled:opacity-50"
-                >
-                  <RefreshCw size={12} /> Check Internet Archive & Save
-                </button>
+                {/* Indeterminate animated progress bar (no fake percentage) */}
+                {(panelTone === 'active' || panelTone === 'delayed') && (
+                  <div className="w-full h-1.5 bg-white/80 rounded-full overflow-hidden">
+                    <div className="h-full w-1/3 bg-cmr-orange rounded-full animate-pulse" />
+                  </div>
+                )}
+
+                {/* 7-stage progress checklist */}
+                <div className="grid sm:grid-cols-2 gap-1.5 text-[11px]">
+                  {UPLOAD_STAGES.map((st, idx) => {
+                    const currentIdx = UPLOAD_STAGES.findIndex(s => s.key === stageKey);
+                    const isDone = panelTone === 'success' ? true : idx < currentIdx;
+                    const isCurrent = panelTone !== 'success' && idx === currentIdx;
+                    return (
+                      <div
+                        key={st.key}
+                        className={`flex items-center gap-1.5 px-2 py-1 rounded-lg ${
+                          isCurrent
+                            ? 'bg-white font-semibold text-navy-950 shadow-2xs'
+                            : isDone
+                              ? 'text-emerald-700'
+                              : 'text-slate-400'
+                        }`}
+                      >
+                        {isDone ? (
+                          <Check size={12} className="text-emerald-600 shrink-0" />
+                        ) : isCurrent ? (
+                          <Loader2 size={12} className="animate-spin text-cmr-orange shrink-0" />
+                        ) : (
+                          <span className="w-3 h-3 rounded-full border border-slate-300 shrink-0" />
+                        )}
+                        <span className="truncate">{st.label}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {recovery && (
+                  <div className="pt-2 border-t border-black/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <a
+                      href={recovery.archiveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline text-blue-700 truncate max-w-xs"
+                    >
+                      {recovery.archiveIdentifier}
+                    </a>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={handleManualCheckNow}
+                        disabled={pollInFlightRef.current}
+                        className="inline-flex items-center gap-1 bg-navy-900 hover:bg-navy-800 text-white font-semibold px-3 py-1.5 rounded-lg transition-colors disabled:opacity-50"
+                      >
+                        <RefreshCw size={12} /> {autoPolling ? 'Check Now' : 'Check Internet Archive & Save'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleCancelAutoCheck}
+                        className="px-2.5 py-1.5 text-slate-600 hover:text-slate-900 bg-white/80 rounded-lg border border-slate-200 transition-colors"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
 

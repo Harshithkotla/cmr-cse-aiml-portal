@@ -196,13 +196,15 @@ export default async function handler(req: Request, _ctx: Context): Promise<Resp
         if (!verification.fileExists) {
           return json(
             {
-              error:
-                verification.reason ||
-                'File was not found on Internet Archive yet. If you just uploaded it, wait 1–2 minutes and check again, or upload again if it never reached Internet Archive.',
+              success: false,
+              status: 'pending',
+              stage: 'archive_processing',
               fileExists: false,
-              pendingProcessing: verification.pendingTasks,
+              pendingProcessing: true,
+              message:
+                'Internet Archive is still processing your document. We are checking automatically.',
             },
-            404
+            202
           );
         }
 
@@ -219,11 +221,11 @@ export default async function handler(req: Request, _ctx: Context): Promise<Resp
         const resolvedDownloadUrl = verification.downloadUrl || String(body.downloadUrl);
 
         let recoveredItem: StudyMaterial | undefined;
-        let isDuplicate = false;
+        let duplicateResource: StudyMaterial | undefined;
         const result = await updateRepoJson<StudyMaterial[]>('resources.json', current => {
           const existingDup = current.find(r => r.archiveIdentifier === identifier);
           if (existingDup) {
-            isDuplicate = true;
+            duplicateResource = existingDup;
             return current;
           }
           const item: StudyMaterial = {
@@ -250,18 +252,29 @@ export default async function handler(req: Request, _ctx: Context): Promise<Resp
           return [...current, item];
         }, `Recover study material metadata: ${body.title}`);
 
-        if (isDuplicate) {
-          return json({ error: 'A study material with this Internet Archive identifier already exists.' }, 409);
+        if (duplicateResource) {
+          return json(
+            {
+              error: 'A study material with this Internet Archive identifier already exists.',
+              duplicateResource,
+            },
+            409
+          );
         }
 
         return json({
           ok: true,
+          success: true,
+          status: 'saved',
           source: result.source,
           resource: recoveredItem,
           fileExists: true,
           verifiedAvailable: verification.available,
           processingPending: requestedStatus === 'published' && status === 'draft',
-          message: status === 'draft' && requestedStatus === 'published' ? verification.reason : undefined,
+          message:
+            status === 'draft'
+              ? 'Your study material is ready! It has been saved as a draft.'
+              : 'Your study material has been verified and published.',
         });
       }
 

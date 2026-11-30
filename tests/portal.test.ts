@@ -9,6 +9,14 @@ import { runUniversalSearch } from '../src/utils/universalSearch';
 import { validateDocumentUpload, generateArchiveIdentifier } from '../netlify/functions/_lib/fileValidation';
 import { hashPassword, verifyPassword, signSession, verifySessionToken, signRecoveryToken } from '../netlify/functions/_lib/crypto';
 import { parseApiResponse } from '../src/utils/apiResponse';
+import {
+  getNextPollDelayMs,
+  classifyRecoveryResponse,
+  savePersistedRecovery,
+  loadPersistedRecovery,
+  clearPersistedRecovery,
+} from '../src/utils/uploadRecovery';
+import crypto from 'node:crypto';
 import publicDataHandler from '../netlify/functions/public-data';
 import authHandler from '../netlify/functions/auth';
 import adminHandler from '../netlify/functions/admin';
@@ -1059,7 +1067,7 @@ describe('Study Materials Upload, Validation, Ownership & Search', () => {
       );
       expect(missingTokenRecover.status).toBe(403);
 
-      // Recovering a non-existent IA file with a valid signed recoveryToken returns 404 without saving broken metadata
+      // Recovering an item still being indexed on IA returns 202 pending without saving broken metadata
       const missingToken = signRecoveryToken({
         teacherUserId: t1UserId,
         facultyId: fac1.id,
@@ -1086,7 +1094,48 @@ describe('Study Materials Upload, Validation, Ownership & Search', () => {
         }),
         dummyCtx
       );
-      expect(missingRecover.status).toBe(404);
+      expect(missingRecover.status).toBe(202);
+      const missingJson = await missingRecover.json();
+      expect(missingJson.status).toBe('pending');
+      expect(missingJson.stage).toBe('archive_processing');
+
+      // Expired recovery token is rejected with 403
+      const expiredPayload = Buffer.from(
+        JSON.stringify({
+          purpose: 'ia-recovery',
+          teacherUserId: t1UserId,
+          facultyId: fac1.id,
+          archiveIdentifier: 'cmr-aiml-expired-2026',
+          fileName: 'ai-unit1.pdf',
+          fileSizeBytes: 14,
+          exp: Math.floor(Date.now() / 1000) - 60,
+        }),
+        'utf8'
+      ).toString('base64url');
+      const expiredSig = crypto
+        .createHmac('sha256', 'cmr-local-dev-only-secret-change-in-prod')
+        .update(`recovery:${expiredPayload}`)
+        .digest('base64url');
+      const expiredRecover = await teacherHandler(
+        new Request('http://localhost/api/teacher/resources/recover', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Cookie: t1Cookie },
+          body: JSON.stringify({
+            title: 'Expired Token',
+            subject: 'Artificial Intelligence',
+            status: 'published',
+            archiveIdentifier: 'cmr-aiml-expired-2026',
+            archiveUrl: 'https://archive.org/details/cmr-aiml-expired-2026',
+            downloadUrl: 'https://archive.org/download/cmr-aiml-expired-2026/ai-unit1.pdf',
+            fileName: 'ai-unit1.pdf',
+            fileType: 'PDF',
+            fileSizeBytes: 14,
+            recoveryToken: `${expiredPayload}.${expiredSig}`,
+          }),
+        }),
+        dummyCtx
+      );
+      expect(expiredRecover.status).toBe(403);
 
       // Concurrent duplicate submission prevention: only one S3 upload proceeds, second gets 409
       const s3BeforeConcurrent = s3UploadCount;
@@ -1137,5 +1186,84 @@ describe('Study Materials Upload, Validation, Ownership & Search', () => {
     expect(parsed502.ok).toBe(false);
     expect(parsed502.isHtmlError).toBe(true);
     expect(parsed502.errorMessage).toMatch(/502/);
+  });
+
+  it('computes polling backoff schedule, classifies recovery states, and persists reload recovery safely', () => {
+    expect(getNextPollDelayMs(0)).toBe(5000);
+    expect(getNextPollDelayMs(1)).toBe(8000);
+    expect(getNextPollDelayMs(2)).toBe(12000);
+    expect(getNextPollDelayMs(3)).toBe(15000);
+    expect(getNextPollDelayMs(10)).toBe(15000);
+
+    expect(
+      classifyRecoveryResponse({
+        ok: false,
+        status: 202,
+        data: { success: false, status: 'pending', message: 'Still indexing' },
+        isHtmlError: false,
+      }).kind
+    ).toBe('pending');
+
+    expect(
+      classifyRecoveryResponse({
+        ok: true,
+        status: 200,
+        data: { success: true, status: 'saved', processingPending: true },
+        isHtmlError: false,
+      })
+    ).toMatchObject({ kind: 'saved', processingPending: true });
+
+    expect(
+      classifyRecoveryResponse({
+        ok: false,
+        status: 409,
+        data: { error: 'Already exists' },
+        isHtmlError: false,
+      }).kind
+    ).toBe('already_saved');
+
+    expect(
+      classifyRecoveryResponse({
+        ok: false,
+        status: 403,
+        data: { error: 'Unauthorized' },
+        isHtmlError: false,
+      }).kind
+    ).toBe('fatal_error');
+
+    // sessionStorage reload recovery roundtrip (no credentials stored)
+    const store = new Map<string, string>();
+    (globalThis as unknown as { sessionStorage: Storage }).sessionStorage = {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => { store.set(k, v); },
+      removeItem: (k: string) => { store.delete(k); },
+      clear: () => { store.clear(); },
+      key: () => null,
+      length: 0,
+    };
+
+    savePersistedRecovery({
+      title: 'ML Notes',
+      subject: 'Machine Learning',
+      unit: 'Unit 1',
+      topic: 'Intro',
+      description: 'Notes',
+      academicYear: '2026-2027',
+      targetStatus: 'published',
+      startedAt: Date.now(),
+      recovery: {
+        archiveIdentifier: 'cmr-aiml-ml-unit1-2026-abc123',
+        archiveUrl: 'https://archive.org/details/cmr-aiml-ml-unit1-2026-abc123',
+        downloadUrl: 'https://archive.org/download/cmr-aiml-ml-unit1-2026-abc123/notes.pdf',
+        fileName: 'notes.pdf',
+        fileType: 'PDF',
+        fileSizeBytes: 1024,
+        recoveryToken: 'signed-token',
+      },
+    });
+    const loaded = loadPersistedRecovery();
+    expect(loaded?.recovery.archiveIdentifier).toBe('cmr-aiml-ml-unit1-2026-abc123');
+    clearPersistedRecovery();
+    expect(loadPersistedRecovery()).toBeNull();
   });
 });
