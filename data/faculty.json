@@ -234,8 +234,21 @@
     "active": true
   },
   {
-    "id": "faculty-016",
+    "id": "faculty-002",
     "order": 19,
+    "name": "Dr.S.Kirubakaran",
+    "designation": "Professor",
+    "qualification": "",
+    "department": "CSE (AI & ML)",
+    "jntuId": "0723-170206-142206",
+    "subjects": [],
+    "image": "/assets/faculty/faculty-002.png",
+    "bio": "Dr.S.Kirubakaran serves as Professor in the Department of Computer Science & Engineering (Artificial Intelligence & Machine Learning) at CMR College of Engineering & Technology, Hyderabad.",
+    "active": true
+  },
+  {
+    "id": "faculty-016",
+    "order": 20,
     "name": "Ms.SanaAfreen",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -248,7 +261,7 @@
   },
   {
     "id": "faculty-040",
-    "order": 20,
+    "order": 21,
     "name": "Vissa Prathyusha",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -261,7 +274,7 @@
   },
   {
     "id": "faculty-008",
-    "order": 21,
+    "order": 22,
     "name": "Mr.Y.Mahendra Reddy",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -270,19 +283,6 @@
     "subjects": [],
     "image": "/assets/faculty/faculty-008.jpeg",
     "bio": "Mr.Y.Mahendra Reddy serves as Assistant Professor in the Department of Computer Science & Engineering (Artificial Intelligence & Machine Learning) at CMR College of Engineering & Technology, Hyderabad.",
-    "active": true
-  },
-  {
-    "id": "faculty-002",
-    "order": 22,
-    "name": "Dr.S.Kirubakaran",
-    "designation": "Professor",
-    "qualification": "",
-    "department": "CSE (AI & ML)",
-    "jntuId": "0723-170206-142206",
-    "subjects": [],
-    "image": "/assets/faculty/faculty-002.png",
-    "bio": "Dr.S.Kirubakaran serves as Professor in the Department of Computer Science & Engineering (Artificial Intelligence & Machine Learning) at CMR College of Engineering & Technology, Hyderabad.",
     "active": true
   },
   {
