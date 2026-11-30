@@ -13,21 +13,8 @@
     "active": true
   },
   {
-    "id": "faculty-118",
-    "order": 2,
-    "name": "Dr.G.Sharada",
-    "designation": "Professor & HOD",
-    "qualification": "",
-    "department": "CSE (AI & ML)",
-    "jntuId": "",
-    "subjects": [],
-    "image": "/assets/leadership/hod.jpg",
-    "bio": "Dr.G.Sharada serves as Professor & HOD in the Department of CSE (AI & ML) at CMR College of Engineering & Technology.",
-    "active": true
-  },
-  {
     "id": "faculty-102",
-    "order": 3,
+    "order": 2,
     "name": "NAYAK CHANDRA SARAT",
     "designation": "",
     "qualification": "",
@@ -40,7 +27,7 @@
   },
   {
     "id": "faculty-013",
-    "order": 4,
+    "order": 3,
     "name": "R.VIJETHA VIJETHA",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -53,7 +40,7 @@
   },
   {
     "id": "faculty-007",
-    "order": 5,
+    "order": 4,
     "name": "Ms.B.Sujani",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -66,7 +53,7 @@
   },
   {
     "id": "faculty-103",
-    "order": 6,
+    "order": 5,
     "name": "YOGI RAJ V",
     "designation": "",
     "qualification": "",
@@ -79,7 +66,7 @@
   },
   {
     "id": "faculty-005",
-    "order": 7,
+    "order": 6,
     "name": "ANIL KUMAR",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -88,6 +75,19 @@
     "subjects": [],
     "image": "/assets/faculty/faculty-005.jpeg",
     "bio": "Dr.Anil Kumar serves as Assistant Professor in the Department of Computer Science & Engineering (Artificial Intelligence & Machine Learning) at CMR College of Engineering & Technology, Hyderabad.",
+    "active": true
+  },
+  {
+    "id": "faculty-118",
+    "order": 7,
+    "name": "Dr.G.Sharada",
+    "designation": "Professor & HOD",
+    "qualification": "",
+    "department": "CSE (AI & ML)",
+    "jntuId": "",
+    "subjects": [],
+    "image": "/assets/leadership/hod.jpg",
+    "bio": "Dr.G.Sharada serves as Professor & HOD in the Department of CSE (AI & ML) at CMR College of Engineering & Technology.",
     "active": true
   },
   {
