@@ -13,21 +13,8 @@
     "active": true
   },
   {
-    "id": "faculty-101",
-    "order": 2,
-    "name": "GOPI SETTY RAMA DEVI NAGA",
-    "designation": "",
-    "qualification": "",
-    "department": "CSE",
-    "jntuId": "",
-    "subjects": [],
-    "image": "",
-    "bio": "",
-    "active": true
-  },
-  {
     "id": "faculty-002",
-    "order": 3,
+    "order": 2,
     "name": "Dr.S.Kirubakaran",
     "designation": "Professor",
     "qualification": "",
@@ -36,6 +23,19 @@
     "subjects": [],
     "image": "/assets/faculty/faculty-002.png",
     "bio": "Dr.S.Kirubakaran serves as Professor in the Department of Computer Science & Engineering (Artificial Intelligence & Machine Learning) at CMR College of Engineering & Technology, Hyderabad.",
+    "active": true
+  },
+  {
+    "id": "faculty-101",
+    "order": 3,
+    "name": "GOPI SETTY RAMA DEVI NAGA",
+    "designation": "",
+    "qualification": "",
+    "department": "CSE",
+    "jntuId": "",
+    "subjects": [],
+    "image": "",
+    "bio": "",
     "active": true
   },
   {
