@@ -247,21 +247,8 @@
     "active": true
   },
   {
-    "id": "faculty-008",
-    "order": 20,
-    "name": "Mr.Y.Mahendra Reddy",
-    "designation": "Assistant Professor",
-    "qualification": "",
-    "department": "CSE",
-    "jntuId": "7539-230413-123537",
-    "subjects": [],
-    "image": "/assets/faculty/faculty-008.jpeg",
-    "bio": "Mr.Y.Mahendra Reddy serves as Assistant Professor in the Department of Computer Science & Engineering (Artificial Intelligence & Machine Learning) at CMR College of Engineering & Technology, Hyderabad.",
-    "active": true
-  },
-  {
     "id": "faculty-118",
-    "order": 21,
+    "order": 20,
     "name": "Dr.G.Sharada",
     "designation": "Professor & HOD",
     "qualification": "",
@@ -270,6 +257,19 @@
     "subjects": [],
     "image": "/assets/leadership/hod.jpg",
     "bio": "Dr.G.Sharada serves as Professor & HOD in the Department of CSE (AI & ML) at CMR College of Engineering & Technology.",
+    "active": true
+  },
+  {
+    "id": "faculty-008",
+    "order": 21,
+    "name": "Mr.Y.Mahendra Reddy",
+    "designation": "Assistant Professor",
+    "qualification": "",
+    "department": "CSE",
+    "jntuId": "7539-230413-123537",
+    "subjects": [],
+    "image": "/assets/faculty/faculty-008.jpeg",
+    "bio": "Mr.Y.Mahendra Reddy serves as Assistant Professor in the Department of Computer Science & Engineering (Artificial Intelligence & Machine Learning) at CMR College of Engineering & Technology, Hyderabad.",
     "active": true
   },
   {
