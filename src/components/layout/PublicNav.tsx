@@ -2,6 +2,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { useState } from 'react';
 import { Menu, X, GraduationCap } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
+import UniversalSearchBar from '../search/UniversalSearchBar';
 
 const navLinks = [
   { label: 'Home', to: '/' },
@@ -56,7 +57,9 @@ export default function PublicNav() {
         </Link>
 
         {/* Desktop navigation */}
-        <nav className="hidden md:flex items-center gap-7" aria-label="Primary navigation">
+        <div className="hidden md:flex items-center gap-5 flex-1 justify-end">
+          <UniversalSearchBar compact className="w-60 lg:w-72" />
+          <nav className="flex items-center gap-6 shrink-0" aria-label="Primary navigation">
           {navLinks.map(link => {
             const active = isActive(link.to);
             return (
@@ -93,6 +96,7 @@ export default function PublicNav() {
             Teacher Login
           </Link>
         </nav>
+        </div>
 
         {/* Mobile menu button */}
         <button
@@ -116,6 +120,7 @@ export default function PublicNav() {
             className="md:hidden overflow-hidden border-t border-slate-200 bg-white"
           >
             <div className="px-4 py-4 flex flex-col gap-2">
+              <UniversalSearchBar compact className="mb-2" />
               {navLinks.map(link => {
                 const active = isActive(link.to);
                 return (

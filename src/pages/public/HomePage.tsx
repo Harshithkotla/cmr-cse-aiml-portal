@@ -5,6 +5,7 @@ import PublicNav from '../../components/layout/PublicNav';
 import PublicFooter from '../../components/layout/PublicFooter';
 import LeadershipSection from '../../components/public/LeadershipSection';
 import FacultyCard from '../../components/public/FacultyCard';
+import UniversalSearchBar from '../../components/search/UniversalSearchBar';
 import { useData } from '../../contexts/DataContext';
 
 const HERO_LEADERSHIP_PORTRAITS = [
@@ -58,10 +59,14 @@ export default function HomePage() {
                 <span className="text-cmr-orange">inspire excellence.</span>
               </h1>
 
-              <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl mb-8">
+              <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl mb-6">
                 Explore verified CSE (Artificial Intelligence &amp; Machine Learning) faculty profiles,
                 discover recorded classroom lectures, and access organized academic resources in one unified portal.
               </p>
+
+              <div className="max-w-xl mb-6">
+                <UniversalSearchBar className="shadow-xs" />
+              </div>
 
               <div className="flex flex-wrap items-center gap-3.5 mb-9">
                 <Link

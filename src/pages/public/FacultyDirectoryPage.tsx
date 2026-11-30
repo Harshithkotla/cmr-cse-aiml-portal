@@ -1,17 +1,24 @@
-import { useState, useMemo } from 'react';
-import { Search, X } from 'lucide-react';
+import { useState, useMemo, useCallback } from 'react';
 import PublicNav from '../../components/layout/PublicNav';
 import PublicFooter from '../../components/layout/PublicFooter';
 import FacultyCard from '../../components/public/FacultyCard';
+import UniversalSearchBar from '../../components/search/UniversalSearchBar';
+import UniversalSearchResults from '../../components/search/UniversalSearchResults';
 import EmptyState from '../../components/ui/EmptyState';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import { useData } from '../../contexts/DataContext';
+import type { UniversalSearchOutput } from '../../utils/universalSearch';
 
 export default function FacultyDirectoryPage() {
   const { faculty, recordings, loading } = useData();
   const [search, setSearch] = useState('');
+  const [searchResults, setSearchResults] = useState<UniversalSearchOutput | null>(null);
   const [departmentFilter, setDepartmentFilter] = useState('all');
   const [designationFilter, setDesignationFilter] = useState('all');
+
+  const handleResultsChange = useCallback((res: UniversalSearchOutput) => {
+    setSearchResults(res);
+  }, []);
 
   const departments = useMemo(
     () => ['all', ...Array.from(new Set(faculty.map(f => f.department).filter(Boolean)))],
@@ -24,21 +31,15 @@ export default function FacultyDirectoryPage() {
   );
 
   const filtered = useMemo(() => {
-    const q = search.toLowerCase().trim();
     return faculty.filter(f => {
-      const matchSearch =
-        !q ||
-        [f.name, f.department, f.designation, f.qualification, f.jntuId, ...(f.subjects ?? [])]
-          .join(' ')
-          .toLowerCase()
-          .includes(q);
       const matchDept = departmentFilter === 'all' || f.department === departmentFilter;
       const matchDesig = designationFilter === 'all' || f.designation === designationFilter;
-      return matchSearch && matchDept && matchDesig;
+      return matchDept && matchDesig;
     });
-  }, [faculty, search, departmentFilter, designationFilter]);
+  }, [faculty, departmentFilter, designationFilter]);
 
-  const hasFilters = Boolean(search.trim()) || departmentFilter !== 'all' || designationFilter !== 'all';
+  const isSearching = Boolean(search.trim());
+  const hasFilters = isSearching || departmentFilter !== 'all' || designationFilter !== 'all';
 
   return (
     <div className="min-h-screen flex flex-col bg-ivory">
@@ -54,7 +55,7 @@ export default function FacultyDirectoryPage() {
             Meet the academic team.
           </h1>
           <p className="mt-2.5 text-slate-600 max-w-2xl text-sm sm:text-base">
-            Explore verified CSE (AI &amp; ML) faculty profiles, subjects handled, and recorded classroom lectures.
+            Search across faculty profiles, subjects, units, topics, and published classroom recordings.
           </p>
           <div className="mt-5 flex flex-wrap gap-3 text-xs font-semibold">
             <span className="bg-cmr-orange-50 text-cmr-orange-600 px-3 py-1 rounded-full">
@@ -64,58 +65,48 @@ export default function FacultyDirectoryPage() {
               {recordings.length} Recorded Classes
             </span>
             <span className="bg-navy-50 text-navy-800 px-3 py-1 rounded-full">
-              Open Access
+              Universal Academic Search
             </span>
           </div>
         </div>
       </section>
 
-      {/* Filters */}
+      {/* Search & Filters */}
       <div className="bg-white/95 backdrop-blur-sm border-b border-slate-200 sticky top-[102px] sm:top-[110px] z-30">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row gap-3">
-          <div className="relative flex-1">
-            <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
-              type="search"
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              placeholder="Search by name, designation, or subject…"
-              aria-label="Search faculty"
-              className="w-full pl-10 pr-9 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-cmr-orange/25 focus:border-cmr-orange bg-ivory"
-            />
-            {search && (
-              <button
-                type="button"
-                onClick={() => setSearch('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
-                aria-label="Clear search"
+          <UniversalSearchBar
+            value={search}
+            onChange={setSearch}
+            onResultsChange={handleResultsChange}
+            showDropdown={false}
+            className="flex-1"
+          />
+          {!isSearching && (
+            <>
+              <select
+                value={departmentFilter}
+                onChange={e => setDepartmentFilter(e.target.value)}
+                aria-label="Filter by department"
+                className="text-sm border border-slate-200 rounded-xl px-3.5 py-2.5 bg-ivory focus:outline-none focus:ring-2 focus:ring-cmr-orange/25 focus:border-cmr-orange min-w-[160px]"
               >
-                <X size={14} />
-              </button>
-            )}
-          </div>
-          <select
-            value={departmentFilter}
-            onChange={e => setDepartmentFilter(e.target.value)}
-            aria-label="Filter by department"
-            className="text-sm border border-slate-200 rounded-xl px-3.5 py-2.5 bg-ivory focus:outline-none focus:ring-2 focus:ring-cmr-orange/25 focus:border-cmr-orange min-w-[160px]"
-          >
-            {departments.map(d => (
-              <option key={d} value={d}>
-                {d === 'all' ? 'All departments' : `${d} (${faculty.filter(f => f.department === d).length})`}
-              </option>
-            ))}
-          </select>
-          <select
-            value={designationFilter}
-            onChange={e => setDesignationFilter(e.target.value)}
-            aria-label="Filter by designation"
-            className="text-sm border border-slate-200 rounded-xl px-3.5 py-2.5 bg-ivory focus:outline-none focus:ring-2 focus:ring-cmr-orange/25 focus:border-cmr-orange min-w-[190px]"
-          >
-            {designations.map(d => (
-              <option key={d} value={d}>{d === 'all' ? 'All designations' : d}</option>
-            ))}
-          </select>
+                {departments.map(d => (
+                  <option key={d} value={d}>
+                    {d === 'all' ? 'All departments' : `${d} (${faculty.filter(f => f.department === d).length})`}
+                  </option>
+                ))}
+              </select>
+              <select
+                value={designationFilter}
+                onChange={e => setDesignationFilter(e.target.value)}
+                aria-label="Filter by designation"
+                className="text-sm border border-slate-200 rounded-xl px-3.5 py-2.5 bg-ivory focus:outline-none focus:ring-2 focus:ring-cmr-orange/25 focus:border-cmr-orange min-w-[190px]"
+              >
+                {designations.map(d => (
+                  <option key={d} value={d}>{d === 'all' ? 'All designations' : d}</option>
+                ))}
+              </select>
+            </>
+          )}
           {hasFilters && (
             <button
               type="button"
@@ -128,16 +119,23 @@ export default function FacultyDirectoryPage() {
         </div>
       </div>
 
-      {/* Grid */}
+      {/* Results / Directory Grid */}
       <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 py-10 w-full">
         {loading ? (
           <LoadingSpinner message="Loading faculty…" />
+        ) : isSearching && searchResults ? (
+          <div>
+            <div className="text-xs text-slate-500 mb-6 font-semibold">
+              Found {searchResults.totalCount} result{searchResults.totalCount !== 1 ? 's' : ''} for &ldquo;{searchResults.query.trim()}&rdquo;
+            </div>
+            <UniversalSearchResults results={searchResults} />
+          </div>
         ) : filtered.length === 0 ? (
           <EmptyState
             icon="🔍"
             title="No faculty found"
-            message="Try a different name, designation, or clear your search filters."
-            action={{ label: 'Clear filters', onClick: () => { setSearch(''); setDesignationFilter('all'); } }}
+            message="Try a different department, designation, or clear your filters."
+            action={{ label: 'Clear filters', onClick: () => { setSearch(''); setDepartmentFilter('all'); setDesignationFilter('all'); } }}
           />
         ) : (
           <>

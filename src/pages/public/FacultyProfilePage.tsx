@@ -1,5 +1,5 @@
-import { useMemo } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useMemo, useEffect } from 'react';
+import { useParams, useSearchParams, Link } from 'react-router-dom';
 import { ArrowLeft, BookOpen, Video, Calendar, ExternalLink } from 'lucide-react';
 import PublicNav from '../../components/layout/PublicNav';
 import PublicFooter from '../../components/layout/PublicFooter';
@@ -17,9 +17,14 @@ function formatDate(dateStr: string) {
   }
 }
 
-function RecordingCard({ rec }: { rec: ClassRecording }) {
+function RecordingCard({ rec, highlighted = false }: { rec: ClassRecording; highlighted?: boolean }) {
   return (
-    <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+    <div
+      id={`recording-${rec.id}`}
+      className={`scroll-mt-32 bg-white rounded-2xl border shadow-xs overflow-hidden transition-all ${
+        highlighted ? 'border-cmr-orange ring-2 ring-cmr-orange/25' : 'border-slate-200/80'
+      }`}
+    >
       <div className="p-5 border-b border-slate-100">
         <div className="flex flex-wrap items-center gap-2 mb-2">
           <span className="text-[11px] font-bold uppercase tracking-wider bg-cmr-orange-50 text-cmr-orange-600 px-2.5 py-0.5 rounded-full">
@@ -63,7 +68,18 @@ function RecordingCard({ rec }: { rec: ClassRecording }) {
 
 export default function FacultyProfilePage() {
   const { id } = useParams<{ id: string }>();
+  const [searchParams] = useSearchParams();
+  const targetRecordingId = searchParams.get('recording');
   const { faculty, recordings, leadership } = useData();
+
+  useEffect(() => {
+    if (!targetRecordingId) return;
+    const raf = requestAnimationFrame(() => {
+      const el = document.getElementById(`recording-${targetRecordingId}`);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [targetRecordingId]);
 
   const profile = useMemo(() => faculty.find(f => f.id === id), [faculty, id]);
   const leaderProfile = useMemo(() => leadership.find(l => l.id === id), [leadership, id]);
@@ -225,7 +241,9 @@ export default function FacultyProfilePage() {
                       <span className="text-xs text-slate-500 font-normal">({recs.length} video{recs.length !== 1 ? 's' : ''})</span>
                     </h3>
                     <div className="grid gap-5">
-                      {recs.map(r => <RecordingCard key={r.id} rec={r} />)}
+                      {recs.map(r => (
+                        <RecordingCard key={r.id} rec={r} highlighted={r.id === targetRecordingId} />
+                      ))}
                     </div>
                   </div>
                 ))}

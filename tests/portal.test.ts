@@ -5,6 +5,7 @@ import type { Context } from '@netlify/functions';
 import { validateArchiveUrl as validateFrontendArchive } from '../src/utils/archive';
 import { validateArchiveUrl as validateBackendArchive } from '../netlify/functions/_lib/archive';
 import { generateBaseUsername, resolveUniqueUsername } from '../src/utils/username';
+import { runUniversalSearch } from '../src/utils/universalSearch';
 import { hashPassword, verifyPassword, signSession, verifySessionToken } from '../netlify/functions/_lib/crypto';
 import publicDataHandler from '../netlify/functions/public-data';
 import authHandler from '../netlify/functions/auth';
@@ -339,5 +340,178 @@ describe('Serverless API Endpoints & RBAC', () => {
     expect(dashOk.status).toBe(200);
     const dashData = await dashOk.json();
     expect(dashData.faculty.id).toBe(alphaFac.id);
+  });
+});
+
+describe('Universal Academic Search System', () => {
+  const sampleFaculty = [
+    {
+      id: 'faculty-007',
+      order: 4,
+      name: 'Ms.B.Sujani',
+      designation: 'Assistant Professor',
+      qualification: 'M.Tech',
+      department: 'CSE',
+      jntuId: '01150406-173248',
+      subjects: ['Machine Learning', 'Deep Learning'],
+      image: '/assets/faculty/faculty-007.jpeg',
+      bio: 'Faculty in CSE',
+      active: true,
+    },
+    {
+      id: 'faculty-005',
+      order: 6,
+      name: 'ANIL KUMAR',
+      designation: 'Assistant Professor',
+      qualification: 'Ph.D',
+      department: 'CSE',
+      jntuId: '8963-150416-154650',
+      subjects: ['Python Programming for AI'],
+      image: '/assets/faculty/faculty-005.jpeg',
+      bio: 'Faculty in CSE',
+      active: true,
+    },
+    {
+      id: 'faculty-inactive',
+      order: 99,
+      name: 'Removed Faculty Member',
+      designation: 'Professor',
+      qualification: '',
+      department: 'CSE',
+      jntuId: '',
+      subjects: ['Machine Learning'],
+      image: '',
+      bio: '',
+      active: false,
+    },
+  ];
+
+  const sampleSubjects = [
+    { id: 'subj-ml', code: 'CSM-ML', name: 'Machine Learning' },
+    { id: 'subj-dl', code: 'CSM-DL', name: 'Deep Learning' },
+    { id: 'subj-py', code: 'CSM-PY', name: 'Python Programming for AI' },
+  ];
+
+  const sampleRecordings = [
+    {
+      id: 'rec-1',
+      facultyId: 'faculty-007',
+      teacherUserId: 't-1',
+      title: 'Supervised Learning Fundamentals',
+      subject: 'Machine Learning',
+      unit: 'Unit 1',
+      topic: 'Linear Regression and Gradient Descent',
+      recordingDate: '2026-11-01',
+      archiveUrl: 'https://archive.org/details/rec1',
+      archiveId: 'rec1',
+      embedUrl: 'https://archive.org/embed/rec1',
+      status: 'published' as const,
+      createdAt: '2026-11-01T00:00:00Z',
+      updatedAt: '2026-11-01T00:00:00Z',
+    },
+    {
+      id: 'rec-2',
+      facultyId: 'faculty-007',
+      teacherUserId: 't-1',
+      title: 'Deep Learning Neural Architectures',
+      subject: 'Deep Learning',
+      unit: 'Unit 3',
+      topic: 'Backpropagation and Activation Functions',
+      recordingDate: '2026-11-10',
+      archiveUrl: 'https://archive.org/details/rec2',
+      archiveId: 'rec2',
+      embedUrl: 'https://archive.org/embed/rec2',
+      status: 'published' as const,
+      createdAt: '2026-11-10T00:00:00Z',
+      updatedAt: '2026-11-10T00:00:00Z',
+    },
+    {
+      id: 'rec-3',
+      facultyId: 'faculty-005',
+      teacherUserId: 't-2',
+      title: 'Python Basics Lecture',
+      subject: 'Python Programming for AI',
+      unit: 'Unit 1',
+      topic: 'Introduction to Data Types and Loops',
+      recordingDate: '2026-11-12',
+      archiveUrl: 'https://archive.org/details/rec3',
+      archiveId: 'rec3',
+      embedUrl: 'https://archive.org/embed/rec3',
+      status: 'published' as const,
+      createdAt: '2026-11-12T00:00:00Z',
+      updatedAt: '2026-11-12T00:00:00Z',
+    },
+    {
+      id: 'rec-unpublished',
+      facultyId: 'faculty-007',
+      teacherUserId: 't-1',
+      title: 'Secret Unpublished Draft',
+      subject: 'Machine Learning',
+      unit: 'Unit 5',
+      topic: 'Unpublished Draft Topic',
+      recordingDate: '2026-11-15',
+      archiveUrl: 'https://archive.org/details/rec4',
+      archiveId: 'rec4',
+      embedUrl: 'https://archive.org/embed/rec4',
+      status: 'archived' as const,
+      createdAt: '2026-11-15T00:00:00Z',
+      updatedAt: '2026-11-15T00:00:00Z',
+    },
+    {
+      id: 'rec-removed-faculty',
+      facultyId: 'faculty-999-removed',
+      teacherUserId: 't-999',
+      title: 'Orphaned Removed Faculty Lecture',
+      subject: 'Machine Learning',
+      unit: 'Unit 3',
+      topic: 'Orphaned Topic',
+      recordingDate: '2026-11-16',
+      archiveUrl: 'https://archive.org/details/rec5',
+      archiveId: 'rec5',
+      embedUrl: 'https://archive.org/embed/rec5',
+      status: 'published' as const,
+      createdAt: '2026-11-16T00:00:00Z',
+      updatedAt: '2026-11-16T00:00:00Z',
+    },
+  ];
+
+  const dataset = { faculty: sampleFaculty, subjects: sampleSubjects, recordings: sampleRecordings };
+
+  it('finds faculty profile and their published recordings across case/spacing variations', () => {
+    const res = runUniversalSearch('  sUjAnI  ', dataset);
+    expect(res.faculty.length).toBe(1);
+    expect(res.faculty[0].item.id).toBe('faculty-007');
+    expect(res.recordings.length).toBe(2); // rec-1 and rec-2 only (not rec-unpublished)
+  });
+
+  it('matches across subjects, titles, topic descriptions, units, and multi-keyword queries', () => {
+    const ml = runUniversalSearch('Machine Learning', dataset);
+    expect(ml.subjects.some(s => s.item.name === 'Machine Learning')).toBe(true);
+    expect(ml.recordings.some(r => r.item.id === 'rec-1')).toBe(true);
+    expect(ml.faculty.some(f => f.item.id === 'faculty-007')).toBe(true);
+
+    const unit3 = runUniversalSearch('Unit 3', dataset);
+    expect(unit3.recordings.map(r => r.item.id)).toEqual(['rec-2']);
+
+    const topicOnly = runUniversalSearch('Backpropagation', dataset);
+    expect(topicOnly.recordings.map(r => r.item.id)).toEqual(['rec-2']);
+
+    const multiKeyword = runUniversalSearch('Python Introduction', dataset);
+    expect(multiKeyword.recordings.map(r => r.item.id)).toEqual(['rec-3']);
+
+    const anilPunct = runUniversalSearch('aNiL. kUmAr', dataset);
+    expect(anilPunct.faculty.map(f => f.item.id)).toEqual(['faculty-005']);
+    expect(anilPunct.recordings.map(r => r.item.id)).toEqual(['rec-3']);
+  });
+
+  it('never exposes unpublished recordings, removed faculty recordings, or invalid matches', () => {
+    const unpub = runUniversalSearch('Secret Unpublished Draft', dataset);
+    expect(unpub.totalCount).toBe(0);
+
+    const removed = runUniversalSearch('Orphaned', dataset);
+    expect(removed.totalCount).toBe(0);
+
+    const invalid = runUniversalSearch('xyznonexistent999', dataset);
+    expect(invalid.totalCount).toBe(0);
   });
 });
