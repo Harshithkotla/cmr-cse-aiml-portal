@@ -416,21 +416,8 @@
     "active": true
   },
   {
-    "id": "faculty-038",
-    "order": 33,
-    "name": "MANJULA MAHADEVAPPAKACHAPUR",
-    "designation": "Assistant Professor",
-    "qualification": "",
-    "department": "AIML",
-    "jntuId": "5748-230413-140423",
-    "subjects": [],
-    "image": "/assets/faculty/faculty-038.jpeg",
-    "bio": "Mrs.Manjula serves as Assistant Professor in the Department of Computer Science & Engineering (Artificial Intelligence & Machine Learning) at CMR College of Engineering & Technology, Hyderabad.",
-    "active": true
-  },
-  {
     "id": "faculty-001",
-    "order": 34,
+    "order": 33,
     "name": "Dr.T.Bhaskar",
     "designation": "Associate Professor",
     "qualification": "",
@@ -439,6 +426,19 @@
     "subjects": [],
     "image": "/assets/faculty/faculty-001.jpeg",
     "bio": "Dr.T.Bhaskar serves as Associate Professor in the Department of Computer Science & Engineering (Artificial Intelligence & Machine Learning) at CMR College of Engineering & Technology, Hyderabad.",
+    "active": true
+  },
+  {
+    "id": "faculty-038",
+    "order": 34,
+    "name": "MANJULA MAHADEVAPPAKACHAPUR",
+    "designation": "Assistant Professor",
+    "qualification": "",
+    "department": "AIML",
+    "jntuId": "5748-230413-140423",
+    "subjects": [],
+    "image": "/assets/faculty/faculty-038.jpeg",
+    "bio": "Mrs.Manjula serves as Assistant Professor in the Department of Computer Science & Engineering (Artificial Intelligence & Machine Learning) at CMR College of Engineering & Technology, Hyderabad.",
     "active": true
   },
   {
