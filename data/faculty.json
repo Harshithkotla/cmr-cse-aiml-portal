@@ -338,21 +338,8 @@
     "active": true
   },
   {
-    "id": "faculty-046",
-    "order": 27,
-    "name": "TULASI PAMPANA",
-    "designation": "Assistant Professor",
-    "qualification": "",
-    "department": "CSE",
-    "jntuId": "9032-210702-134429",
-    "subjects": [],
-    "image": "/assets/faculty/faculty-046.jpeg",
-    "bio": "Ms.P.Tulasi Reddy serves as Assistant Professor in the Department of Computer Science & Engineering (Artificial Intelligence & Machine Learning) at CMR College of Engineering & Technology, Hyderabad.",
-    "active": true
-  },
-  {
     "id": "faculty-118",
-    "order": 28,
+    "order": 27,
     "name": "Dr.G.Sharada",
     "designation": "Professor & HOD",
     "qualification": "",
@@ -361,6 +348,19 @@
     "subjects": [],
     "image": "/assets/leadership/hod.jpg",
     "bio": "Dr.G.Sharada serves as Professor & HOD in the Department of CSE (AI & ML) at CMR College of Engineering & Technology.",
+    "active": true
+  },
+  {
+    "id": "faculty-046",
+    "order": 28,
+    "name": "TULASI PAMPANA",
+    "designation": "Assistant Professor",
+    "qualification": "",
+    "department": "CSE",
+    "jntuId": "9032-210702-134429",
+    "subjects": [],
+    "image": "/assets/faculty/faculty-046.jpeg",
+    "bio": "Ms.P.Tulasi Reddy serves as Assistant Professor in the Department of Computer Science & Engineering (Artificial Intelligence & Machine Learning) at CMR College of Engineering & Technology, Hyderabad.",
     "active": true
   },
   {
