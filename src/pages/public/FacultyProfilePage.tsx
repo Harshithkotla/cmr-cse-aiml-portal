@@ -151,7 +151,7 @@ export default function FacultyProfilePage() {
                 <span className="inline-block text-xs font-bold uppercase tracking-wider bg-cmr-orange-50 text-cmr-orange-600 px-3 py-1 rounded-full">
                   {'role' in person
                     ? (person as { role: string }).role
-                    : (person as { designation: string }).designation || `${person.department} Department`}
+                    : (person as { designation: string }).designation || 'Assistant Professor'}
                 </span>
                 <h1 className="mt-2 text-2xl sm:text-4xl font-extrabold font-display text-navy-950">{person.name}</h1>
                 {'qualification' in person && (person as { qualification: string }).qualification && (

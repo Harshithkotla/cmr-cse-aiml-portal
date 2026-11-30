@@ -69,7 +69,7 @@ export default function FacultyCard({ faculty, recordings, index }: Props) {
             {faculty.name}
           </h3>
           <p className="text-xs text-slate-600 mt-0.5 truncate">
-            {faculty.designation || `${faculty.department} Department`}
+            {faculty.designation || 'Assistant Professor'}
           </p>
           {faculty.qualification && (
             <p className="text-[11px] text-slate-500 mt-0.5 truncate">{faculty.qualification}</p>
