@@ -15,5 +15,22 @@
     "status": "published",
     "createdAt": "2026-11-28T09:14:27.252Z",
     "updatedAt": "2026-11-28T09:14:27.252Z"
+  },
+  {
+    "id": "rec-06329462-21a9-4d81-8a39-d729b97125bc",
+    "facultyId": "faculty-006",
+    "teacherUserId": "teacher-f39b7a31-a74c-463a-85c0-c892db1b9134",
+    "title": "Exception handling",
+    "subject": "OOPJ",
+    "unit": "Unit 3",
+    "topic": "",
+    "academicYear": "",
+    "recordingDate": "2026-11-30",
+    "archiveUrl": "https://archive.org/details/40c-48c-47-34e-8-4224-8c-84-be-657386b-476",
+    "archiveId": "40c-48c-47-34e-8-4224-8c-84-be-657386b-476",
+    "embedUrl": "https://archive.org/embed/40c-48c-47-34e-8-4224-8c-84-be-657386b-476",
+    "status": "published",
+    "createdAt": "2026-11-30T06:38:41.239Z",
+    "updatedAt": "2026-11-30T06:38:41.239Z"
   }
 ]
