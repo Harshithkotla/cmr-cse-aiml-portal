@@ -7,11 +7,27 @@ import LeadershipSection from '../../components/public/LeadershipSection';
 import FacultyCard from '../../components/public/FacultyCard';
 import { useData } from '../../contexts/DataContext';
 
+const HERO_LEADERSHIP_PORTRAITS = [
+  {
+    id: 'hod',
+    name: 'Dr. G. Sharada',
+    role: 'HOD — CSE (AI & ML)',
+    image: '/assets/leadership/hod.jpg',
+    to: '/faculty',
+  },
+  {
+    id: 'dean-academics',
+    name: 'Dr. S. Kirubakaran',
+    role: 'Dean Academics',
+    image: '/assets/leadership/dean-academics.jpg',
+    to: '/faculty',
+  },
+];
+
 export default function HomePage() {
   const { leadership, faculty, recordings, loading } = useData();
 
   const previewFaculty = faculty.slice(0, 8);
-  const heroPortraits = faculty.filter(f => Boolean(f.image)).slice(0, 2);
 
   return (
     <div className="min-h-screen flex flex-col bg-ivory">
@@ -128,24 +144,22 @@ export default function HomePage() {
                   </span>
                 </div>
 
-                {/* 2-Column Portrait Layout: Approved Faculty Showcase */}
+                {/* 2-Column Portrait Layout: HOD + Dean Academics */}
                 <div className="grid grid-cols-2 gap-4">
-                  {heroPortraits.map(item => (
+                  {HERO_LEADERSHIP_PORTRAITS.map(item => (
                     <Link
                       key={item.id}
-                      to={`/faculty/${item.id}`}
+                      to={item.to}
                       className="group relative rounded-2xl overflow-hidden bg-slate-100 aspect-[3/3.6] border border-slate-200/70 shadow-xs"
                     >
                       <img
                         src={item.image}
-                        alt={`${item.name} — ${item.department}`}
+                        alt={`${item.name} — ${item.role}`}
                         className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
                       />
                       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy-950/90 via-navy-950/60 to-transparent p-3 pt-10">
                         <div className="text-xs sm:text-sm font-bold text-white truncate">{item.name}</div>
-                        <div className="text-[11px] text-amber-200 font-medium truncate">
-                          {item.designation || `${item.department} Department`}
-                        </div>
+                        <div className="text-[11px] text-amber-200 font-medium truncate">{item.role}</div>
                       </div>
                     </Link>
                   ))}
