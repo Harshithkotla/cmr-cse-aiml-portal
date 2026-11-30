@@ -65,21 +65,8 @@
     "active": true
   },
   {
-    "id": "faculty-007",
-    "order": 6,
-    "name": "Ms.B.Sujani",
-    "designation": "Assistant Professor",
-    "qualification": "",
-    "department": "CSE",
-    "jntuId": "01150406-173248",
-    "subjects": [],
-    "image": "/assets/faculty/faculty-007.jpeg",
-    "bio": "Ms.B.Sujani serves as Assistant Professor in the Department of Computer Science & Engineering (Artificial Intelligence & Machine Learning) at CMR College of Engineering & Technology, Hyderabad.",
-    "active": true
-  },
-  {
     "id": "faculty-001",
-    "order": 7,
+    "order": 6,
     "name": "Dr.T.Bhaskar",
     "designation": "Associate Professor",
     "qualification": "",
@@ -88,6 +75,19 @@
     "subjects": [],
     "image": "/assets/faculty/faculty-001.jpeg",
     "bio": "Dr.T.Bhaskar serves as Associate Professor in the Department of Computer Science & Engineering (Artificial Intelligence & Machine Learning) at CMR College of Engineering & Technology, Hyderabad.",
+    "active": true
+  },
+  {
+    "id": "faculty-007",
+    "order": 7,
+    "name": "Ms.B.Sujani",
+    "designation": "Assistant Professor",
+    "qualification": "",
+    "department": "CSE",
+    "jntuId": "01150406-173248",
+    "subjects": [],
+    "image": "/assets/faculty/faculty-007.jpeg",
+    "bio": "Ms.B.Sujani serves as Assistant Professor in the Department of Computer Science & Engineering (Artificial Intelligence & Machine Learning) at CMR College of Engineering & Technology, Hyderabad.",
     "active": true
   },
   {
