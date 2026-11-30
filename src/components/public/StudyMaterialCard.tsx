@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FileText, Download, Eye, Calendar, X, ExternalLink, AlertCircle, BookOpen } from 'lucide-react';
+import { FileText, Download, Eye, Calendar, X, ExternalLink, AlertCircle, BookOpen, Loader2 } from 'lucide-react';
 import type { StudyMaterial } from '../../types/portal';
 
 interface Props {
@@ -20,8 +20,23 @@ function formatDate(dateStr: string) {
 }
 
 export function PdfPreviewModal({ material, onClose }: { material: StudyMaterial; onClose: () => void }) {
+  const [previewMode, setPreviewMode] = useState<'direct' | 'embed'>('direct');
+  const [loading, setLoading] = useState(true);
   const [iframeError, setIframeError] = useState(false);
   const embedUrl = `https://archive.org/embed/${encodeURIComponent(material.archiveIdentifier)}`;
+  const activeSrc = previewMode === 'direct' ? material.downloadUrl : embedUrl;
+
+  useEffect(() => {
+    setLoading(true);
+    setIframeError(false);
+    const timer = window.setTimeout(() => {
+      setLoading(prev => {
+        if (prev) setIframeError(true);
+        return false;
+      });
+    }, 12000);
+    return () => window.clearTimeout(timer);
+  }, [activeSrc]);
 
   return (
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
@@ -34,6 +49,14 @@ export function PdfPreviewModal({ material, onClose }: { material: StudyMaterial
             </p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setPreviewMode(m => (m === 'direct' ? 'embed' : 'direct'))}
+              className="hidden sm:inline-flex items-center gap-1 text-xs font-medium bg-white/10 hover:bg-white/20 text-slate-200 px-2.5 py-1.5 rounded-lg transition-colors"
+              title="Switch PDF preview mode"
+            >
+              {previewMode === 'direct' ? 'Archive.org Viewer' : 'Direct PDF'}
+            </button>
             <a
               href={material.downloadUrl}
               target="_blank"
@@ -54,14 +77,21 @@ export function PdfPreviewModal({ material, onClose }: { material: StudyMaterial
         </div>
 
         <div className="flex-1 bg-slate-100 relative">
+          {loading && !iframeError && (
+            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-slate-100/90 gap-2 text-navy-900">
+              <Loader2 size={28} className="animate-spin text-cmr-orange" />
+              <p className="text-xs font-medium text-slate-600">Loading PDF preview…</p>
+            </div>
+          )}
+
           {iframeError ? (
             <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center gap-3">
               <AlertCircle size={36} className="text-cmr-orange" />
               <p className="text-sm font-semibold text-navy-950">PDF preview is currently unavailable.</p>
               <p className="text-xs text-slate-500 max-w-md">
-                The Internet Archive item may still be processing or your browser blocked the embed. You can download the original PDF directly.
+                Your browser could not display the inline PDF preview or Internet Archive is still processing this item. You can download or open the PDF directly.
               </p>
-              <div className="flex gap-3 mt-1">
+              <div className="flex flex-wrap justify-center gap-3 mt-1">
                 <a
                   href={material.downloadUrl}
                   target="_blank"
@@ -82,12 +112,16 @@ export function PdfPreviewModal({ material, onClose }: { material: StudyMaterial
             </div>
           ) : (
             <iframe
-              src={embedUrl}
+              key={activeSrc}
+              src={activeSrc}
               title={material.title}
               className="w-full h-full border-0"
               allowFullScreen
-              onError={() => setIframeError(true)}
-              sandbox="allow-scripts allow-same-origin allow-popups"
+              onLoad={() => setLoading(false)}
+              onError={() => {
+                setLoading(false);
+                setIframeError(true);
+              }}
             />
           )}
         </div>
