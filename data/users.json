@@ -9,7 +9,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-28T06:17:45.171Z",
     "updatedAt": "2026-11-28T06:17:45.171Z",
-    "passwordHash": "pbkdf2$120000$ccd893e8adc7b4f81737edabd22a7162$46cff5854ddd7ac87ccc3b6448e8a969a6be74924e3d8a7ad9d17e3e49070608"
+    "passwordHash": "pbkdf2$120000$c419ba2786a23fd24fc54aab9c4c79f0$037251698cae4be1059b5f32e60e56619c1eb442cb58e31520954e24f40faf2f"
   },
   {
     "id": "teacher-1933af04-8389-4412-9246-dec3f02dd047",
@@ -21,7 +21,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-28T06:17:45.171Z",
     "updatedAt": "2026-11-28T06:17:45.171Z",
-    "passwordHash": "pbkdf2$120000$078401e64139f323880d78c5d993bca8$8905092ced4cc400fb797ebf3efbcd6078b7786cc887f84aba8dc76ac16198f0"
+    "passwordHash": "pbkdf2$120000$41bc30ec84d6e04bd877d931fe1a0084$6d4562fdfaff430aee08489ebb0957d6e209d30c6440a1ed7e2d8a7b5644b6d3"
   },
   {
     "id": "teacher-80024f7d-6f8f-47b5-af85-f2d8768e57bb",
@@ -30,10 +30,10 @@
     "email": "",
     "facultyId": "faculty-004",
     "active": true,
-    "mustChangePassword": false,
+    "mustChangePassword": true,
     "createdAt": "2026-11-28T06:17:45.171Z",
     "updatedAt": "2026-11-28T09:00:24.619Z",
-    "passwordHash": "pbkdf2$120000$2b0ba536038a02e12883703f7bf3cf47$e0ca376cbae69f72c84c75b6a51c7f4e04aef66e4568654e54754aa53be3a7b4"
+    "passwordHash": "pbkdf2$120000$6b745ab4d53be4aaebc3faf8ea4da8d2$6ab4c60e0d043b7e3ff44abcc837a74b5b3127e4c7718f6d71c7ccea8f50ef71"
   },
   {
     "id": "teacher-d92d9e52-0274-46a1-923e-81a9262370b3",
@@ -45,7 +45,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-28T06:17:45.171Z",
     "updatedAt": "2026-11-28T06:17:45.171Z",
-    "passwordHash": "pbkdf2$120000$88f7b6c610766c1449952309fe6217ab$1388866c67b81291d899d2a1aea2a88bf06764d96aa45139952b6d4e5e4524fd"
+    "passwordHash": "pbkdf2$120000$a0790e1ada5b73e220a9e173553aeec0$d815f1ec2a90c35dd57457dbd6ee6851b558dc2a60f9ec772226ede4ffbc1c40"
   },
   {
     "id": "teacher-f39b7a31-a74c-463a-85c0-c892db1b9134",
@@ -54,10 +54,10 @@
     "email": "",
     "facultyId": "faculty-006",
     "active": true,
-    "mustChangePassword": false,
+    "mustChangePassword": true,
     "createdAt": "2026-11-28T06:17:45.171Z",
     "updatedAt": "2026-11-30T06:20:15.712Z",
-    "passwordHash": "pbkdf2$120000$a930513b6523f5872bdc82720d07ad75$ec8231b016eb70374f91966b8ff5ee11d8e9379c5ee8abc6b260f56d6262dcb9"
+    "passwordHash": "pbkdf2$120000$b5b80590d766cfd14222d9c08249b721$2e8663b68aec7b555cf9bf10354112809ed94fd17f8be98acb4469df56f4e6b5"
   },
   {
     "id": "teacher-0d4c562f-0505-47cc-bef9-feeba8659ed5",
@@ -81,7 +81,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-28T06:17:45.171Z",
     "updatedAt": "2026-11-28T06:17:45.171Z",
-    "passwordHash": "pbkdf2$120000$29c08f75d7fed4b00f1155b512c48609$adc63cd49dc9576a7ef029bf63fab5caa0494a2afd2f26341bc3c90209031b4c"
+    "passwordHash": "pbkdf2$120000$daa4d5b1385a1f074ca0b62c2631d8fb$c4106b0dee5d5ddb5f7fcefd2d64a565a170cb425b57552fdb859e63a88207a5"
   },
   {
     "id": "teacher-a72dde7a-7ce6-4c31-b523-ff8c8d0c6d77",
@@ -93,7 +93,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-28T06:17:45.171Z",
     "updatedAt": "2026-11-28T06:17:45.171Z",
-    "passwordHash": "pbkdf2$120000$d591a56758bde5a9bdfd2bca2f6c9d10$91a9cb3b5b82530249c8d2d8a8e1225f944c3a03a85f16e2ec52854817d5a3f6"
+    "passwordHash": "pbkdf2$120000$e3a3afc1147665b69a8a9ed105030ce7$5b720f4d31225c67cb554267bad7f9360e72ae00a011cef68442830116c93c69"
   },
   {
     "id": "teacher-0ef0108a-4f35-4ec7-a2d4-d74cb2982ded",
@@ -105,7 +105,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-28T06:17:45.171Z",
     "updatedAt": "2026-11-28T06:17:45.171Z",
-    "passwordHash": "pbkdf2$120000$7665588f57983a95f71a034bcfd312c6$cb78034306162999282aac3b02798ff9b8e495deae7f25d2c2aa88f839193e04"
+    "passwordHash": "pbkdf2$120000$eece39ec7f84a0c4c9cf9919d0ea7870$9b680f4afa13051855dd41ecd10a207c93b32653004230bcad845c6f8d4d309c"
   },
   {
     "id": "teacher-19527bd6-8405-480e-af3a-3efea6618e20",
@@ -117,7 +117,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-28T06:17:45.171Z",
     "updatedAt": "2026-11-28T06:17:45.171Z",
-    "passwordHash": "pbkdf2$120000$1a974af65d7c7a5eda4b5d428843d8f0$6ea7185a69994bf18eb2c99ae5f9d64f012a38f91aa9bfb77297ef365c344254"
+    "passwordHash": "pbkdf2$120000$e6b56c17dbeb7562d739e11137a41b04$3e33b1c7f91abd72069c4807fdfff96057fd5cee8ae9b9e0e9bf4850223c15a5"
   },
   {
     "id": "teacher-3176b3fe-01d2-4d20-b912-da4d036975ab",
@@ -129,7 +129,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-28T06:17:45.171Z",
     "updatedAt": "2026-11-28T06:17:45.171Z",
-    "passwordHash": "pbkdf2$120000$f9a9e2b2357941ea837c408456e0e255$0558f18503a993f3ed7f81d075c317308424a3499e841549b6628b69c8eaf4df"
+    "passwordHash": "pbkdf2$120000$721c412a3abf803224884ce21cc7e0e5$bb821c18e65a101c368ef90cca99cdf62fb404babb55edb93f303794d239cb69"
   },
   {
     "id": "teacher-58e2f727-a5d5-4b63-b92a-507ecffb13a4",
@@ -141,7 +141,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-28T06:17:45.171Z",
     "updatedAt": "2026-11-28T06:17:45.171Z",
-    "passwordHash": "pbkdf2$120000$88cfd50a386e6196bee35ed94d9c8a5a$a74cbde67a71749278a88cf64c828bf1676840394e7141af847e5d73091e111f"
+    "passwordHash": "pbkdf2$120000$b49140f513307ab56096c64b1c6b963e$4c6f104ecd3d9788e364546c072818edaecec7f60f427d8c0444150e71d71e92"
   },
   {
     "id": "teacher-ee45af9f-fa72-4760-827c-73816b620231",
@@ -153,7 +153,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-28T06:17:45.171Z",
     "updatedAt": "2026-11-28T06:17:45.171Z",
-    "passwordHash": "pbkdf2$120000$9faca9ac3e91e3272bab4a11f8234060$7008a0527c8a5189ab24fe997542763c3c2741ffafbc61e4d48205346b3d4123"
+    "passwordHash": "pbkdf2$120000$f4cc4db4513fc2a1e6ed1db35b5da371$d99cc8c87c86f77378227394123a13e347a5b997cac137670d1ea6e34d256653"
   },
   {
     "id": "teacher-d201cad1-89fb-4268-8b88-c589c45006f9",
@@ -165,7 +165,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-28T06:17:45.171Z",
     "updatedAt": "2026-11-28T06:17:45.171Z",
-    "passwordHash": "pbkdf2$120000$1c8b5786d5c8181dd98096f1713948de$f3cffb0d5b358b5a28db7a17a668036555ea16121437ea34a146f48717d6f41f"
+    "passwordHash": "pbkdf2$120000$7a924812ae88674b6ee7debfe801a51c$aa8b4959274fca3b5dd5d54bee55e36c0f86fa48d03994773bf19ac475e63dcc"
   },
   {
     "id": "teacher-fddc3d49-b4ea-4a2d-955f-70260432a3ea",
@@ -177,7 +177,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-28T06:17:45.171Z",
     "updatedAt": "2026-11-28T06:17:45.171Z",
-    "passwordHash": "pbkdf2$120000$d9383d5888d21f261f787400825c7f96$900e5bed143ac164a2235879902fdbca04ae7a06dca016e49a1e7bec53de3161"
+    "passwordHash": "pbkdf2$120000$1123b30241468d3fef8bf97e5c103ea6$a6606078a771ce4cd11a6c249fc9dbbaa2c76b77b27953a6365d550212690c56"
   },
   {
     "id": "teacher-796c7295-c8f5-433c-840d-0ed887b0b13f",
@@ -201,7 +201,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-28T06:17:45.171Z",
     "updatedAt": "2026-11-28T06:17:45.171Z",
-    "passwordHash": "pbkdf2$120000$e0144b3b8b4d8f08e5dd934be61567e3$c6156f20097ac9bac44c43aed7bed670af3988642c4c5f548978a24e81d39952"
+    "passwordHash": "pbkdf2$120000$ab702be4797ba942675032a5a5e284f9$d7396aabf4498e9e4205b951d749badd7f2fa301d344586af61a815f40005d04"
   },
   {
     "id": "teacher-1f36bf6f-167e-4702-a90b-11952e841fed",
@@ -213,7 +213,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-28T06:17:45.171Z",
     "updatedAt": "2026-11-28T06:17:45.171Z",
-    "passwordHash": "pbkdf2$120000$366ab214d09877fed260f53d46c6f309$6ab4482be8eb691252ff0cd52bb537d603b41ba383678e9d3f90fd49676d00bf"
+    "passwordHash": "pbkdf2$120000$2be2ee982de3e4e324d524cf455db86b$b18309f4523b1113113e1417fe6c9bcb06faaf811296be3b523792036fab5c15"
   },
   {
     "id": "teacher-3c8bc915-a94a-4569-9dee-e2933cb5333b",
@@ -222,10 +222,10 @@
     "email": "",
     "facultyId": "faculty-020",
     "active": true,
-    "mustChangePassword": false,
+    "mustChangePassword": true,
     "createdAt": "2026-11-28T06:17:45.171Z",
     "updatedAt": "2026-11-30T08:14:34.337Z",
-    "passwordHash": "pbkdf2$120000$861af3377969a6d981056040a2d1b36a$2c3e4b047e67000e764a5188083338fe9a9c2f45e0ccb09d8c9fd154276bc889"
+    "passwordHash": "pbkdf2$120000$2f952c86fa9f9b5f025d79cf0b83b974$2eb67dbb8cd3ba12569dde35d86e3841cabf04aad77847b77f853c1db5f2bb4c"
   },
   {
     "id": "teacher-4079861f-b34c-4267-b24a-99c3595ab22d",
@@ -237,7 +237,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-28T06:17:45.171Z",
     "updatedAt": "2026-11-28T06:17:45.171Z",
-    "passwordHash": "pbkdf2$120000$0b1a2da769bc0ed1a0b9c8d493473415$ef4a85e23fe303e115a7d68bcf75c8484bf4e984215a9f64f70948ede3d2beba"
+    "passwordHash": "pbkdf2$120000$fbfc837ec652858298f5eb171995753d$aecddd2ec0ab232385d1fc5d1f640cc9db492eaf68bf7606a666552c95531c92"
   },
   {
     "id": "teacher-fe4b597d-4ff9-4dd9-8fef-fab1d0973e34",
@@ -249,7 +249,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-28T06:17:45.171Z",
     "updatedAt": "2026-11-28T06:17:45.171Z",
-    "passwordHash": "pbkdf2$120000$9b6fc0117816664ec819a3a5de95844a$c33bccca9d3d713578d01f308905dd470fa66bd816672924df2bca6d9275b331"
+    "passwordHash": "pbkdf2$120000$c432b100377de472493fc2d108beb4af$c195daf376d7bf8bf60ab712a2ae7991e5b99ea4f85f863e09855c9da18a416d"
   },
   {
     "id": "teacher-b235d3a8-1d2f-46d3-91c3-6e7c06a3590a",
@@ -273,7 +273,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-28T06:17:45.171Z",
     "updatedAt": "2026-11-28T06:17:45.171Z",
-    "passwordHash": "pbkdf2$120000$a9e541b1827dfe2972894f9abf43894b$ef847d119b6b79684e6cbd811a728cbacbc5ca56c6b4191b7336ecb58545179c"
+    "passwordHash": "pbkdf2$120000$fe85384405829a141fc37754cc04c725$fe9ebae444f103288b5ca13181635fb61b85619faa3b385213999239515da0ac"
   },
   {
     "id": "teacher-71453918-534e-4715-acd3-d62e81f8cc9f",
@@ -285,7 +285,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-28T06:17:45.171Z",
     "updatedAt": "2026-11-28T06:17:45.171Z",
-    "passwordHash": "pbkdf2$120000$7e7f67160d0cb949303b14a9c9cfd176$3fe639ba75da6c48a0d1975cb124aa65a03f5ff402bd16f9f099d44062baddf5"
+    "passwordHash": "pbkdf2$120000$daac8e86d9a07c6b828eedf292c0f193$1cfa2c0fd1aeaa68c85e8dc8c5b93472544c7619b9dc4d0b3d6edd4dd1b83587"
   },
   {
     "id": "teacher-58d9be01-3d2e-42df-9533-d9fd13810de2",
@@ -297,7 +297,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-28T06:17:45.171Z",
     "updatedAt": "2026-11-28T06:17:45.171Z",
-    "passwordHash": "pbkdf2$120000$6e5df9dd04b24c50f9f05515cad12aa1$ee240dae58369a45f7cd5d1dcdb4ed34354948693cc564eeccd661c2fae719e8"
+    "passwordHash": "pbkdf2$120000$400acefdcea2e3e55227e78dec6a814c$eabedbf34ac780937c4b945e8de9cddb32cf73ed49b2790374622dfa7d2ee18a"
   },
   {
     "id": "teacher-f9a1dba9-9223-4cf1-a253-e6dcc753fb1a",
@@ -321,7 +321,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-28T06:17:45.171Z",
     "updatedAt": "2026-11-28T06:17:45.171Z",
-    "passwordHash": "pbkdf2$120000$9d424fa2ccba8c8a90b4e9faa90f6a22$c174e12eec496d5500b46a675bcee003e06a9d09a5ed45a3f64eb4a21979da27"
+    "passwordHash": "pbkdf2$120000$7ec3ed96e2b660417b536596ee55d4c8$b8f62022db36658bfcf2a9476b3d35ded2bd930865b29e40c5406c218b1bfe69"
   },
   {
     "id": "teacher-d70ed13e-bfa6-4fc6-8463-36c838dac59e",
@@ -333,7 +333,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-28T06:17:45.171Z",
     "updatedAt": "2026-11-28T06:17:45.171Z",
-    "passwordHash": "pbkdf2$120000$46fa06a93b22e8877fcde41fb68a31a0$376b567697d60bc65b3936c8aa3d67b185dd41fcc51aa7a51d771c06e0b4e895"
+    "passwordHash": "pbkdf2$120000$611053c58529ac5c55c2092bc5ad6662$7a6992984144195fb035eb7a9be8b5e84aa758cb8747768a67b074f40942b7e8"
   },
   {
     "id": "teacher-a895e32c-e2b7-4147-868e-121490a0856c",
@@ -357,7 +357,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-28T06:17:45.171Z",
     "updatedAt": "2026-11-28T06:17:45.171Z",
-    "passwordHash": "pbkdf2$120000$e10955ece5e3866f9a2a63f1a02a7bb7$29b3c1ec3dbd748c2428230b8acb6bb422d2d382983283ee1204cbc6cd1da810"
+    "passwordHash": "pbkdf2$120000$28ddf5708fb1efc1d2e4038889caa04b$cf3557daa1b6202eda8ddcbd464708c2e7258fdc0e4fdeb444ea914de9d0945a"
   },
   {
     "id": "teacher-e099510f-a325-4a34-8ecb-831161cfec78",
@@ -369,7 +369,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-28T06:17:45.171Z",
     "updatedAt": "2026-11-28T06:17:45.171Z",
-    "passwordHash": "pbkdf2$120000$43c8e06b1e532b83ec13ca3185949e98$1ca7abf7165c6ff40022e2df105347473387105ca30660ee91ffc5d902b98f4c"
+    "passwordHash": "pbkdf2$120000$2f2a84046ecccf7f3ba1aeef27c985d0$be92dd9ea0b5113e7ddc7dc6eb4034d4d3d5ef6a8abced3959cd6310cc9449f2"
   },
   {
     "id": "teacher-5cbbffc8-3099-47bc-a6b7-4a24a144b02a",
@@ -381,7 +381,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-28T06:17:45.171Z",
     "updatedAt": "2026-11-28T06:17:45.171Z",
-    "passwordHash": "pbkdf2$120000$38eeac7df0dcb010ec2d4c79a79ec1b9$aeb02efc0b6fe2787926fdcacd856c6c76fed765e5455affc4e8630ecddde317"
+    "passwordHash": "pbkdf2$120000$544c200a75d91797ef48b4027edb1732$0caa7b288b563ed261b81a2d9a5f47e32b2b4cf65fa89d7b742710bc59eba0ab"
   },
   {
     "id": "teacher-6c1a6277-9a1d-4cdc-882e-b580bbd810b5",
@@ -393,7 +393,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-28T06:17:45.171Z",
     "updatedAt": "2026-11-28T06:17:45.171Z",
-    "passwordHash": "pbkdf2$120000$d4c2f9b9c39bab96ba5ee955bbeb343a$6de2fa31aa016b26cba67775e8ae56da2a7b19570e9fa3608fe1312127e660b6"
+    "passwordHash": "pbkdf2$120000$b0fdedaa532412401b727cf09880800e$af16d841a7f3261df1b3508cefc584cfb482ac2424403970d9cfcff6a98ee3e1"
   },
   {
     "id": "teacher-5868c008-dd97-4b70-abae-835d5c07a1df",
@@ -405,7 +405,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-28T06:17:45.171Z",
     "updatedAt": "2026-11-28T06:17:45.171Z",
-    "passwordHash": "pbkdf2$120000$6a457e6fabfbc52316901730eaf14f71$f243e1e98229a6cb7da6f993c70d64a1e00f54456ba054d30465baf486f1ceb0"
+    "passwordHash": "pbkdf2$120000$1af1737dbd3d35dea3b73cbff5a867d5$2dd0e95b9c7240fd7e7ab70eff75eb295f79f25be4964d46b06bda95a9cf7fe1"
   },
   {
     "id": "teacher-e9f71b37-d3f8-4f5e-aff8-33b828658b9b",
@@ -417,7 +417,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-28T06:17:45.171Z",
     "updatedAt": "2026-11-28T06:17:45.171Z",
-    "passwordHash": "pbkdf2$120000$48e5f4367ac7a71aba06fb92e423a1a2$606b40a14685168106e08414862cdef0efbc6aa276b7912b348ab59344621011"
+    "passwordHash": "pbkdf2$120000$cb483610aa4bd61d21a785d980d3261e$3cf7419477de8fb8dbb9f2301cefec9c0c1bd4437dbaedb59285d57d0cabb71c"
   },
   {
     "id": "teacher-3bdab0c2-f13e-4e35-8aca-55e375aa5847",
@@ -429,7 +429,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-28T06:17:45.171Z",
     "updatedAt": "2026-11-28T06:17:45.171Z",
-    "passwordHash": "pbkdf2$120000$7b5210682316c2ca2083891896e65bf7$cf8c1d6ce8c2485b03390cf208e90082728232744e4413a0622ae77a7b7d4ed4"
+    "passwordHash": "pbkdf2$120000$510fe580f9fa119b98bcaba7a169186b$9b53e76ec88ad8c8884d338c31541c763d30955a927bc07648afebea5e9c6e21"
   },
   {
     "id": "teacher-d0cde631-cce9-4c69-854d-d6cf11d335cf",
@@ -441,7 +441,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-28T06:17:45.171Z",
     "updatedAt": "2026-11-28T06:17:45.171Z",
-    "passwordHash": "pbkdf2$120000$8a54c7410a08c05f9f4d381a931f0543$85f35da71124244b1f930b22d152ebcea95cf000fe4777ca4930d4eb0153eb4f"
+    "passwordHash": "pbkdf2$120000$66afce3a1c51c433b389d57217cf656c$6c090dc90ccd81d13f13d35a620be63a3ab58936212427db48efc4f21a26e623"
   },
   {
     "id": "teacher-09b004e3-0008-40f7-9734-1a53681743d7",
@@ -453,7 +453,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-28T06:17:45.171Z",
     "updatedAt": "2026-11-28T06:17:45.171Z",
-    "passwordHash": "pbkdf2$120000$8812f46bf452907d6ed38d74726b3a98$365d69edd60d76d08463c2fc99aec1fa5daf4cd9972f8ff95a28b4e9f657bf89"
+    "passwordHash": "pbkdf2$120000$e13486e950a076bc4a2c45a3f730fc2e$151781720841f589f027c36cf7a0179b56313ac5b65c4ea727b21f974eee9097"
   },
   {
     "id": "teacher-ba4b719d-a3be-488d-8d9a-ce92dc3bab0f",
@@ -465,7 +465,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-28T06:17:45.171Z",
     "updatedAt": "2026-11-28T06:17:45.171Z",
-    "passwordHash": "pbkdf2$120000$95277842bfdac3256324128aeb70ba5b$a9f96049f1b5dd158d069775330f5aa1a5d6c9c4f0a8fc6738b30de41dcc7dd1"
+    "passwordHash": "pbkdf2$120000$713c178e6eab4671fa916c60cea9d7c2$e0a05ac2ee5183718544b5a23c5bfbdd6b1b222f3a34638a9de5df0efd8ff248"
   },
   {
     "id": "teacher-96a90504-6bee-47d5-a1d3-26dcf66a952b",
@@ -477,7 +477,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-28T06:17:45.171Z",
     "updatedAt": "2026-11-28T06:17:45.171Z",
-    "passwordHash": "pbkdf2$120000$0a5a2e6845ae980c69e50bdad08c4379$d4681e3d0eaba0af55599d176eed5aa66152aafca3ace83531a3012acb5a2331"
+    "passwordHash": "pbkdf2$120000$64baa1b2c99be314389781ca43afe1a9$315be389884db4f2185b319080c6039b996241dd4f2011f0dbee4ca6dac4bf6f"
   },
   {
     "id": "teacher-baf839d4-1a4f-4f22-9e32-607a4f2970a4",
@@ -489,7 +489,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-28T06:17:45.171Z",
     "updatedAt": "2026-11-28T06:17:45.171Z",
-    "passwordHash": "pbkdf2$120000$7700aebff524548741f13b8219d43c29$75623c9741e78ac2eab44ea9dfafcb38e31c6e7505f083ce1cc781eaf87b361e"
+    "passwordHash": "pbkdf2$120000$66ca469195383d93c84b9df74b96739b$85cd4908b364ca879c5f92df8e1cccf6dedc2959c68906c8d60f3aeb1541550f"
   },
   {
     "id": "teacher-0b562301-9b48-45cd-aaa3-c9ab54b5c837",
@@ -510,10 +510,10 @@
     "email": "",
     "facultyId": "faculty-044",
     "active": true,
-    "mustChangePassword": false,
+    "mustChangePassword": true,
     "createdAt": "2026-11-28T06:17:45.171Z",
     "updatedAt": "2026-11-28T06:34:23.210Z",
-    "passwordHash": "pbkdf2$120000$15f74bf62ad8387c302cd0099aa8efb8$aa90e1bdb4a4bc23c911ffa4ed545288388c886dc5e33813ec5ab40225b3c845"
+    "passwordHash": "pbkdf2$120000$1b21773f08f673c3eb5bd1e2e9d2ae65$43a68cfcafcb8b7cd7324e9a0f86c991246f2b4973826d04093ed623d9c40dcf"
   },
   {
     "id": "teacher-5f9c80c8-9596-4638-95bd-b6b4e3e51f6c",
@@ -525,7 +525,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-28T06:17:45.171Z",
     "updatedAt": "2026-11-28T06:17:45.171Z",
-    "passwordHash": "pbkdf2$120000$514a1fd9a2f56fd9c78152b3dd5fce65$d83a5e7d315b60aff570c84d7ec2972dba9ab604826171ff7c187e860f63a1a7"
+    "passwordHash": "pbkdf2$120000$30c2f407765bf1cedac416b67e438ff0$dd04b2c73c37d1b22f67bb43176ff37b304b72d514461b9b1ceaa17a7d939efa"
   },
   {
     "id": "teacher-e8411393-0b28-40fd-b69a-e1eaabc29434",
@@ -537,7 +537,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-28T06:17:45.171Z",
     "updatedAt": "2026-11-28T06:17:45.171Z",
-    "passwordHash": "pbkdf2$120000$275ecad381590fc5378bc47f993f5abc$a13fc64013bbf1e08ce2090aae780fe567bd02ac72009458636004d1341638f0"
+    "passwordHash": "pbkdf2$120000$53fd781cbdf1ef1f5eb46e5cd48be6c2$b5978b1122d4088a65cdd0fc222f878b85ef117e70dbb64ce7fa99cd81badfee"
   },
   {
     "id": "teacher-72c7d6be-3753-4c74-ad45-7d8a68bbd11a",
@@ -549,7 +549,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-28T06:17:45.171Z",
     "updatedAt": "2026-11-28T06:17:45.171Z",
-    "passwordHash": "pbkdf2$120000$b78723cbb557bf0fc8325857cb1d9c48$444d3dc85a213955fb4e4f8b796eb1cff5943f60b80db95be9d68c8d12b3e787"
+    "passwordHash": "pbkdf2$120000$474e2c46844a140533f1f55cec385799$38605e1f8e1dadf823021dec5f6777ee2da0b369f871f9da0226f8b008dd2421"
   },
   {
     "id": "teacher-98a528a1-f52e-476f-bf1a-8369888fe2d6",
@@ -585,7 +585,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-28T06:17:45.171Z",
     "updatedAt": "2026-11-28T06:17:45.171Z",
-    "passwordHash": "pbkdf2$120000$3d8ffe78115e4afa008702a81383d976$88d810033490b8320b74e45e6367eea0fd2c220414f6bf6e921a032da754d7ba"
+    "passwordHash": "pbkdf2$120000$d57f43eaf1c4a5ec40b036c6e5bba982$8a3a8cbb865b205bea1b7be404fc2306c32a69f46a1457e69358fca49dc2c6af"
   },
   {
     "id": "teacher-d29d799f-61ac-41a6-86ba-e65b28bfb16c",
@@ -597,7 +597,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-28T06:17:45.171Z",
     "updatedAt": "2026-11-28T06:17:45.171Z",
-    "passwordHash": "pbkdf2$120000$706f6455b618362d27b197f2b1c0006e$3d205aeab4f5093aa1771ca1372635927de3c58d128c759de2a40ee65b010b2f"
+    "passwordHash": "pbkdf2$120000$c1d0f6eb811634686b169632e9b02eac$44fd05b7ac7120ef9ca95d1f51ba98053a7246d060cd0de28805a4514f14b15f"
   },
   {
     "id": "teacher-800e5b4b-7ffc-4db6-b303-6649a7eb7dc6",
@@ -609,7 +609,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-28T06:17:45.171Z",
     "updatedAt": "2026-11-28T06:17:45.171Z",
-    "passwordHash": "pbkdf2$120000$d37e271025297435790e429215bc57b0$8eec459ce93de7e4cd123ac5806e1d145bd65debdc4d05facaf1eab32fb8fe95"
+    "passwordHash": "pbkdf2$120000$bce67901ec417cc72ebcdcb541e4225a$1be77a16053c9c2334a3fa95c720f7c546b810cd101eecff9ac9c5f4e167316b"
   },
   {
     "id": "teacher-8409cf92-ea57-49b3-a8fa-07a2abdb2bac",
@@ -681,7 +681,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-30T08:56:23.341Z",
     "updatedAt": "2026-11-30T08:56:23.341Z",
-    "passwordHash": "pbkdf2$120000$c1e4b8bf8b494f72f7843519bc69d311$bd8e7e3db95d282876f0b0faf1c90ef3d5a58a33fa3a4c83309a7f80c39de8bc"
+    "passwordHash": "pbkdf2$120000$cc0820f077b63b8f31d3f72a1e28f119$128329f9b4d79ecf16be234d1f89e26e88de819fc5aab0ed4ea00f57f41653ca"
   },
   {
     "id": "teacher-8ee6cd4f-3105-4b3a-a156-9fe3caf30c87",
@@ -693,7 +693,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-30T08:56:23.438Z",
     "updatedAt": "2026-11-30T08:56:23.438Z",
-    "passwordHash": "pbkdf2$120000$d1330e6fda1128cfd122a3ee18077ca4$e1f63af89623f11312004b13001a59395cdfc5320d12bbb1431eb1ea7e66a31c"
+    "passwordHash": "pbkdf2$120000$786658753128d8ff066a5cd0ea8fbd7f$6d05f502eae2caf9a4046d5164a6e437db8e43018b5f805729f2d5f2f4fc6925"
   },
   {
     "id": "teacher-425ee4cf-3c30-44a6-8a25-ca18f9f8af56",
@@ -705,7 +705,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-30T08:56:23.525Z",
     "updatedAt": "2026-11-30T08:56:23.525Z",
-    "passwordHash": "pbkdf2$120000$9512da9e902f97887becfb572f2db8f5$ce9544e8bd07d01ac0b4661e3a2884bc845270dab21a873185a9c873b3db22b1"
+    "passwordHash": "pbkdf2$120000$3ea5c3558ec79ebc9f1fccdd4425fee2$5159efb72c04cb0555490ac2b540ea6e809e8b5b85382da6d04f4363482b7ef2"
   },
   {
     "id": "teacher-574dcd40-a384-40ad-b23f-580e6f83a146",
@@ -717,7 +717,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-30T08:56:23.606Z",
     "updatedAt": "2026-11-30T08:56:23.606Z",
-    "passwordHash": "pbkdf2$120000$f6317ee73f0cf99d1c04583c5e943c56$b1d992a44294c918631504f0e5e7208e19bdefe5d8c45f17bf2bc03a13ca08fa"
+    "passwordHash": "pbkdf2$120000$eefcd93ef4fa204b9a759a7966fe31b9$69c6b33df0d4f0efe1a4ba4040f6aeebeb154ba376d0092fae0faccc1da7899b"
   },
   {
     "id": "teacher-f33a5ff6-11a7-424f-a79c-e6185b7e4f91",
@@ -729,7 +729,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-30T08:56:23.696Z",
     "updatedAt": "2026-11-30T08:56:23.696Z",
-    "passwordHash": "pbkdf2$120000$20f410855b5d5200ad47dd9c3ad118fd$472f5cce98e9f147e60e11e9539846d8a2d2aec894b4efac10a3edee86ab117d"
+    "passwordHash": "pbkdf2$120000$1cb7d23dca2eaf9c025e26f3aec06bf7$70b00c7cab7be6fa87b7e288b6498304f72491a2be57104cebaad31465fd7502"
   },
   {
     "id": "teacher-7f64728d-b6e0-435c-b48e-da4e8ee9adff",
@@ -741,7 +741,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-30T08:56:23.779Z",
     "updatedAt": "2026-11-30T08:56:23.779Z",
-    "passwordHash": "pbkdf2$120000$21890a278bc7ed303b4509e377757444$5bdc876854a8bea421ea044fc6475323ed2b2eafdbcae004d34485e6786514cd"
+    "passwordHash": "pbkdf2$120000$e4a3ba7d6ad074af7f7f89f7380473c2$6dbf978faa780b7c74d5234b122f1dafe32c0929125dcfa9c5b94458eafdb385"
   },
   {
     "id": "teacher-249b8da3-86fe-4ed5-a5c8-dcf7b4f441a1",
@@ -753,7 +753,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-30T08:56:23.861Z",
     "updatedAt": "2026-11-30T08:56:23.861Z",
-    "passwordHash": "pbkdf2$120000$a35a64a01356460f548cd3df1f0f07a0$3b9eb3e27261d19b4e70685f18862f1f23cb63d175fb0efb377d7fa4d054be30"
+    "passwordHash": "pbkdf2$120000$25c81c1ce70efc6ba15bed6cf8aab88a$2d4117c846812f9c67d40c57bc162b4f5f9c02a48fc882c74550a77e72f99a52"
   },
   {
     "id": "teacher-aa688ab7-1d90-4fb6-9b12-220222b3f1cc",
@@ -765,7 +765,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-30T08:56:23.942Z",
     "updatedAt": "2026-11-30T08:56:23.942Z",
-    "passwordHash": "pbkdf2$120000$59aacda00a64bfcd6e6527d06b2434e6$a0abd85cac99f389df4095244919a6d0ac7afeb0c202fc4523fec6c8706d95cc"
+    "passwordHash": "pbkdf2$120000$74db12a8bd272a0eebcab5fb41784395$6592540b226424309b7869fd45bc2e6bd6d9dd81291d8890550f43e9ec00e3c8"
   },
   {
     "id": "teacher-f4f31d83-47a4-4df2-b318-52084a9c614a",
@@ -777,7 +777,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-30T08:56:24.032Z",
     "updatedAt": "2026-11-30T08:56:24.032Z",
-    "passwordHash": "pbkdf2$120000$f455f6b415acde9494a4b5f517c3ba17$ea26f4829b6076e04a15c9ddd75257d098473df50a7adce35f991beb118f5663"
+    "passwordHash": "pbkdf2$120000$01aa546e1cbd02eea4fb10c468fc33b7$41cefe1ddfc83fbaa68ca6ca1ccc5a4ec2f8eb6774580c1868e0a6c28ee8420a"
   },
   {
     "id": "teacher-a91cd7fe-d69d-4ede-bfbe-9456730c10c4",
@@ -789,7 +789,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-30T08:56:24.108Z",
     "updatedAt": "2026-11-30T08:56:24.108Z",
-    "passwordHash": "pbkdf2$120000$d26c9b1ec11f6905d336349fa538a7f8$73a360ae393f48238537bd257833e35719a7c6ca7c032aca34d781ffe21009fe"
+    "passwordHash": "pbkdf2$120000$324173107d67adc988061e6131879299$8be97756c1eb95d2150a8a28f1339a6f21bfa3046320d4c9ac515187f6f07b9f"
   },
   {
     "id": "teacher-91ba0d38-53ba-4bac-a612-723c5dc75516",
@@ -801,7 +801,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-30T08:56:24.175Z",
     "updatedAt": "2026-11-30T08:56:24.175Z",
-    "passwordHash": "pbkdf2$120000$fa40b8ac12a9615383a72fd2caebfe59$e22bc40a3a8642922c07e68cdc5ac0711626fd0018cd40dda087ad951253be06"
+    "passwordHash": "pbkdf2$120000$08c6fb0fab408ee2d8d39687eef01bcc$775256be557072fb469906bca5021c68e32ce2f57d38bbf6bf528a027392a675"
   },
   {
     "id": "teacher-43ef6c15-c522-47c9-8aab-ef28614d113f",
@@ -813,7 +813,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-30T08:56:24.241Z",
     "updatedAt": "2026-11-30T08:56:24.241Z",
-    "passwordHash": "pbkdf2$120000$e834a5b26c5b11d8690c079561f60d43$3b856b3840df5095feea27398c2953e21eee862c68d9dcade3e3d0fb624f2540"
+    "passwordHash": "pbkdf2$120000$4b022b04c5de56705c489ce4f976c526$ccd1405d152995bee1fb87766c5734808ac1923e6c05f808398cb6a5eb6b2b48"
   },
   {
     "id": "teacher-73921b63-00fb-4309-b372-b594d5200436",
@@ -825,7 +825,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-30T08:56:24.313Z",
     "updatedAt": "2026-11-30T08:56:24.313Z",
-    "passwordHash": "pbkdf2$120000$16dda558ebebf076aaf63127c7495e22$b32c02fbd728f4128f856524909086e65aa9ca9fb574a9613f8c3a6c4b5f97f2"
+    "passwordHash": "pbkdf2$120000$4019b1a46db22b1489d744ee7f9224c9$a204e7af9e2c7d7122bf9f148974760f5215e4650db1f6db80a624b9b45552c1"
   },
   {
     "id": "teacher-66c04ad0-ca7e-4064-ab09-4f9f0d8e3c02",
@@ -837,7 +837,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-30T08:56:24.390Z",
     "updatedAt": "2026-11-30T08:56:24.390Z",
-    "passwordHash": "pbkdf2$120000$71a449bf48c73c2a10513f1d2e841f6e$1d35633bc6281d788a8d131c48b9b76cad8077c2718977433a4a0414c73f9178"
+    "passwordHash": "pbkdf2$120000$c5e96c750b95383eaa18be6bb88b4cc2$bfb56d4ef2912e16630b0943856187e108c9d21d1f7de0cc6d4248b20402d123"
   },
   {
     "id": "teacher-259d3628-1369-4ee9-8ff4-c550e285aa5e",
@@ -849,7 +849,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-30T08:56:24.468Z",
     "updatedAt": "2026-11-30T08:56:24.468Z",
-    "passwordHash": "pbkdf2$120000$75868963909f28f81b6d0328d90f2865$ff525d8a4faf1324757998d99b614ca31209678457a15b05ff0054bd66405f47"
+    "passwordHash": "pbkdf2$120000$b4e2b4150a5e6c3b98b90958ac342ca3$a29b34858fc46cbad16b1dca7820c4cd5275201f53d20901bb97214c7c9533b9"
   },
   {
     "id": "teacher-3851e07f-f2e9-4a74-b15a-fb4fd6ba6d0a",
@@ -861,7 +861,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-30T08:56:24.539Z",
     "updatedAt": "2026-11-30T08:56:24.539Z",
-    "passwordHash": "pbkdf2$120000$124e0f92f9f4acab2d95f197af8a6f42$a49c1c75e9cb830035c63f4b73bca570bd02b5bf377bafb749b198bde7ac33e8"
+    "passwordHash": "pbkdf2$120000$b7f7c299d7b2eda6d23bff634fd48bf9$5889994d23ed225e2f9b3e62c34677ee9ac2fde364cabc5e255355ba50230a19"
   },
   {
     "id": "teacher-355f8a66-409e-4cd2-a0e5-d6fcb0da3e2d",
@@ -873,7 +873,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-30T08:56:24.607Z",
     "updatedAt": "2026-11-30T08:56:24.607Z",
-    "passwordHash": "pbkdf2$120000$b0911458ebe269604fce914f056d4d60$c720452b4ed0a9b1206980058de5ae0dbeb4a7e461f9e564905ae2b115801bad"
+    "passwordHash": "pbkdf2$120000$affba6ebe65937f40cafc9cc4d42fcae$fff5366093cebbc8ed22503b83a52cbdc6dbb59dd53b537ccd22212ace02161f"
   },
   {
     "id": "teacher-93b1b406-f3f2-4856-b220-5da4a6e29a23",
@@ -885,7 +885,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-30T09:35:48.532Z",
     "updatedAt": "2026-11-30T09:35:48.532Z",
-    "passwordHash": "pbkdf2$120000$ee5dc6a3fbe7116e626d90c546120280$d19b854c6e8e549b3506672f0b79a6e978f307845e3f3b5a4d57fd29504f0abb"
+    "passwordHash": "pbkdf2$120000$be05c8b7cecfd5e20ce36617f8481f1c$1166f0e270aaa1d3442b246d55752d2824f8c6d47285f91d5c8849848f4231f5"
   },
   {
     "id": "teacher-78983792-bb2d-4e65-8592-37a6e3cffebc",
@@ -897,7 +897,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-30T09:35:48.570Z",
     "updatedAt": "2026-11-30T09:35:48.570Z",
-    "passwordHash": "pbkdf2$120000$776e0b2931cc255c46c2aa2db59edadf$64a616c829c326deed1f532e6957787d7517b20ac8f27c6e94440a5509082944"
+    "passwordHash": "pbkdf2$120000$75a61c32698c878e5b343cc23dd496d5$6d121ca934143a82ebffdb10287e93e69cdea14e23e945784c3ad74e07cc0035"
   },
   {
     "id": "teacher-dff6b5d2-c327-4b5d-85db-ecc81309ea1b",
@@ -909,7 +909,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-30T09:35:48.604Z",
     "updatedAt": "2026-11-30T09:35:48.604Z",
-    "passwordHash": "pbkdf2$120000$1806a7e9e4f742c794d798c6bbd2f21c$a114cb30180f3cd667f1796ddda9806802d88c386a6c10f7556be5fa4740927e"
+    "passwordHash": "pbkdf2$120000$718dd04827f35b7641126cb3c31b20ee$deec660b99442687f56e4895c80201833354126a154c697f13b734f70ddd1d36"
   },
   {
     "id": "teacher-67c7da7e-08fd-4a86-b974-a5e788a74a5c",
@@ -921,7 +921,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-30T09:35:48.636Z",
     "updatedAt": "2026-11-30T09:35:48.636Z",
-    "passwordHash": "pbkdf2$120000$cb2850322214b90f5f874228bb75c8a9$377a680746bb192921136f4bfb1f4b4d12f4a96fe4b3dede25e9ad0ced78610d"
+    "passwordHash": "pbkdf2$120000$5709eec29e8d508fbfe7830b3036c837$5bd8cd20bceade5fa357dd0a14b1df82f9772fcd87bab78d92cf17602d02dbdf"
   },
   {
     "id": "teacher-335cb8c7-e88c-4665-8ab9-f0175caf4d2d",
@@ -933,7 +933,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-30T09:35:48.674Z",
     "updatedAt": "2026-11-30T09:35:48.674Z",
-    "passwordHash": "pbkdf2$120000$ff223cb921929e5db3b993a37caa4705$16ca6aab7a1a62d909c5d0add935dae3eda7b16ac157b64f0cf0fbbe4beccbe0"
+    "passwordHash": "pbkdf2$120000$29903d141ffe118019e123c2ce94fade$c69ff1fbcdb01b09ec062fc54b7472f50da29bbd9af9ae840a9b2f21b2125ade"
   },
   {
     "id": "teacher-9aa6c28f-11b2-43cb-8a52-f60b9e2882c4",
@@ -945,7 +945,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-30T09:35:48.707Z",
     "updatedAt": "2026-11-30T09:35:48.707Z",
-    "passwordHash": "pbkdf2$120000$1576e7d2620a15a8a22937fefa593923$ee4d4439fff4018c4e82aac7e21df67ebf9e86ca1086b986d1ceb50cdd15ac33"
+    "passwordHash": "pbkdf2$120000$08ad63dde3a1f084b96e4ef592bb490a$1d89d2395930608d4cae57f724458145a703340e9e9f60a29a21b63400862a74"
   },
   {
     "id": "teacher-2e734be2-b683-4724-8277-2ad36939c1bc",
@@ -957,7 +957,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-30T09:35:48.739Z",
     "updatedAt": "2026-11-30T09:35:48.739Z",
-    "passwordHash": "pbkdf2$120000$7c8f0611424ca1fc39c676683ec5287a$f2fd476325d7a08b77aca3d8efc99e53c43e33a4b021a620b18994b8e6147289"
+    "passwordHash": "pbkdf2$120000$ffcd1365c7b5d1accca5e45977d1cd9d$7a5660fa6ffcb263540023cb67565cd102b0c830eee3cf74e88d83388c6d3d5f"
   },
   {
     "id": "teacher-d58704b6-69a9-4f72-824e-e121d220f7f8",
@@ -969,7 +969,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-30T09:35:48.772Z",
     "updatedAt": "2026-11-30T09:35:48.772Z",
-    "passwordHash": "pbkdf2$120000$448100b83f290e6fce97906f42d05aa3$4a757f942df82af354bdf6855c1f58d780aed0447ed206a700dfadec9eac5246"
+    "passwordHash": "pbkdf2$120000$55c255e3929f819a0ee60a69872a1fd8$e626ddd1af55344c410e392de733bc68a5c63fcdca3d7e00f68710b5aa7578ee"
   },
   {
     "id": "teacher-dd50e26c-3c23-4410-93e7-f11c9350a820",
@@ -981,7 +981,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-30T09:35:48.803Z",
     "updatedAt": "2026-11-30T09:35:48.803Z",
-    "passwordHash": "pbkdf2$120000$714fec289a384fb95b91b0dc61e55744$34783c48525d87a441e59a511169cdf5748cf1dbb57964ed846e64fd061c23fb"
+    "passwordHash": "pbkdf2$120000$840a7dad9288a55df1aaad4ab18459c5$7c804c26099e361dc860860c461de30fc2cc53af8885341889127d4c0d17c5d0"
   },
   {
     "id": "teacher-19417cfd-79c8-4fb4-80fe-a35adc349498",
@@ -993,7 +993,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-30T09:35:48.835Z",
     "updatedAt": "2026-11-30T09:35:48.835Z",
-    "passwordHash": "pbkdf2$120000$34d3a97a258ea6fa2e32a0065771c3ab$1668e3621782d754b3c0065222ebb9f402f0ea2ce8b64560a40ca7a1350c8dd5"
+    "passwordHash": "pbkdf2$120000$6e4b5a2bf731556122a3640415ee0cff$71e441243771dff005bab95d0ad0b5dc097923cf6048b98ca961706a3c92a441"
   },
   {
     "id": "teacher-f3b3ff5c-10fc-44da-ae56-bd6518f7fc08",
@@ -1005,7 +1005,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-30T09:35:48.869Z",
     "updatedAt": "2026-11-30T09:35:48.869Z",
-    "passwordHash": "pbkdf2$120000$53dd2e20d6d13b5389f32893b69961f4$b4df35ef6f35ecb8fde72453382a31cdb63ef1c1a7434dd33baef3e8a73b04ed"
+    "passwordHash": "pbkdf2$120000$b00a4cab2e3eeea9bfd2e745871693c1$f5b41d77e77237a6b2592a171baff0ca91fa5a0451fa5b467e048355acfe9823"
   },
   {
     "id": "teacher-0e14e799-5e7a-484f-b2ff-bfaf87d4f691",
@@ -1017,7 +1017,7 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-30T09:35:48.901Z",
     "updatedAt": "2026-11-30T09:35:48.901Z",
-    "passwordHash": "pbkdf2$120000$e7a461fcd20e5ede5477d629695924b3$033e5405a6e280b3d950892b64d174299b3cdbffea807bd0ab24c240c367381c"
+    "passwordHash": "pbkdf2$120000$d9bee08a6193e44a3e1661412c4471ba$103b8bf991e6d680eff091cd21d35bdf4dac25c2b9198a07798b589db93c2c07"
   },
   {
     "id": "teacher-5f847ea2-21ed-4b20-ac01-c9ad8c648648",
@@ -1029,6 +1029,6 @@
     "mustChangePassword": true,
     "createdAt": "2026-11-30T09:35:48.933Z",
     "updatedAt": "2026-11-30T09:35:48.933Z",
-    "passwordHash": "pbkdf2$120000$597c9b47e6cafb5cb36bbc2c2b136674$fc8ba337029a0801265c7b97f906409e55f60f28e23c3507528ed827ca689ce3"
+    "passwordHash": "pbkdf2$120000$e793e1d0e696b666daeb7c8882f7328e$36a5d637e5286654b6b7830232787039e75f6b8d769502ca9fc52c3e228a9f91"
   }
 ]
