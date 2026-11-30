@@ -78,8 +78,21 @@
     "active": true
   },
   {
-    "id": "faculty-103",
+    "id": "faculty-005",
     "order": 7,
+    "name": "ANIL KUMAR",
+    "designation": "Assistant Professor",
+    "qualification": "",
+    "department": "CSE",
+    "jntuId": "8963-150416-154650",
+    "subjects": [],
+    "image": "/assets/faculty/faculty-005.jpeg",
+    "bio": "Dr.Anil Kumar serves as Assistant Professor in the Department of Computer Science & Engineering (Artificial Intelligence & Machine Learning) at CMR College of Engineering & Technology, Hyderabad.",
+    "active": true
+  },
+  {
+    "id": "faculty-103",
+    "order": 8,
     "name": "YOGI RAJ V",
     "designation": "",
     "qualification": "",
@@ -92,7 +105,7 @@
   },
   {
     "id": "faculty-001",
-    "order": 8,
+    "order": 9,
     "name": "Dr.T.Bhaskar",
     "designation": "Associate Professor",
     "qualification": "",
@@ -101,19 +114,6 @@
     "subjects": [],
     "image": "/assets/faculty/faculty-001.jpeg",
     "bio": "Dr.T.Bhaskar serves as Associate Professor in the Department of Computer Science & Engineering (Artificial Intelligence & Machine Learning) at CMR College of Engineering & Technology, Hyderabad.",
-    "active": true
-  },
-  {
-    "id": "faculty-005",
-    "order": 9,
-    "name": "ANIL KUMAR",
-    "designation": "Assistant Professor",
-    "qualification": "",
-    "department": "CSE",
-    "jntuId": "8963-150416-154650",
-    "subjects": [],
-    "image": "/assets/faculty/faculty-005.jpeg",
-    "bio": "Dr.Anil Kumar serves as Assistant Professor in the Department of Computer Science & Engineering (Artificial Intelligence & Machine Learning) at CMR College of Engineering & Technology, Hyderabad.",
     "active": true
   },
   {
