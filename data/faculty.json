@@ -52,8 +52,21 @@
     "active": true
   },
   {
-    "id": "faculty-103",
+    "id": "faculty-118",
     "order": 5,
+    "name": "Dr.G.Sharada",
+    "designation": "Professor & HOD",
+    "qualification": "",
+    "department": "CSE (AI & ML)",
+    "jntuId": "",
+    "subjects": [],
+    "image": "/assets/leadership/hod.jpg",
+    "bio": "Dr.G.Sharada serves as Professor & HOD in the Department of CSE (AI & ML) at CMR College of Engineering & Technology.",
+    "active": true
+  },
+  {
+    "id": "faculty-103",
+    "order": 6,
     "name": "YOGI RAJ V",
     "designation": "",
     "qualification": "",
@@ -66,7 +79,7 @@
   },
   {
     "id": "faculty-005",
-    "order": 6,
+    "order": 7,
     "name": "ANIL KUMAR",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -79,7 +92,7 @@
   },
   {
     "id": "faculty-015",
-    "order": 7,
+    "order": 8,
     "name": "Ms.V.Manga",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -92,7 +105,7 @@
   },
   {
     "id": "faculty-104",
-    "order": 8,
+    "order": 9,
     "name": "DEEPIKA ADEPU",
     "designation": "",
     "qualification": "",
@@ -105,7 +118,7 @@
   },
   {
     "id": "faculty-105",
-    "order": 9,
+    "order": 10,
     "name": "YEDDU SAMPATH KUMAR",
     "designation": "",
     "qualification": "",
@@ -114,19 +127,6 @@
     "subjects": [],
     "image": "",
     "bio": "",
-    "active": true
-  },
-  {
-    "id": "faculty-118",
-    "order": 10,
-    "name": "Dr.G.Sharada",
-    "designation": "Professor & HOD",
-    "qualification": "",
-    "department": "CSE (AI & ML)",
-    "jntuId": "",
-    "subjects": [],
-    "image": "/assets/leadership/hod.jpg",
-    "bio": "Dr.G.Sharada serves as Professor & HOD in the Department of CSE (AI & ML) at CMR College of Engineering & Technology.",
     "active": true
   },
   {
