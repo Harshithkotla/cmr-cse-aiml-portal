@@ -52,21 +52,8 @@
     "active": true
   },
   {
-    "id": "faculty-013",
-    "order": 5,
-    "name": "R.VIJETHA VIJETHA",
-    "designation": "Assistant Professor",
-    "qualification": "",
-    "department": "CSE",
-    "jntuId": "01150330-124108",
-    "subjects": [],
-    "image": "/assets/faculty/faculty-013.jpeg",
-    "bio": "Ms.R.Vijetha serves as Assistant Professor in the Department of Computer Science & Engineering (Artificial Intelligence & Machine Learning) at CMR College of Engineering & Technology, Hyderabad.",
-    "active": true
-  },
-  {
     "id": "faculty-001",
-    "order": 6,
+    "order": 5,
     "name": "Dr.T.Bhaskar",
     "designation": "Associate Professor",
     "qualification": "",
@@ -75,6 +62,19 @@
     "subjects": [],
     "image": "/assets/faculty/faculty-001.jpeg",
     "bio": "Dr.T.Bhaskar serves as Associate Professor in the Department of Computer Science & Engineering (Artificial Intelligence & Machine Learning) at CMR College of Engineering & Technology, Hyderabad.",
+    "active": true
+  },
+  {
+    "id": "faculty-013",
+    "order": 6,
+    "name": "R.VIJETHA VIJETHA",
+    "designation": "Assistant Professor",
+    "qualification": "",
+    "department": "CSE",
+    "jntuId": "01150330-124108",
+    "subjects": [],
+    "image": "/assets/faculty/faculty-013.jpeg",
+    "bio": "Ms.R.Vijetha serves as Assistant Professor in the Department of Computer Science & Engineering (Artificial Intelligence & Machine Learning) at CMR College of Engineering & Technology, Hyderabad.",
     "active": true
   },
   {
