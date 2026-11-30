@@ -273,21 +273,8 @@
     "active": true
   },
   {
-    "id": "faculty-112",
-    "order": 22,
-    "name": "Anjali Shabasrao Chakranarayan",
-    "designation": "",
-    "qualification": "",
-    "department": "CSE",
-    "jntuId": "",
-    "subjects": [],
-    "image": "",
-    "bio": "",
-    "active": true
-  },
-  {
     "id": "faculty-118",
-    "order": 23,
+    "order": 22,
     "name": "Dr.G.Sharada",
     "designation": "Professor & HOD",
     "qualification": "",
@@ -296,6 +283,19 @@
     "subjects": [],
     "image": "/assets/leadership/hod.jpg",
     "bio": "Dr.G.Sharada serves as Professor & HOD in the Department of CSE (AI & ML) at CMR College of Engineering & Technology.",
+    "active": true
+  },
+  {
+    "id": "faculty-112",
+    "order": 23,
+    "name": "Anjali Shabasrao Chakranarayan",
+    "designation": "",
+    "qualification": "",
+    "department": "CSE",
+    "jntuId": "",
+    "subjects": [],
+    "image": "",
+    "bio": "",
     "active": true
   },
   {
