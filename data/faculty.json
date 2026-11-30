@@ -403,21 +403,8 @@
     "active": true
   },
   {
-    "id": "faculty-044",
-    "order": 32,
-    "name": "SAMATHA ALLADI",
-    "designation": "Assistant Professor",
-    "qualification": "",
-    "department": "AIML",
-    "jntuId": "0969-230413-174914",
-    "subjects": [],
-    "image": "/assets/faculty/faculty-044.jpeg",
-    "bio": "Ms.A.Samatha serves as Assistant Professor in the Department of Computer Science & Engineering (Artificial Intelligence & Machine Learning) at CMR College of Engineering & Technology, Hyderabad.",
-    "active": true
-  },
-  {
     "id": "faculty-118",
-    "order": 33,
+    "order": 32,
     "name": "Dr.G.Sharada",
     "designation": "Professor & HOD",
     "qualification": "",
@@ -426,6 +413,19 @@
     "subjects": [],
     "image": "/assets/leadership/hod.jpg",
     "bio": "Dr.G.Sharada serves as Professor & HOD in the Department of CSE (AI & ML) at CMR College of Engineering & Technology.",
+    "active": true
+  },
+  {
+    "id": "faculty-044",
+    "order": 33,
+    "name": "SAMATHA ALLADI",
+    "designation": "Assistant Professor",
+    "qualification": "",
+    "department": "AIML",
+    "jntuId": "0969-230413-174914",
+    "subjects": [],
+    "image": "/assets/faculty/faculty-044.jpeg",
+    "bio": "Ms.A.Samatha serves as Assistant Professor in the Department of Computer Science & Engineering (Artificial Intelligence & Machine Learning) at CMR College of Engineering & Technology, Hyderabad.",
     "active": true
   },
   {
