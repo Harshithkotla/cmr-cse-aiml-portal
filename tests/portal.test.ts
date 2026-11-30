@@ -207,13 +207,38 @@ describe('Serverless API Endpoints & RBAC', () => {
     );
     const adminCookie = extractCookie(adminLoginRes);
 
-    // Bulk create for faculty-102 (NAYAK CHANDRA SARAT) and faculty-103 (YOGI RAJ V)
+    // Add two isolated test faculty profiles for bulk creation (restored by afterAll)
+    await adminHandler(
+      new Request('http://localhost/api/admin/faculty', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+        body: JSON.stringify({ name: 'Dr. Test Bulk Alpha', designation: 'Assistant Professor' }),
+      }),
+      dummyCtx
+    );
+    await adminHandler(
+      new Request('http://localhost/api/admin/faculty', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+        body: JSON.stringify({ name: 'Dr. Test Bulk Beta', designation: 'Assistant Professor' }),
+      }),
+      dummyCtx
+    );
+    const adminListRes = await adminHandler(
+      new Request('http://localhost/api/admin', { headers: { Cookie: adminCookie } }),
+      dummyCtx
+    );
+    const adminListData = await adminListRes.json();
+    const alphaFac = adminListData.faculty.find((f: { name: string }) => f.name === 'Dr. Test Bulk Alpha');
+    const betaFac = adminListData.faculty.find((f: { name: string }) => f.name === 'Dr. Test Bulk Beta');
+
+    // Bulk create for the two newly added test faculty profiles
     const bulkRes = await adminHandler(
       new Request('http://localhost/api/admin/teachers/bulk', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
         body: JSON.stringify({
-          facultyIds: ['faculty-102', 'faculty-103'],
+          facultyIds: [alphaFac.id, betaFac.id],
           temporaryPassword: 'TempPass#2026',
           autoGenerateUsernames: true,
         }),
@@ -224,7 +249,7 @@ describe('Serverless API Endpoints & RBAC', () => {
     const bulkJson = await bulkRes.json();
     expect(bulkJson.created.length).toBe(2);
     expect(bulkJson.failed.length).toBe(0);
-    expect(bulkJson.created[0].username).toBe('nayakchandrasarat');
+    expect(bulkJson.created[0].username).toBe('testbulkalpha');
     expect(JSON.stringify(bulkJson)).not.toContain('TempPass#2026');
     expect(JSON.stringify(bulkJson)).not.toContain('passwordHash');
 
@@ -234,7 +259,7 @@ describe('Serverless API Endpoints & RBAC', () => {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
         body: JSON.stringify({
-          facultyIds: ['faculty-102'],
+          facultyIds: [alphaFac.id],
           temporaryPassword: 'TempPass#2026',
           autoGenerateUsernames: true,
         }),
@@ -251,7 +276,7 @@ describe('Serverless API Endpoints & RBAC', () => {
       new Request('http://localhost/api/auth', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: 'nayakchandrasarat', password: 'TempPass#2026', role: 'teacher' }),
+        body: JSON.stringify({ username: 'testbulkalpha', password: 'TempPass#2026', role: 'teacher' }),
       }),
       dummyCtx
     );
@@ -298,7 +323,7 @@ describe('Serverless API Endpoints & RBAC', () => {
       new Request('http://localhost/api/auth', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: 'nayakchandrasarat', password: 'NewSecurePassword#99', role: 'teacher' }),
+        body: JSON.stringify({ username: 'testbulkalpha', password: 'NewSecurePassword#99', role: 'teacher' }),
       }),
       dummyCtx
     );
@@ -313,6 +338,6 @@ describe('Serverless API Endpoints & RBAC', () => {
     );
     expect(dashOk.status).toBe(200);
     const dashData = await dashOk.json();
-    expect(dashData.faculty.id).toBe('faculty-102');
+    expect(dashData.faculty.id).toBe(alphaFac.id);
   });
 });
