@@ -351,8 +351,21 @@
     "active": true
   },
   {
-    "id": "faculty-046",
+    "id": "faculty-002",
     "order": 28,
+    "name": "Dr.S.Kirubakaran",
+    "designation": "Professor",
+    "qualification": "",
+    "department": "CSE (AI & ML)",
+    "jntuId": "0723-170206-142206",
+    "subjects": [],
+    "image": "/assets/faculty/faculty-002.png",
+    "bio": "Dr.S.Kirubakaran serves as Professor in the Department of Computer Science & Engineering (Artificial Intelligence & Machine Learning) at CMR College of Engineering & Technology, Hyderabad.",
+    "active": true
+  },
+  {
+    "id": "faculty-046",
+    "order": 29,
     "name": "TULASI PAMPANA",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -365,7 +378,7 @@
   },
   {
     "id": "faculty-021",
-    "order": 29,
+    "order": 30,
     "name": "RANDEEP REDDY DUMBALA",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -378,7 +391,7 @@
   },
   {
     "id": "faculty-115",
-    "order": 30,
+    "order": 31,
     "name": "SYED NURJA",
     "designation": "",
     "qualification": "",
@@ -391,7 +404,7 @@
   },
   {
     "id": "faculty-116",
-    "order": 31,
+    "order": 32,
     "name": "BEDHALANNAGARI SHIVA KUMAR",
     "designation": "",
     "qualification": "",
@@ -404,7 +417,7 @@
   },
   {
     "id": "faculty-038",
-    "order": 32,
+    "order": 33,
     "name": "MANJULA MAHADEVAPPAKACHAPUR",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -417,7 +430,7 @@
   },
   {
     "id": "faculty-044",
-    "order": 33,
+    "order": 34,
     "name": "SAMATHA ALLADI",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -426,19 +439,6 @@
     "subjects": [],
     "image": "/assets/faculty/faculty-044.jpeg",
     "bio": "Ms.A.Samatha serves as Assistant Professor in the Department of Computer Science & Engineering (Artificial Intelligence & Machine Learning) at CMR College of Engineering & Technology, Hyderabad.",
-    "active": true
-  },
-  {
-    "id": "faculty-002",
-    "order": 34,
-    "name": "Dr.S.Kirubakaran",
-    "designation": "Professor",
-    "qualification": "",
-    "department": "CSE (AI & ML)",
-    "jntuId": "0723-170206-142206",
-    "subjects": [],
-    "image": "/assets/faculty/faculty-002.png",
-    "bio": "Dr.S.Kirubakaran serves as Professor in the Department of Computer Science & Engineering (Artificial Intelligence & Machine Learning) at CMR College of Engineering & Technology, Hyderabad.",
     "active": true
   },
   {
