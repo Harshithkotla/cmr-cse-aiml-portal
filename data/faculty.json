@@ -39,8 +39,21 @@
     "active": true
   },
   {
-    "id": "faculty-013",
+    "id": "faculty-002",
     "order": 4,
+    "name": "Dr.S.Kirubakaran",
+    "designation": "Professor",
+    "qualification": "",
+    "department": "CSE (AI & ML)",
+    "jntuId": "0723-170206-142206",
+    "subjects": [],
+    "image": "/assets/faculty/faculty-002.png",
+    "bio": "Dr.S.Kirubakaran serves as Professor in the Department of Computer Science & Engineering (Artificial Intelligence & Machine Learning) at CMR College of Engineering & Technology, Hyderabad.",
+    "active": true
+  },
+  {
+    "id": "faculty-013",
+    "order": 5,
     "name": "R.VIJETHA VIJETHA",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -53,7 +66,7 @@
   },
   {
     "id": "faculty-007",
-    "order": 5,
+    "order": 6,
     "name": "Ms.B.Sujani",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -66,7 +79,7 @@
   },
   {
     "id": "faculty-103",
-    "order": 6,
+    "order": 7,
     "name": "YOGI RAJ V",
     "designation": "",
     "qualification": "",
@@ -79,7 +92,7 @@
   },
   {
     "id": "faculty-005",
-    "order": 7,
+    "order": 8,
     "name": "ANIL KUMAR",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -92,7 +105,7 @@
   },
   {
     "id": "faculty-015",
-    "order": 8,
+    "order": 9,
     "name": "Ms.V.Manga",
     "designation": "Assistant Professor",
     "qualification": "",
@@ -105,7 +118,7 @@
   },
   {
     "id": "faculty-104",
-    "order": 9,
+    "order": 10,
     "name": "DEEPIKA ADEPU",
     "designation": "",
     "qualification": "",
@@ -114,19 +127,6 @@
     "subjects": [],
     "image": "",
     "bio": "",
-    "active": true
-  },
-  {
-    "id": "faculty-002",
-    "order": 10,
-    "name": "Dr.S.Kirubakaran",
-    "designation": "Professor",
-    "qualification": "",
-    "department": "CSE (AI & ML)",
-    "jntuId": "0723-170206-142206",
-    "subjects": [],
-    "image": "/assets/faculty/faculty-002.png",
-    "bio": "Dr.S.Kirubakaran serves as Professor in the Department of Computer Science & Engineering (Artificial Intelligence & Machine Learning) at CMR College of Engineering & Technology, Hyderabad.",
     "active": true
   },
   {
