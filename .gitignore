@@ -3,3 +3,6 @@ server/node_modules/
 server/uploads/
 .DS_Store
 node_modules
+Faculty Usernames.pdf
+Faculty Usernames.xlsx
+*.backup.*.json

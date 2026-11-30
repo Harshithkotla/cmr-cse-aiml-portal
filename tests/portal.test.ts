@@ -74,13 +74,15 @@ describe('Serverless API Endpoints & RBAC', () => {
     }
   });
 
-  it('GET /api/public-data returns leadership hierarchy and 57 faculty without secrets', async () => {
+  it('GET /api/public-data returns exactly 33 approved faculty (29 CSE + 4 AIML), no unapproved leadership, and no secrets', async () => {
     const res = await publicDataHandler(new Request('http://localhost/api/public-data'), dummyCtx);
     expect(res.status).toBe(200);
     const body = await res.json();
-    expect(body.leadership[0].category).toBe('principal');
-    expect(body.leadership[body.leadership.length - 1].category).toBe('hod');
-    expect(body.faculty.length).toBe(57);
+    expect(body.leadership.length).toBe(0);
+    expect(body.faculty.length).toBe(33);
+    expect(body.faculty.filter((f: { department: string }) => f.department === 'CSE').length).toBe(29);
+    expect(body.faculty.filter((f: { department: string }) => f.department === 'AIML').length).toBe(4);
+    expect(new Set(body.faculty.map((f: { id: string }) => f.id)).size).toBe(33);
     expect(body.users).toBeUndefined();
   });
 
@@ -113,7 +115,7 @@ describe('Serverless API Endpoints & RBAC', () => {
     );
     expect(adminDashDirect.status).toBe(200);
     const adminDashData = await adminDashDirect.json();
-    expect(adminDashData.faculty.length).toBe(57);
+    expect(adminDashData.faculty.length).toBe(33);
 
     const adminDashRedirected = await adminHandler(
       new Request('http://localhost/.netlify/functions/admin', { headers: { Cookie: adminCookie } }),
@@ -121,18 +123,18 @@ describe('Serverless API Endpoints & RBAC', () => {
     );
     expect(adminDashRedirected.status).toBe(200);
     const adminDashRedirectedData = await adminDashRedirected.json();
-    expect(adminDashRedirectedData.faculty.length).toBe(57);
+    expect(adminDashRedirectedData.faculty.length).toBe(33);
 
-    // 2. Admin creates a teacher account for faculty-001
+    // 2. Admin creates a teacher account for faculty-007 (Ms.B.Sujani)
     const createTeacherRes = await adminHandler(
       new Request('http://localhost/api/admin/teachers', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
         body: JSON.stringify({
-          username: 'dr.bhaskar',
-          name: 'Dr. T. Bhaskar',
-          email: 'bhaskar@cmrcet.ac.in',
-          facultyId: 'faculty-001',
+          username: 'bsujani',
+          name: 'Ms.B.Sujani',
+          email: 'sujani@cmrcet.ac.in',
+          facultyId: 'faculty-007',
           password: 'TeacherPass#2026',
         }),
       }),
@@ -145,7 +147,7 @@ describe('Serverless API Endpoints & RBAC', () => {
       new Request('http://localhost/api/auth', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: 'dr.bhaskar', password: 'TeacherPass#2026', role: 'teacher' }),
+        body: JSON.stringify({ username: 'bsujani', password: 'TeacherPass#2026', role: 'teacher' }),
       }),
       dummyCtx
     );
@@ -182,7 +184,7 @@ describe('Serverless API Endpoints & RBAC', () => {
     const pubData = await pubDataRes.json();
     expect(pubData.recordings.length).toBe(1);
     expect(pubData.recordings[0].embedUrl).toBe('https://archive.org/embed/samplelecture');
-    expect(pubData.recordings[0].facultyId).toBe('faculty-001');
+    expect(pubData.recordings[0].facultyId).toBe('faculty-007');
   });
 
   it('generates clean unique usernames and supports bulk creation + mandatory first-login password change', async () => {
@@ -205,13 +207,13 @@ describe('Serverless API Endpoints & RBAC', () => {
     );
     const adminCookie = extractCookie(adminLoginRes);
 
-    // Bulk create for faculty-002 and faculty-003 (faculty-001 was already created in previous test? No, users.json was restored? Let's use faculty-002 and faculty-003)
+    // Bulk create for faculty-005 (ANIL KUMAR) and faculty-015 (Ms.V.Manga)
     const bulkRes = await adminHandler(
       new Request('http://localhost/api/admin/teachers/bulk', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
         body: JSON.stringify({
-          facultyIds: ['faculty-002', 'faculty-003'],
+          facultyIds: ['faculty-005', 'faculty-015'],
           temporaryPassword: 'TempPass#2026',
           autoGenerateUsernames: true,
         }),
@@ -222,7 +224,7 @@ describe('Serverless API Endpoints & RBAC', () => {
     const bulkJson = await bulkRes.json();
     expect(bulkJson.created.length).toBe(2);
     expect(bulkJson.failed.length).toBe(0);
-    expect(bulkJson.created[0].username).toBe('skirubakaran');
+    expect(bulkJson.created[0].username).toBe('anilkumar');
     expect(JSON.stringify(bulkJson)).not.toContain('TempPass#2026');
     expect(JSON.stringify(bulkJson)).not.toContain('passwordHash');
 
@@ -232,7 +234,7 @@ describe('Serverless API Endpoints & RBAC', () => {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
         body: JSON.stringify({
-          facultyIds: ['faculty-002'],
+          facultyIds: ['faculty-005'],
           temporaryPassword: 'TempPass#2026',
           autoGenerateUsernames: true,
         }),
@@ -249,7 +251,7 @@ describe('Serverless API Endpoints & RBAC', () => {
       new Request('http://localhost/api/auth', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: 'skirubakaran', password: 'TempPass#2026', role: 'teacher' }),
+        body: JSON.stringify({ username: 'anilkumar', password: 'TempPass#2026', role: 'teacher' }),
       }),
       dummyCtx
     );
@@ -296,7 +298,7 @@ describe('Serverless API Endpoints & RBAC', () => {
       new Request('http://localhost/api/auth', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: 'skirubakaran', password: 'NewSecurePassword#99', role: 'teacher' }),
+        body: JSON.stringify({ username: 'anilkumar', password: 'NewSecurePassword#99', role: 'teacher' }),
       }),
       dummyCtx
     );
@@ -311,6 +313,6 @@ describe('Serverless API Endpoints & RBAC', () => {
     );
     expect(dashOk.status).toBe(200);
     const dashData = await dashOk.json();
-    expect(dashData.faculty.id).toBe('faculty-002');
+    expect(dashData.faculty.id).toBe('faculty-005');
   });
 });

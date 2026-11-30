@@ -28,7 +28,7 @@ export default function FacultyCard({ faculty, recordings, index }: Props) {
       {/* Photo */}
       <div className="relative h-52 bg-gradient-to-br from-navy-900 to-navy-800 overflow-hidden">
         <span className="absolute top-3 left-3 z-10 bg-white/95 backdrop-blur-xs text-navy-900 text-[10px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-full shadow-xs">
-          {faculty.designation}
+          {faculty.department || 'CSE'}
         </span>
         <span className="absolute top-3 right-3 z-10 bg-navy-950/60 text-white text-[10px] font-mono px-2 py-0.5 rounded-full">
           #{String(index + 1).padStart(2, '0')}
@@ -68,7 +68,9 @@ export default function FacultyCard({ faculty, recordings, index }: Props) {
           <h3 className="font-bold text-navy-950 text-sm leading-snug font-display truncate group-hover:text-cmr-orange-600 transition-colors">
             {faculty.name}
           </h3>
-          <p className="text-xs text-slate-600 mt-0.5 truncate">{faculty.designation}</p>
+          <p className="text-xs text-slate-600 mt-0.5 truncate">
+            {faculty.designation || `${faculty.department} Department`}
+          </p>
           {faculty.qualification && (
             <p className="text-[11px] text-slate-500 mt-0.5 truncate">{faculty.qualification}</p>
           )}

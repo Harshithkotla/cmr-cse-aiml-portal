@@ -105,6 +105,8 @@ function DeanCard({ profile }: { profile: LeadershipProfile }) {
 export default function LeadershipSection() {
   const { leadership } = useData();
 
+  if (leadership.length === 0) return null;
+
   const principal = leadership.find(l => l.category === 'principal');
   const deans = leadership.filter(l => l.category === 'dean');
   const hod = leadership.find(l => l.category === 'hod');

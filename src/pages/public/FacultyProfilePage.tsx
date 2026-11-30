@@ -149,7 +149,9 @@ export default function FacultyProfilePage() {
               {/* Info */}
               <div className="flex-1">
                 <span className="inline-block text-xs font-bold uppercase tracking-wider bg-cmr-orange-50 text-cmr-orange-600 px-3 py-1 rounded-full">
-                  {'role' in person ? (person as { role: string }).role : (person as { designation: string }).designation}
+                  {'role' in person
+                    ? (person as { role: string }).role
+                    : (person as { designation: string }).designation || `${person.department} Department`}
                 </span>
                 <h1 className="mt-2 text-2xl sm:text-4xl font-extrabold font-display text-navy-950">{person.name}</h1>
                 {'qualification' in person && (person as { qualification: string }).qualification && (
@@ -190,7 +192,10 @@ export default function FacultyProfilePage() {
           <div className="lg:col-span-1">
             <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-6">
               <h2 className="font-bold text-navy-950 font-display mb-3 text-base">About Faculty</h2>
-              <p className="text-sm text-slate-600 leading-relaxed">{'bio' in person ? (person as { bio: string }).bio : ''}</p>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                {('bio' in person && (person as { bio: string }).bio) ||
+                  `${person.name} is a faculty member in the ${person.department} department at CMR College of Engineering & Technology.`}
+              </p>
             </div>
           </div>
 

@@ -17,11 +17,21 @@ interface DataContextType {
 
 const DataContext = createContext<DataContextType | null>(null);
 
+function normName(s: string): string {
+  return String(s || '')
+    .toLowerCase()
+    .replace(/^(?:dr|prof|mrs|mr|ms)(?:\.\s*|\s+)/i, '')
+    .replace(/[^a-z0-9]/g, '');
+}
+
 function localData(): PublicPortalData {
+  const activeFaculty = (facultyJson as FacultyMember[]).filter(f => f.active);
+  const activeIds = new Set(activeFaculty.map(f => f.id));
+  const approvedNames = new Set(activeFaculty.map(f => normName(f.name)));
   return {
-    leadership: leadershipJson as LeadershipProfile[],
-    faculty: (facultyJson as FacultyMember[]).filter(f => f.active),
-    recordings: (recordingsJson as ClassRecording[]).filter(r => r.status === 'published'),
+    leadership: (leadershipJson as LeadershipProfile[]).filter(l => approvedNames.has(normName(l.name))),
+    faculty: activeFaculty,
+    recordings: (recordingsJson as ClassRecording[]).filter(r => r.status === 'published' && activeIds.has(r.facultyId)),
     subjects: subjectsJson as SubjectItem[],
     source: 'local',
   };

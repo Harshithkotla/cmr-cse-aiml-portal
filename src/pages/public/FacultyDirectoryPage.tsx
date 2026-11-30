@@ -10,7 +10,13 @@ import { useData } from '../../contexts/DataContext';
 export default function FacultyDirectoryPage() {
   const { faculty, recordings, loading } = useData();
   const [search, setSearch] = useState('');
+  const [departmentFilter, setDepartmentFilter] = useState('all');
   const [designationFilter, setDesignationFilter] = useState('all');
+
+  const departments = useMemo(
+    () => ['all', ...Array.from(new Set(faculty.map(f => f.department).filter(Boolean)))],
+    [faculty]
+  );
 
   const designations = useMemo(
     () => ['all', ...Array.from(new Set(faculty.map(f => f.designation).filter(Boolean)))],
@@ -22,16 +28,17 @@ export default function FacultyDirectoryPage() {
     return faculty.filter(f => {
       const matchSearch =
         !q ||
-        [f.name, f.designation, f.qualification, f.jntuId, ...(f.subjects ?? [])]
+        [f.name, f.department, f.designation, f.qualification, f.jntuId, ...(f.subjects ?? [])]
           .join(' ')
           .toLowerCase()
           .includes(q);
+      const matchDept = departmentFilter === 'all' || f.department === departmentFilter;
       const matchDesig = designationFilter === 'all' || f.designation === designationFilter;
-      return matchSearch && matchDesig;
+      return matchSearch && matchDept && matchDesig;
     });
-  }, [faculty, search, designationFilter]);
+  }, [faculty, search, departmentFilter, designationFilter]);
 
-  const hasFilters = Boolean(search.trim()) || designationFilter !== 'all';
+  const hasFilters = Boolean(search.trim()) || departmentFilter !== 'all' || designationFilter !== 'all';
 
   return (
     <div className="min-h-screen flex flex-col bg-ivory">
@@ -88,10 +95,22 @@ export default function FacultyDirectoryPage() {
             )}
           </div>
           <select
+            value={departmentFilter}
+            onChange={e => setDepartmentFilter(e.target.value)}
+            aria-label="Filter by department"
+            className="text-sm border border-slate-200 rounded-xl px-3.5 py-2.5 bg-ivory focus:outline-none focus:ring-2 focus:ring-cmr-orange/25 focus:border-cmr-orange min-w-[160px]"
+          >
+            {departments.map(d => (
+              <option key={d} value={d}>
+                {d === 'all' ? 'All departments' : `${d} (${faculty.filter(f => f.department === d).length})`}
+              </option>
+            ))}
+          </select>
+          <select
             value={designationFilter}
             onChange={e => setDesignationFilter(e.target.value)}
             aria-label="Filter by designation"
-            className="text-sm border border-slate-200 rounded-xl px-3.5 py-2.5 bg-ivory focus:outline-none focus:ring-2 focus:ring-cmr-orange/25 focus:border-cmr-orange min-w-[210px]"
+            className="text-sm border border-slate-200 rounded-xl px-3.5 py-2.5 bg-ivory focus:outline-none focus:ring-2 focus:ring-cmr-orange/25 focus:border-cmr-orange min-w-[190px]"
           >
             {designations.map(d => (
               <option key={d} value={d}>{d === 'all' ? 'All designations' : d}</option>
@@ -100,7 +119,7 @@ export default function FacultyDirectoryPage() {
           {hasFilters && (
             <button
               type="button"
-              onClick={() => { setSearch(''); setDesignationFilter('all'); }}
+              onClick={() => { setSearch(''); setDepartmentFilter('all'); setDesignationFilter('all'); }}
               className="px-4 py-2.5 text-xs font-semibold text-slate-600 hover:text-navy-900 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors shrink-0"
             >
               Clear filters
