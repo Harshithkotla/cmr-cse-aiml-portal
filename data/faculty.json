@@ -364,21 +364,8 @@
     "active": true
   },
   {
-    "id": "faculty-115",
-    "order": 29,
-    "name": "SYED NURJA",
-    "designation": "",
-    "qualification": "",
-    "department": "CSE",
-    "jntuId": "",
-    "subjects": [],
-    "image": "",
-    "bio": "",
-    "active": true
-  },
-  {
     "id": "faculty-118",
-    "order": 30,
+    "order": 29,
     "name": "Dr.G.Sharada",
     "designation": "Professor & HOD",
     "qualification": "",
@@ -387,6 +374,19 @@
     "subjects": [],
     "image": "/assets/leadership/hod.jpg",
     "bio": "Dr.G.Sharada serves as Professor & HOD in the Department of CSE (AI & ML) at CMR College of Engineering & Technology.",
+    "active": true
+  },
+  {
+    "id": "faculty-115",
+    "order": 30,
+    "name": "SYED NURJA",
+    "designation": "",
+    "qualification": "",
+    "department": "CSE",
+    "jntuId": "",
+    "subjects": [],
+    "image": "",
+    "bio": "",
     "active": true
   },
   {
