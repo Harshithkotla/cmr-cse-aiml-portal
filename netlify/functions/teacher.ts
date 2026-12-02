@@ -301,6 +301,7 @@ export default async function handler(req: Request, _ctx: Context): Promise<Resp
           verifiedPreviewUrl = verification.previewUrl;
         }
 
+        let updatedResource: StudyMaterial | undefined;
         const result = await updateRepoJson<StudyMaterial[]>('resources.json', current => {
           const idx = current.findIndex(r => r.id === resourceId);
           if (idx === -1) throw new Error('Study material not found');
@@ -319,12 +320,13 @@ export default async function handler(req: Request, _ctx: Context): Promise<Resp
           if (verifiedDownloadUrl) updated.downloadUrl = verifiedDownloadUrl;
           if (verifiedPreviewUrl) updated.previewUrl = verifiedPreviewUrl;
 
+          updatedResource = updated;
           const next = [...current];
           next[idx] = updated;
           return next;
         }, `Edit study material: ${resourceId}`);
 
-        return json({ ok: true, source: result.source });
+        return json({ ok: true, resource: updatedResource, source: result.source });
       }
 
       // DELETE /api/teacher/resources/:id — delete own resource

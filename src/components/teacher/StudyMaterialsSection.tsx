@@ -46,6 +46,9 @@ export default function StudyMaterialsSection({ resources, onRefresh, onToast }:
   const [activeStepIdx, setActiveStepIdx] = useState<number>(-1);
   const [successMsg, setSuccessMsg] = useState('');
   const [error, setError] = useState('');
+  const [listError, setListError] = useState('');
+  const [listStatusMsg, setListStatusMsg] = useState('');
+  const [togglingId, setTogglingId] = useState<string | null>(null);
   const inFlightRef = useRef(false);
 
   const resetForm = () => {
@@ -119,9 +122,10 @@ export default function StudyMaterialsSection({ resources, onRefresh, onToast }:
             academicYear: academicYear.trim(),
           }),
         });
-        const parsed = await parseApiResponse<{ error?: string }>(res);
+        const parsed = await parseApiResponse<{ error?: string; resource?: StudyMaterial }>(res);
         if (!parsed.ok) throw new Error(parsed.errorMessage ?? 'Update failed');
-        onToast('Study material updated!');
+        const resultingStatus = parsed.data?.resource?.status;
+        onToast(resultingStatus === 'published' ? 'Published material metadata updated.' : 'Document saved as draft.');
         resetForm();
         await onRefresh();
         return;
@@ -170,8 +174,8 @@ export default function StudyMaterialsSection({ resources, onRefresh, onToast }:
       }
 
       setActiveStepIdx(4);
-      setSuccessMsg('Successfully saved as draft. Click Publish below when you are ready to make it public.');
-      onToast('Study material verified and saved as draft!');
+      setSuccessMsg('Document saved as draft. Click Publish in Your Study Materials below when you are ready to make it public.');
+      onToast('Document saved as draft.');
       await onRefresh();
       setAvailableFiles([]);
       setSelectedFileName('');
@@ -195,24 +199,36 @@ export default function StudyMaterialsSection({ resources, onRefresh, onToast }:
   const toggleStatus = async (mat: StudyMaterial) => {
     if (inFlightRef.current) return;
     inFlightRef.current = true;
-    setError('');
+    const nextStatus = mat.status === 'published' ? 'draft' : 'published';
+    setTogglingId(mat.id);
+    setListError('');
+    setListStatusMsg(nextStatus === 'published' ? 'Verifying Internet Archive document...' : 'Updating status...');
     try {
-      const nextStatus = mat.status === 'published' ? 'draft' : 'published';
       const res = await fetch(`/api/teacher/resources/${mat.id}`, {
         method: 'PUT',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: nextStatus }),
       });
-      const parsed = await parseApiResponse<{ error?: string }>(res);
+      const parsed = await parseApiResponse<{ error?: string; resource?: StudyMaterial }>(res);
       if (!parsed.ok) {
-        setError(parsed.errorMessage ?? 'Failed to update status');
+        const reason = parsed.errorMessage ?? 'Verification or server save failed';
+        setListError(nextStatus === 'published' ? `Unable to publish: ${reason}.` : reason);
         return;
       }
-      onToast(nextStatus === 'published' ? 'Study material published!' : 'Study material moved to draft.');
+      if (nextStatus === 'published' && parsed.data?.resource?.status !== 'published') {
+        setListError('Unable to publish: server did not confirm published status.');
+        return;
+      }
       await onRefresh();
+      onToast(nextStatus === 'published' ? 'Study material published successfully!' : 'Document saved as draft.');
+    } catch (err) {
+      const reason = err instanceof Error ? err.message : 'Network error';
+      setListError(nextStatus === 'published' ? `Unable to publish: ${reason}.` : reason);
     } finally {
       inFlightRef.current = false;
+      setTogglingId(null);
+      setListStatusMsg('');
     }
   };
 
@@ -220,11 +236,12 @@ export default function StudyMaterialsSection({ resources, onRefresh, onToast }:
     if (inFlightRef.current) return;
     if (!window.confirm('Remove this study material from the portal? The file on Internet Archive will not be deleted.')) return;
     inFlightRef.current = true;
+    setListError('');
     try {
       const res = await fetch(`/api/teacher/resources/${id}`, { method: 'DELETE', credentials: 'include' });
       const parsed = await parseApiResponse<{ error?: string }>(res);
       if (!parsed.ok) {
-        setError(parsed.errorMessage ?? 'Delete failed');
+        setListError(parsed.errorMessage ?? 'Delete failed');
         return;
       }
       onToast('Study material removed from portal.');
@@ -493,7 +510,14 @@ export default function StudyMaterialsSection({ resources, onRefresh, onToast }:
             <FileText size={16} /> Your Study Materials ({resources.length})
           </h2>
         </div>
-        <div className="p-5">
+        <div className="p-5 space-y-3">
+          {listError && <ErrorMessage message={listError} />}
+          {listStatusMsg && (
+            <div className="bg-blue-50 border border-blue-200 rounded-xl p-3 text-xs text-navy-900 flex items-center gap-2">
+              <Loader2 size={14} className="animate-spin text-cmr-orange shrink-0" />
+              <span>{listStatusMsg}</span>
+            </div>
+          )}
           {resources.length === 0 ? (
             <div className="text-center py-8 text-slate-400 text-sm">
               No study materials added yet. Click &ldquo;Add Study Material&rdquo; to link a PDF, PPT, or PPTX from Internet Archive.
@@ -542,10 +566,22 @@ export default function StudyMaterialsSection({ resources, onRefresh, onToast }:
                     <button
                       type="button"
                       onClick={() => toggleStatus(mat)}
-                      className="p-1.5 text-slate-400 hover:text-cmr-green-700 rounded-lg transition-colors"
+                      disabled={togglingId === mat.id}
+                      className={`inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg transition-colors disabled:opacity-50 ${
+                        mat.status === 'published'
+                          ? 'bg-slate-100 text-slate-700 hover:bg-amber-50 hover:text-amber-700'
+                          : 'bg-cmr-green-700 text-white hover:bg-cmr-green'
+                      }`}
                       title={mat.status === 'published' ? 'Unpublish (move to draft)' : 'Verify on Internet Archive & Publish'}
                     >
-                      {mat.status === 'published' ? <EyeOff size={13} /> : <Eye size={13} />}
+                      {togglingId === mat.id ? (
+                        <Loader2 size={12} className="animate-spin" />
+                      ) : mat.status === 'published' ? (
+                        <EyeOff size={12} />
+                      ) : (
+                        <Eye size={12} />
+                      )}
+                      <span>{mat.status === 'published' ? 'Unpublish' : 'Publish'}</span>
                     </button>
                     <button
                       type="button"

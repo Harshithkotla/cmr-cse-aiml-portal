@@ -787,6 +787,33 @@ describe('Study Materials Upload, Validation, Ownership & Search', () => {
       );
       expect(forbiddenEdit.status).toBe(403);
 
+      // Metadata-only edit (Save Changes) keeps draft status and does not accidentally publish
+      const metadataEditRes = await teacherHandler(
+        new Request(`http://localhost/api/teacher/resources/${createdId}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', Cookie: t1Cookie },
+          body: JSON.stringify({ title: 'ML Unit 1 Notes (Updated)', description: 'Updated desc' }),
+        }),
+        dummyCtx
+      );
+      expect(metadataEditRes.status).toBe(200);
+      const metadataEditJson = await metadataEditRes.json();
+      expect(metadataEditJson.resource.status).toBe('draft');
+
+      // Unavailable IA file prevents publication and keeps draft
+      const savedOrigFetch = globalThis.fetch;
+      globalThis.fetch = (async () => new Response('Not Found', { status: 404 })) as typeof fetch;
+      const blockedPublish = await teacherHandler(
+        new Request(`http://localhost/api/teacher/resources/${createdId}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', Cookie: t1Cookie },
+          body: JSON.stringify({ status: 'published' }),
+        }),
+        dummyCtx
+      );
+      expect(blockedPublish.status).toBe(404);
+      globalThis.fetch = savedOrigFetch;
+
       const publishRes = await teacherHandler(
         new Request(`http://localhost/api/teacher/resources/${createdId}`, {
           method: 'PUT',
@@ -796,10 +823,14 @@ describe('Study Materials Upload, Validation, Ownership & Search', () => {
         dummyCtx
       );
       expect(publishRes.status).toBe(200);
+      const publishJson = await publishRes.json();
+      expect(publishJson.resource.status).toBe('published');
 
       const pubRes = await publicDataHandler(new Request('http://localhost/api/public-data'), dummyCtx);
       const pubJson = await pubRes.json();
-      expect(pubJson.resources.some((r: { id: string }) => r.id === createdId)).toBe(true);
+      const publishedItem = pubJson.resources.find((r: { id: string }) => r.id === createdId);
+      expect(publishedItem).toBeTruthy();
+      expect(publishedItem.facultyId).toBe(fac1.id);
 
       const searchOut = runUniversalSearch('Machine Learning', {
         faculty: pubJson.faculty,
