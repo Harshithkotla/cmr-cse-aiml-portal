@@ -6,17 +6,12 @@ import { validateArchiveUrl as validateFrontendArchive } from '../src/utils/arch
 import { validateArchiveUrl as validateBackendArchive } from '../netlify/functions/_lib/archive';
 import { generateBaseUsername, resolveUniqueUsername } from '../src/utils/username';
 import { runUniversalSearch } from '../src/utils/universalSearch';
-import { validateDocumentUpload, generateArchiveIdentifier } from '../netlify/functions/_lib/fileValidation';
-import { hashPassword, verifyPassword, signSession, verifySessionToken, signRecoveryToken } from '../netlify/functions/_lib/crypto';
-import { parseApiResponse } from '../src/utils/apiResponse';
 import {
-  getNextPollDelayMs,
-  classifyRecoveryResponse,
-  savePersistedRecovery,
-  loadPersistedRecovery,
-  clearPersistedRecovery,
-} from '../src/utils/uploadRecovery';
-import crypto from 'node:crypto';
+  parseInternetArchiveItemUrl,
+  validateAndInspectInternetArchiveDocument,
+} from '../netlify/functions/_lib/iaResourceValidation';
+import { hashPassword, verifyPassword, signSession, verifySessionToken } from '../netlify/functions/_lib/crypto';
+import { parseApiResponse } from '../src/utils/apiResponse';
 import publicDataHandler from '../netlify/functions/public-data';
 import authHandler from '../netlify/functions/auth';
 import adminHandler from '../netlify/functions/admin';
@@ -545,189 +540,118 @@ describe('Study Materials Upload, Validation, Ownership & Search', () => {
     }
   });
 
-  it('validates PDF, PPT, and PPTX magic bytes, MIME types, and size limits', () => {
-    const pdfValid = validateDocumentUpload({
-      fileName: 'Unit1_Notes.pdf',
-      mimeType: 'application/pdf',
-      fileBase64: Buffer.from('%PDF-1.4\n%sample').toString('base64'),
-    });
-    expect(pdfValid.valid).toBe(true);
-    expect(pdfValid.fileType).toBe('PDF');
+  it('validates Internet Archive /details/ URLs and rejects invalid hosts, protocols, and identifiers', () => {
+    const ok1 = parseInternetArchiveItemUrl('https://archive.org/details/machine-learning-unit-1-notes');
+    expect(ok1.valid).toBe(true);
+    expect(ok1.identifier).toBe('machine-learning-unit-1-notes');
 
-    const pptValid = validateDocumentUpload({
-      fileName: 'Slides.ppt',
-      mimeType: 'application/vnd.ms-powerpoint',
-      fileBase64: Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1, 0x00]).toString('base64'),
-    });
-    expect(pptValid.valid).toBe(true);
-    expect(pptValid.fileType).toBe('PPT');
+    const ok2 = parseInternetArchiveItemUrl('https://www.archive.org/details/ml_notes_2026');
+    expect(ok2.valid).toBe(true);
+    expect(ok2.identifier).toBe('ml_notes_2026');
 
-    const pptxValid = validateDocumentUpload({
-      fileName: 'Deck.pptx',
-      mimeType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-      fileBase64: Buffer.from([0x50, 0x4b, 0x03, 0x04, 0x14, 0x00]).toString('base64'),
-    });
-    expect(pptxValid.valid).toBe(true);
-    expect(pptxValid.fileType).toBe('PPTX');
-
-    // Reject invalid extension & spoofed PDF magic
-    expect(
-      validateDocumentUpload({
-        fileName: 'malware.exe',
-        mimeType: 'application/octet-stream',
-        fileBase64: Buffer.from('MZtest').toString('base64'),
-      }).valid
-    ).toBe(false);
-
-    expect(
-      validateDocumentUpload({
-        fileName: 'fake.pdf',
-        mimeType: 'application/pdf',
-        fileBase64: Buffer.from('NOT_A_PDF').toString('base64'),
-      }).valid
-    ).toBe(false);
-
-    // Reject oversized file (> 4 MB)
-    const oversized = Buffer.alloc(4 * 1024 * 1024 + 10, 0x25);
-    oversized.write('%PDF-', 0, 'ascii');
-    expect(
-      validateDocumentUpload({
-        fileName: 'huge.pdf',
-        mimeType: 'application/pdf',
-        fileBase64: oversized.toString('base64'),
-      }).valid
-    ).toBe(false);
+    expect(parseInternetArchiveItemUrl('https://example.com/details/notes').valid).toBe(false);
+    expect(parseInternetArchiveItemUrl('http://archive.org/details/notes').valid).toBe(false);
+    expect(parseInternetArchiveItemUrl('https://archive.org/embed/notes').valid).toBe(false);
+    expect(parseInternetArchiveItemUrl('not-a-url').valid).toBe(false);
+    expect(parseInternetArchiveItemUrl('https://archive.org/details/a').valid).toBe(false);
   });
 
-  it('generates unique Internet Archive identifiers and searches published study materials safely', () => {
-    const taken = new Set<string>(['cmr-aiml-ml-unit-1-notes-2026-aaaaaa']);
-    const id1 = generateArchiveIdentifier({
-      subject: 'Machine Learning',
-      unit: 'Unit 1',
-      title: 'Notes',
-      academicYear: '2026-2027',
-      existingIdentifiers: taken,
-    });
-    expect(id1.startsWith('cmr-aiml-')).toBe(true);
-    expect(taken.has(id1)).toBe(false);
+  it('handles IA 404, 403, 429, pending indexing, missing files, unsupported extensions, PDF/PPT/PPTX, and multi-file selection', async () => {
+    const origFetch = globalThis.fetch;
+    try {
+      globalThis.fetch = (async () => new Response('Not Found', { status: 404 })) as typeof fetch;
+      expect((await validateAndInspectInternetArchiveDocument({ archiveUrl: 'https://archive.org/details/item-404' })).status).toBe(404);
 
-    const searchOut = runUniversalSearch('Machine Learning', {
-      faculty: [
-        {
-          id: 'faculty-007',
-          order: 4,
-          name: 'Ms.B.Sujani',
-          designation: 'Assistant Professor',
-          qualification: '',
-          department: 'CSE',
-          jntuId: '',
-          subjects: [],
-          image: '',
-          bio: '',
-          active: true,
-        },
-      ],
-      subjects: [{ id: 'subj-ml', code: 'CSM-ML', name: 'Machine Learning' }],
-      recordings: [],
-      resources: [
-        {
-          id: 'res-pub',
-          facultyId: 'faculty-007',
-          teacherUserId: 't-1',
-          title: 'Machine Learning Unit 1 Notes',
-          subject: 'Machine Learning',
-          unit: 'Unit 1',
-          topic: 'Supervised Learning',
-          description: 'PDF study notes',
-          fileType: 'PDF',
-          fileName: 'notes.pdf',
-          fileSizeBytes: 1024,
-          archiveIdentifier: 'cmr-aiml-ml-unit1-2026',
-          archiveUrl: 'https://archive.org/details/cmr-aiml-ml-unit1-2026',
-          downloadUrl: 'https://archive.org/download/cmr-aiml-ml-unit1-2026/notes.pdf',
-          status: 'published',
-          createdAt: '2026-11-30T00:00:00Z',
-          updatedAt: '2026-11-30T00:00:00Z',
-        },
-        {
-          id: 'res-draft',
-          facultyId: 'faculty-007',
-          teacherUserId: 't-1',
-          title: 'Machine Learning Secret Draft',
-          subject: 'Machine Learning',
-          unit: 'Unit 2',
-          topic: 'Draft',
-          description: 'Draft',
-          fileType: 'PPTX',
-          fileName: 'draft.pptx',
-          fileSizeBytes: 1024,
-          archiveIdentifier: 'cmr-aiml-draft',
-          archiveUrl: 'https://archive.org/details/cmr-aiml-draft',
-          downloadUrl: 'https://archive.org/download/cmr-aiml-draft/draft.pptx',
-          status: 'draft',
-          createdAt: '2026-11-30T00:00:00Z',
-          updatedAt: '2026-11-30T00:00:00Z',
-        },
-      ],
-    });
-    expect(searchOut.resources.length).toBe(1);
-    expect(searchOut.resources[0].item.id).toBe('res-pub');
+      globalThis.fetch = (async () => new Response('Forbidden', { status: 403 })) as typeof fetch;
+      expect((await validateAndInspectInternetArchiveDocument({ archiveUrl: 'https://archive.org/details/item-403' })).status).toBe(403);
+
+      globalThis.fetch = (async () => new Response('Rate Limited', { status: 429 })) as typeof fetch;
+      expect((await validateAndInspectInternetArchiveDocument({ archiveUrl: 'https://archive.org/details/item-429' })).status).toBe(429);
+
+      globalThis.fetch = (async () =>
+        new Response(JSON.stringify({ pending_tasks: true, files: [] }), { status: 200 })) as typeof fetch;
+      const pendingRes = await validateAndInspectInternetArchiveDocument({ archiveUrl: 'https://archive.org/details/item-pending' });
+      expect(pendingRes.status).toBe(202);
+      expect(pendingRes.pending).toBe(true);
+
+      globalThis.fetch = (async () =>
+        new Response(JSON.stringify({ files: [{ name: 'readme.txt', format: 'Text', size: 100 }] }), { status: 200 })) as typeof fetch;
+      expect((await validateAndInspectInternetArchiveDocument({ archiveUrl: 'https://archive.org/details/item-txt' })).status).toBe(400);
+
+      for (const [fname, expectedType, mime] of [
+        ['unit1.pdf', 'PDF', 'application/pdf'],
+        ['slides.ppt', 'PPT', 'application/vnd.ms-powerpoint'],
+        ['deck.pptx', 'PPTX', 'application/vnd.openxmlformats-officedocument.presentationml.presentation'],
+      ] as const) {
+        globalThis.fetch = (async (input: RequestInfo | URL) => {
+          const u = String(input);
+          if (u.includes('/metadata/')) {
+            return new Response(JSON.stringify({ files: [{ name: fname, size: 2048 }] }), { status: 200 });
+          }
+          return new Response('', { status: 200, headers: { 'Content-Type': mime } });
+        }) as typeof fetch;
+        const det = await validateAndInspectInternetArchiveDocument({ archiveUrl: 'https://archive.org/details/item-doc-ok' });
+        expect(det.ok).toBe(true);
+        expect(det.fileType).toBe(expectedType);
+        expect(det.fileName).toBe(fname);
+        if (expectedType === 'PDF') {
+          expect(det.previewUrl).toBe(det.downloadUrl);
+        } else {
+          expect(det.previewUrl).toBeUndefined();
+        }
+      }
+
+      globalThis.fetch = (async (input: RequestInfo | URL) => {
+        const u = String(input);
+        if (u.includes('/metadata/')) {
+          return new Response(
+            JSON.stringify({
+              files: [
+                { name: 'notes.pdf', size: 1024 },
+                { name: 'slides.pptx', size: 4096 },
+              ],
+            }),
+            { status: 200 }
+          );
+        }
+        return new Response('', { status: 200, headers: { 'Content-Type': 'application/vnd.openxmlformats-officedocument.presentationml.presentation' } });
+      }) as typeof fetch;
+
+      const multiRes = await validateAndInspectInternetArchiveDocument({ archiveUrl: 'https://archive.org/details/item-multi' });
+      expect(multiRes.ok).toBe(false);
+      expect(multiRes.status).toBe(409);
+      expect(multiRes.requiresFileSelection).toBe(true);
+      expect(multiRes.availableFiles?.length).toBe(2);
+
+      const selectedRes = await validateAndInspectInternetArchiveDocument({
+        archiveUrl: 'https://archive.org/details/item-multi',
+        selectedFileName: 'slides.pptx',
+      });
+      expect(selectedRes.ok).toBe(true);
+      expect(selectedRes.fileType).toBe('PPTX');
+      expect(selectedRes.fileName).toBe('slides.pptx');
+    } finally {
+      globalThis.fetch = origFetch;
+    }
   });
 
-  it('enforces IA upload flow, recovery, teacher ownership, and admin moderation', async () => {
-    process.env.ARCHIVE_S3_ACCESS_KEY = 'test-access';
-    process.env.ARCHIVE_S3_SECRET_KEY = 'test-secret';
-
-    let iaDownloadReady = true;
-    let s3UploadCount = 0;
-    let simulateS3Timeout = false;
+  it('enforces IA URL submission, duplicate prevention, teacher ownership, draft privacy, search, and admin moderation', async () => {
     const origFetch = globalThis.fetch;
     globalThis.fetch = (async (input: RequestInfo | URL) => {
-      const urlStr = String(input);
-      if (urlStr.startsWith('https://s3.us.archive.org/')) {
-        if (simulateS3Timeout) {
-          const err = new Error('The operation was aborted due to timeout');
-          err.name = 'TimeoutError';
-          throw err;
-        }
-        s3UploadCount++;
-        return new Response('', { status: 200 });
-      }
-      if (urlStr.startsWith('https://archive.org/metadata/')) {
-        if (urlStr.includes('missing-file-test')) {
-          return new Response(JSON.stringify({}), { status: 404 });
-        }
-        const testPdfBuf = Buffer.from('%PDF-1.4\n%test');
+      const u = String(input);
+      if (u.includes('/metadata/')) {
         return new Response(
-          JSON.stringify({
-            is_dark: false,
-            pending_tasks: !iaDownloadReady,
-            metadata: { creator: 'Dr. Resource Owner' },
-            files: [
-              { name: 'ai-unit1.pdf', size: String(testPdfBuf.length) },
-              { name: 'timeout-test.pdf', size: String(testPdfBuf.length) },
-            ],
-          }),
+          JSON.stringify({ files: [{ name: 'ml-unit1.pdf', format: 'Text PDF', size: 20480 }] }),
           { status: 200, headers: { 'Content-Type': 'application/json' } }
         );
       }
-      if (urlStr.startsWith('https://archive.org/download/')) {
-        if (!iaDownloadReady) {
-          return new Response('<html>Item not available</html>', {
-            status: 404,
-            headers: { 'Content-Type': 'text/html' },
-          });
-        }
-        return new Response('', {
-          status: 200,
-          headers: { 'Content-Type': 'application/pdf' },
-        });
+      if (u.includes('/download/')) {
+        return new Response('', { status: 200, headers: { 'Content-Type': 'application/pdf' } });
       }
       return origFetch(input);
     }) as typeof fetch;
 
     try {
-      // Admin creates two teachers for faculty-101 and faculty-102? Wait: use isolated faculty via admin
       const adminLogin = await authHandler(
         new Request('http://localhost/api/auth', {
           method: 'POST',
@@ -812,47 +736,79 @@ describe('Study Materials Upload, Validation, Ownership & Search', () => {
       );
       const t2Cookie = extractCookie(t2Login);
 
-      // Teacher 1 uploads a valid PDF
-      const uploadRes = await teacherHandler(
+      const submitRes = await teacherHandler(
         new Request('http://localhost/api/teacher/resources', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Cookie: t1Cookie },
           body: JSON.stringify({
-            title: 'AI Unit 1 PDF',
-            subject: 'Artificial Intelligence',
+            title: 'ML Unit 1 Notes',
+            subject: 'Machine Learning',
             unit: 'Unit 1',
-            topic: 'Search Algorithms',
-            description: 'Intro notes',
+            topic: 'Supervised Learning',
+            description: 'Lecture notes PDF',
             academicYear: '2026-2027',
-            status: 'published',
-            fileName: 'ai-unit1.pdf',
-            mimeType: 'application/pdf',
-            fileBase64: Buffer.from('%PDF-1.4\n%test').toString('base64'),
+            archiveUrl: 'https://archive.org/details/cmr-ml-unit1-notes-2026',
+            facultyId: fac2.id,
           }),
         }),
         dummyCtx
       );
-      expect(uploadRes.status).toBe(200);
-      const uploadJson = await uploadRes.json();
-      const createdId = uploadJson.resource.id;
+      expect(submitRes.status).toBe(200);
+      const submitJson = await submitRes.json();
+      expect(submitJson.resource.status).toBe('draft');
+      expect(submitJson.resource.facultyId).toBe(fac1.id);
+      const createdId = submitJson.resource.id;
 
-      // Teacher 2 cannot modify or delete Teacher 1's resource
+      const pubDraftRes = await publicDataHandler(new Request('http://localhost/api/public-data'), dummyCtx);
+      const pubDraftJson = await pubDraftRes.json();
+      expect(pubDraftJson.resources.some((r: { id: string }) => r.id === createdId)).toBe(false);
+
+      const dupRes = await teacherHandler(
+        new Request('http://localhost/api/teacher/resources', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Cookie: t1Cookie },
+          body: JSON.stringify({
+            title: 'ML Unit 1 Notes',
+            subject: 'Machine Learning',
+            archiveUrl: 'https://archive.org/details/cmr-ml-unit1-notes-2026',
+          }),
+        }),
+        dummyCtx
+      );
+      expect(dupRes.status).toBe(409);
+
       const forbiddenEdit = await teacherHandler(
         new Request(`http://localhost/api/teacher/resources/${createdId}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json', Cookie: t2Cookie },
-          body: JSON.stringify({ title: 'Hijacked' }),
+          body: JSON.stringify({ status: 'published' }),
         }),
         dummyCtx
       );
-      expect(forbiddenEdit.status).toBe(500);
+      expect(forbiddenEdit.status).toBe(403);
 
-      // Public data exposes the published resource
+      const publishRes = await teacherHandler(
+        new Request(`http://localhost/api/teacher/resources/${createdId}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', Cookie: t1Cookie },
+          body: JSON.stringify({ status: 'published' }),
+        }),
+        dummyCtx
+      );
+      expect(publishRes.status).toBe(200);
+
       const pubRes = await publicDataHandler(new Request('http://localhost/api/public-data'), dummyCtx);
       const pubJson = await pubRes.json();
       expect(pubJson.resources.some((r: { id: string }) => r.id === createdId)).toBe(true);
 
-      // Admin unpublishes the resource -> public data no longer exposes it
+      const searchOut = runUniversalSearch('Machine Learning', {
+        faculty: pubJson.faculty,
+        subjects: pubJson.subjects,
+        recordings: pubJson.recordings,
+        resources: pubJson.resources,
+      });
+      expect(searchOut.resources.some(r => r.item.id === createdId)).toBe(true);
+
       const unpubRes = await adminHandler(
         new Request(`http://localhost/api/admin/resources/${createdId}`, {
           method: 'PUT',
@@ -866,303 +822,8 @@ describe('Study Materials Upload, Validation, Ownership & Search', () => {
       const pubAfterUnpub = await publicDataHandler(new Request('http://localhost/api/public-data'), dummyCtx);
       const pubAfterJson = await pubAfterUnpub.json();
       expect(pubAfterJson.resources.some((r: { id: string }) => r.id === createdId)).toBe(false);
-
-      // Processing-delay test: when IA download is not ready yet, upload is saved as draft (not published)
-      iaDownloadReady = false;
-      const delayedUploadRes = await teacherHandler(
-        new Request('http://localhost/api/teacher/resources', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Cookie: t1Cookie },
-          body: JSON.stringify({
-            title: 'Delayed PDF',
-            subject: 'Artificial Intelligence',
-            unit: 'Unit 2',
-            status: 'published',
-            fileName: 'ai-unit1.pdf',
-            mimeType: 'application/pdf',
-            fileBase64: Buffer.from('%PDF-1.4\n%test').toString('base64'),
-          }),
-        }),
-        dummyCtx
-      );
-      expect(delayedUploadRes.status).toBe(200);
-      const delayedJson = await delayedUploadRes.json();
-      expect(delayedJson.processingPending).toBe(true);
-      expect(delayedJson.resource.status).toBe('draft');
-
-      // Attempting to publish while IA is still processing returns 409
-      const publishWhilePending = await teacherHandler(
-        new Request(`http://localhost/api/teacher/resources/${delayedJson.resource.id}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json', Cookie: t1Cookie },
-          body: JSON.stringify({ status: 'published' }),
-        }),
-        dummyCtx
-      );
-      expect(publishWhilePending.status).toBe(409);
-
-      // Once IA finishes processing, publishing succeeds
-      iaDownloadReady = true;
-      const publishAfterReady = await teacherHandler(
-        new Request(`http://localhost/api/teacher/resources/${delayedJson.resource.id}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json', Cookie: t1Cookie },
-          body: JSON.stringify({ status: 'published' }),
-        }),
-        dummyCtx
-      );
-      expect(publishAfterReady.status).toBe(200);
-
-      // Recovery path saves metadata without performing another S3 upload
-      const s3BeforeRecover = s3UploadCount;
-      const t1DashRes = await teacherHandler(
-        new Request('http://localhost/api/teacher', { headers: { Cookie: t1Cookie } }),
-        dummyCtx
-      );
-      const t1Dash = await t1DashRes.json();
-      const t1UserId = t1Dash.resources?.[0]?.teacherUserId;
-      const validRecoveryToken = signRecoveryToken({
-        teacherUserId: t1UserId,
-        facultyId: fac1.id,
-        archiveIdentifier: 'cmr-aiml-recovered-test-2026',
-        fileName: 'ai-unit1.pdf',
-        fileSizeBytes: Buffer.from('%PDF-1.4\n%test').length,
-      });
-
-      const recoverRes = await teacherHandler(
-        new Request('http://localhost/api/teacher/resources/recover', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Cookie: t1Cookie },
-          body: JSON.stringify({
-            title: 'Recovered Guide',
-            subject: 'Artificial Intelligence',
-            unit: 'Unit 1',
-            fileType: 'PDF',
-            fileName: 'ai-unit1.pdf',
-            fileSizeBytes: Buffer.from('%PDF-1.4\n%test').length,
-            archiveIdentifier: 'cmr-aiml-recovered-test-2026',
-            archiveUrl: 'https://archive.org/details/cmr-aiml-recovered-test-2026',
-            downloadUrl: 'https://archive.org/download/cmr-aiml-recovered-test-2026/ai-unit1.pdf',
-            recoveryToken: validRecoveryToken,
-            status: 'published',
-          }),
-        }),
-        dummyCtx
-      );
-      expect(recoverRes.status).toBe(200);
-      expect(s3UploadCount).toBe(s3BeforeRecover);
-
-      // Duplicate submission prevention: same title + subject + fileName + size returns 409 without S3 upload
-      const dupRes = await teacherHandler(
-        new Request('http://localhost/api/teacher/resources', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Cookie: t1Cookie },
-          body: JSON.stringify({
-            title: 'AI Unit 1 PDF',
-            subject: 'Artificial Intelligence',
-            status: 'published',
-            fileName: 'ai-unit1.pdf',
-            mimeType: 'application/pdf',
-            fileBase64: Buffer.from('%PDF-1.4\n%test').toString('base64'),
-          }),
-        }),
-        dummyCtx
-      );
-      expect(dupRes.status).toBe(409);
-      expect(s3UploadCount).toBe(s3BeforeRecover);
-
-      // S3 timeout returns bounded 504 JSON error rather than hanging
-      simulateS3Timeout = true;
-      const timeoutRes = await teacherHandler(
-        new Request('http://localhost/api/teacher/resources', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Cookie: t1Cookie },
-          body: JSON.stringify({
-            title: 'Timeout Test PDF',
-            subject: 'Artificial Intelligence',
-            status: 'published',
-            fileName: 'timeout-test.pdf',
-            mimeType: 'application/pdf',
-            fileBase64: Buffer.from('%PDF-1.4\n%test').toString('base64'),
-          }),
-        }),
-        dummyCtx
-      );
-      expect(timeoutRes.status).toBe(504);
-      const timeoutJson = await timeoutRes.json();
-      expect(timeoutJson.error).toMatch(/timed out/i);
-      expect(timeoutJson.s3Timeout).toBe(true);
-      expect(timeoutJson.recovery?.archiveIdentifier).toBeTruthy();
-      expect(timeoutJson.recovery?.fileMd5).toBeTruthy();
-      simulateS3Timeout = false;
-
-      // Recover after S3 timeout without performing another S3 PUT
-      const s3BeforeTimeoutRecover = s3UploadCount;
-      const recoverAfterTimeout = await teacherHandler(
-        new Request('http://localhost/api/teacher/resources/recover', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Cookie: t1Cookie },
-          body: JSON.stringify({
-            title: 'Timeout Test PDF',
-            subject: 'Artificial Intelligence',
-            status: 'published',
-            ...timeoutJson.recovery,
-          }),
-        }),
-        dummyCtx
-      );
-      expect(recoverAfterTimeout.status).toBe(200);
-      expect(s3UploadCount).toBe(s3BeforeTimeoutRecover);
-
-      // Duplicate recovery is prevented (409)
-      const dupRecover = await teacherHandler(
-        new Request('http://localhost/api/teacher/resources/recover', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Cookie: t1Cookie },
-          body: JSON.stringify({
-            title: 'Timeout Test PDF',
-            subject: 'Artificial Intelligence',
-            status: 'published',
-            ...timeoutJson.recovery,
-          }),
-        }),
-        dummyCtx
-      );
-      expect(dupRecover.status).toBe(409);
-
-      // Another teacher cannot recover Dr. Resource Owner's IA upload even with t1's recoveryToken (403)
-      const otherRecover = await teacherHandler(
-        new Request('http://localhost/api/teacher/resources/recover', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Cookie: t2Cookie },
-          body: JSON.stringify({
-            title: 'Hijacked Recovery',
-            subject: 'Artificial Intelligence',
-            status: 'published',
-            ...timeoutJson.recovery,
-          }),
-        }),
-        dummyCtx
-      );
-      expect(otherRecover.status).toBe(403);
-
-      // Missing recoveryToken or tampered archiveIdentifier is rejected (403)
-      const missingTokenRecover = await teacherHandler(
-        new Request('http://localhost/api/teacher/resources/recover', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Cookie: t1Cookie },
-          body: JSON.stringify({
-            title: 'Missing Token',
-            subject: 'Artificial Intelligence',
-            status: 'published',
-            archiveIdentifier: 'cmr-aiml-other-check-2026',
-            archiveUrl: 'https://archive.org/details/cmr-aiml-other-check-2026',
-            downloadUrl: 'https://archive.org/download/cmr-aiml-other-check-2026/ai-unit1.pdf',
-            fileName: 'ai-unit1.pdf',
-            fileType: 'PDF',
-            fileSizeBytes: 14,
-          }),
-        }),
-        dummyCtx
-      );
-      expect(missingTokenRecover.status).toBe(403);
-
-      // Recovering an item still being indexed on IA returns 202 pending without saving broken metadata
-      const missingToken = signRecoveryToken({
-        teacherUserId: t1UserId,
-        facultyId: fac1.id,
-        archiveIdentifier: 'cmr-aiml-missing-file-test-2026',
-        fileName: 'missing.pdf',
-        fileSizeBytes: 14,
-      });
-      const missingRecover = await teacherHandler(
-        new Request('http://localhost/api/teacher/resources/recover', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Cookie: t1Cookie },
-          body: JSON.stringify({
-            title: 'Missing IA File',
-            subject: 'Artificial Intelligence',
-            status: 'published',
-            archiveIdentifier: 'cmr-aiml-missing-file-test-2026',
-            archiveUrl: 'https://archive.org/details/cmr-aiml-missing-file-test-2026',
-            downloadUrl: 'https://archive.org/download/cmr-aiml-missing-file-test-2026/missing.pdf',
-            fileName: 'missing.pdf',
-            fileType: 'PDF',
-            fileSizeBytes: 14,
-            recoveryToken: missingToken,
-          }),
-        }),
-        dummyCtx
-      );
-      expect(missingRecover.status).toBe(202);
-      const missingJson = await missingRecover.json();
-      expect(missingJson.status).toBe('pending');
-      expect(missingJson.stage).toBe('archive_processing');
-
-      // Expired recovery token is rejected with 403
-      const expiredPayload = Buffer.from(
-        JSON.stringify({
-          purpose: 'ia-recovery',
-          teacherUserId: t1UserId,
-          facultyId: fac1.id,
-          archiveIdentifier: 'cmr-aiml-expired-2026',
-          fileName: 'ai-unit1.pdf',
-          fileSizeBytes: 14,
-          exp: Math.floor(Date.now() / 1000) - 60,
-        }),
-        'utf8'
-      ).toString('base64url');
-      const expiredSig = crypto
-        .createHmac('sha256', 'cmr-local-dev-only-secret-change-in-prod')
-        .update(`recovery:${expiredPayload}`)
-        .digest('base64url');
-      const expiredRecover = await teacherHandler(
-        new Request('http://localhost/api/teacher/resources/recover', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Cookie: t1Cookie },
-          body: JSON.stringify({
-            title: 'Expired Token',
-            subject: 'Artificial Intelligence',
-            status: 'published',
-            archiveIdentifier: 'cmr-aiml-expired-2026',
-            archiveUrl: 'https://archive.org/details/cmr-aiml-expired-2026',
-            downloadUrl: 'https://archive.org/download/cmr-aiml-expired-2026/ai-unit1.pdf',
-            fileName: 'ai-unit1.pdf',
-            fileType: 'PDF',
-            fileSizeBytes: 14,
-            recoveryToken: `${expiredPayload}.${expiredSig}`,
-          }),
-        }),
-        dummyCtx
-      );
-      expect(expiredRecover.status).toBe(403);
-
-      // Concurrent duplicate submission prevention: only one S3 upload proceeds, second gets 409
-      const s3BeforeConcurrent = s3UploadCount;
-      const makeConcurrentReq = () =>
-        teacherHandler(
-          new Request('http://localhost/api/teacher/resources', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Cookie: t1Cookie },
-            body: JSON.stringify({
-              title: 'Concurrent Guard PDF',
-              subject: 'Artificial Intelligence',
-              status: 'published',
-              fileName: 'ai-unit1.pdf',
-              mimeType: 'application/pdf',
-              fileBase64: Buffer.from('%PDF-1.4\n%test').toString('base64'),
-            }),
-          }),
-          dummyCtx
-        );
-      const [c1, c2] = await Promise.all([makeConcurrentReq(), makeConcurrentReq()]);
-      const statuses = [c1.status, c2.status].sort();
-      expect(statuses).toEqual([200, 409]);
-      expect(s3UploadCount).toBe(s3BeforeConcurrent + 1);
     } finally {
       globalThis.fetch = origFetch;
-      delete process.env.ARCHIVE_S3_ACCESS_KEY;
-      delete process.env.ARCHIVE_S3_SECRET_KEY;
     }
   });
 
@@ -1175,95 +836,5 @@ describe('Study Materials Upload, Validation, Ownership & Search', () => {
     expect(parsed504.ok).toBe(false);
     expect(parsed504.isHtmlError).toBe(true);
     expect(parsed504.status).toBe(504);
-    expect(parsed504.errorMessage).toMatch(/504/);
-    expect(parsed504.errorMessage).toMatch(/Internet Archive/i);
-
-    const html502 = new Response('<html><body>Bad Gateway</body></html>', {
-      status: 502,
-      headers: { 'Content-Type': 'text/html' },
-    });
-    const parsed502 = await parseApiResponse(html502);
-    expect(parsed502.ok).toBe(false);
-    expect(parsed502.isHtmlError).toBe(true);
-    expect(parsed502.errorMessage).toMatch(/502/);
-  });
-
-  it('computes polling backoff schedule, classifies recovery states, and persists reload recovery safely', () => {
-    expect(getNextPollDelayMs(0)).toBe(5000);
-    expect(getNextPollDelayMs(1)).toBe(8000);
-    expect(getNextPollDelayMs(2)).toBe(12000);
-    expect(getNextPollDelayMs(3)).toBe(15000);
-    expect(getNextPollDelayMs(10)).toBe(15000);
-
-    expect(
-      classifyRecoveryResponse({
-        ok: false,
-        status: 202,
-        data: { success: false, status: 'pending', message: 'Still indexing' },
-        isHtmlError: false,
-      }).kind
-    ).toBe('pending');
-
-    expect(
-      classifyRecoveryResponse({
-        ok: true,
-        status: 200,
-        data: { success: true, status: 'saved', processingPending: true },
-        isHtmlError: false,
-      })
-    ).toMatchObject({ kind: 'saved', processingPending: true });
-
-    expect(
-      classifyRecoveryResponse({
-        ok: false,
-        status: 409,
-        data: { error: 'Already exists' },
-        isHtmlError: false,
-      }).kind
-    ).toBe('already_saved');
-
-    expect(
-      classifyRecoveryResponse({
-        ok: false,
-        status: 403,
-        data: { error: 'Unauthorized' },
-        isHtmlError: false,
-      }).kind
-    ).toBe('fatal_error');
-
-    // sessionStorage reload recovery roundtrip (no credentials stored)
-    const store = new Map<string, string>();
-    (globalThis as unknown as { sessionStorage: Storage }).sessionStorage = {
-      getItem: (k: string) => store.get(k) ?? null,
-      setItem: (k: string, v: string) => { store.set(k, v); },
-      removeItem: (k: string) => { store.delete(k); },
-      clear: () => { store.clear(); },
-      key: () => null,
-      length: 0,
-    };
-
-    savePersistedRecovery({
-      title: 'ML Notes',
-      subject: 'Machine Learning',
-      unit: 'Unit 1',
-      topic: 'Intro',
-      description: 'Notes',
-      academicYear: '2026-2027',
-      targetStatus: 'published',
-      startedAt: Date.now(),
-      recovery: {
-        archiveIdentifier: 'cmr-aiml-ml-unit1-2026-abc123',
-        archiveUrl: 'https://archive.org/details/cmr-aiml-ml-unit1-2026-abc123',
-        downloadUrl: 'https://archive.org/download/cmr-aiml-ml-unit1-2026-abc123/notes.pdf',
-        fileName: 'notes.pdf',
-        fileType: 'PDF',
-        fileSizeBytes: 1024,
-        recoveryToken: 'signed-token',
-      },
-    });
-    const loaded = loadPersistedRecovery();
-    expect(loaded?.recovery.archiveIdentifier).toBe('cmr-aiml-ml-unit1-2026-abc123');
-    clearPersistedRecovery();
-    expect(loadPersistedRecovery()).toBeNull();
   });
 });

@@ -82,6 +82,8 @@ export interface StudyMaterial {
   id: string;
   facultyId: string;
   teacherUserId: string;
+  facultyName?: string;
+  department?: string;
   title: string;
   subject: string;
   unit: string;
@@ -93,6 +95,7 @@ export interface StudyMaterial {
   archiveIdentifier: string;
   archiveUrl: string;
   downloadUrl: string;
+  previewUrl?: string;
   status: ResourceStatus;
   academicYear?: string;
   createdAt: string;

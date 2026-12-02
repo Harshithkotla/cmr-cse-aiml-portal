@@ -15,7 +15,6 @@ interface TeacherDashData {
   faculty: FacultyMember;
   recordings: ClassRecording[];
   resources?: StudyMaterial[];
-  iaConfigured?: boolean;
 }
 
 interface RecordingFormState {
@@ -403,7 +402,6 @@ export default function TeacherDashboardPage() {
             {/* Study Materials Management Section */}
             <StudyMaterialsSection
               resources={dashData.resources ?? []}
-              iaConfigured={Boolean(dashData.iaConfigured)}
               onRefresh={async () => { await fetchData(); await refreshPublicData(); }}
               onToast={showToast}
             />

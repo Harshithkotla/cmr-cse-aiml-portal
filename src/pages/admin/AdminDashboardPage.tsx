@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import {
   LogOut, Users, Video, PlusCircle, Edit2, Trash2, UserCheck, UserX,
-  UserPlus, Shield, Eye, EyeOff, AlertTriangle, Check, ArrowUp, ArrowDown, Clock, FileText
+  UserPlus, Shield, Eye, EyeOff, AlertTriangle, Check, ArrowUp, ArrowDown, Clock, FileText, ExternalLink
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useData } from '../../contexts/DataContext';
@@ -758,17 +758,34 @@ export default function AdminDashboardPage() {
                                   {r.fileType}
                                 </span>
                                 <div className="flex-1 min-w-0">
-                                  <div className="flex items-center gap-2">
+                                  <div className="flex flex-wrap items-center gap-2">
                                     <span className="text-sm font-medium text-navy-950 truncate">{r.title}</span>
+                                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${r.downloadUrl ? 'bg-blue-50 text-blue-700' : 'bg-amber-50 text-amber-700'}`}>
+                                      {r.downloadUrl ? 'Verified' : 'Unverified'}
+                                    </span>
                                     <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${r.status === 'published' ? 'bg-cmr-green-50 text-cmr-green-700' : 'bg-slate-100 text-slate-600'}`}>
                                       {r.status}
                                     </span>
                                   </div>
-                                  <div className="text-xs text-slate-500">
-                                    {fac?.name ?? r.facultyId} &bull; {r.subject} {r.unit ? `• ${r.unit}` : ''}
+                                  <div className="text-xs text-slate-500 mt-0.5">
+                                    {fac?.name ?? r.facultyName ?? r.facultyId} &bull; {r.subject} {r.unit ? `• ${r.unit}` : ''}
+                                  </div>
+                                  <div className="text-[11px] text-slate-400 mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5">
+                                    <span>ID: <code>{r.archiveIdentifier}</code></span>
+                                    <span>File: {r.fileName}</span>
+                                    {r.createdAt && <span>Submitted: {new Date(r.createdAt).toLocaleDateString()}</span>}
                                   </div>
                                 </div>
                                 <div className="flex items-center gap-1 shrink-0">
+                                  <a
+                                    href={r.archiveUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                                    title="Open on Internet Archive"
+                                  >
+                                    <ExternalLink size={14} />
+                                  </a>
                                   <button
                                     onClick={() => toggleResourceStatus(r)}
                                     className="p-1.5 text-slate-400 hover:text-cmr-green-700 hover:bg-cmr-green-50 rounded-lg transition-colors"
@@ -876,17 +893,34 @@ export default function AdminDashboardPage() {
                                   {r.fileType}
                                 </span>
                                 <div className="flex-1 min-w-0">
-                                  <div className="flex items-center gap-2">
+                                  <div className="flex flex-wrap items-center gap-2">
                                     <span className="text-sm font-medium text-navy-950 truncate">{r.title}</span>
+                                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${r.downloadUrl ? 'bg-blue-50 text-blue-700' : 'bg-amber-50 text-amber-700'}`}>
+                                      {r.downloadUrl ? 'Verified' : 'Unverified'}
+                                    </span>
                                     <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${r.status === 'published' ? 'bg-cmr-green-50 text-cmr-green-700' : 'bg-slate-100 text-slate-600'}`}>
                                       {r.status}
                                     </span>
                                   </div>
-                                  <div className="text-xs text-slate-500">
-                                    {fac?.name ?? r.facultyId} &bull; {r.subject} {r.unit ? `• ${r.unit}` : ''}
+                                  <div className="text-xs text-slate-500 mt-0.5">
+                                    {fac?.name ?? r.facultyName ?? r.facultyId} &bull; {r.subject} {r.unit ? `• ${r.unit}` : ''}
+                                  </div>
+                                  <div className="text-[11px] text-slate-400 mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5">
+                                    <span>ID: <code>{r.archiveIdentifier}</code></span>
+                                    <span>File: {r.fileName}</span>
+                                    {r.createdAt && <span>Submitted: {new Date(r.createdAt).toLocaleDateString()}</span>}
                                   </div>
                                 </div>
                                 <div className="flex items-center gap-1 shrink-0">
+                                  <a
+                                    href={r.archiveUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                                    title="Open on Internet Archive"
+                                  >
+                                    <ExternalLink size={14} />
+                                  </a>
                                   <button
                                     onClick={() => toggleResourceStatus(r)}
                                     className="p-1.5 text-slate-400 hover:text-cmr-green-700 hover:bg-cmr-green-50 rounded-lg transition-colors"
