@@ -6,3 +6,5 @@ node_modules
 Faculty Usernames.pdf
 Faculty Usernames.xlsx
 *.backup.*.json
+faculty_credentials_*.csv
+faculty_credentials_*.pdf
