@@ -1,1 +1,25 @@
-[]
+[
+  {
+    "id": "resource-8abb993b-008a-462f-a55a-56955614fb92",
+    "facultyId": "faculty-124",
+    "teacherUserId": "teacher-2e734be2-b683-4724-8277-2ad36939c1bc",
+    "facultyName": "Ms.V.Bala",
+    "department": "CSE (AI & ML)",
+    "title": "testing",
+    "subject": "testing",
+    "unit": "",
+    "topic": "",
+    "description": "",
+    "fileType": "PDF",
+    "fileName": "Teacher_Video_Upload_Guide.pdf",
+    "fileSizeBytes": 1412980,
+    "archiveIdentifier": "teacher-video-upload-guide",
+    "archiveUrl": "https://archive.org/details/teacher-video-upload-guide",
+    "downloadUrl": "https://archive.org/download/teacher-video-upload-guide/Teacher_Video_Upload_Guide.pdf",
+    "previewUrl": "https://archive.org/download/teacher-video-upload-guide/Teacher_Video_Upload_Guide.pdf",
+    "status": "draft",
+    "academicYear": "2026-2027",
+    "createdAt": "2026-12-02T08:10:44.717Z",
+    "updatedAt": "2026-12-02T08:10:44.717Z"
+  }
+]
