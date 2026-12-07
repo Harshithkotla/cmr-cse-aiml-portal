@@ -628,10 +628,15 @@
     "order": 49,
     "name": "Mr.A.Shekar",
     "designation": "Assistant Professor",
-    "qualification": "",
+    "qualification": "M.Tech",
     "department": "CSE (AI & ML)",
     "jntuId": "",
-    "subjects": [],
+    "subjects": [
+      "PDA",
+      "Introduction to Data science",
+      "STM",
+      "IPR"
+    ],
     "image": "",
     "bio": "Mr.A.Shekar serves as Assistant Professor in the Department of CSE (AI & ML) at CMR College of Engineering & Technology.",
     "active": true
