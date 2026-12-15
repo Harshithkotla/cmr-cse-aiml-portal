@@ -1,1 +1,25 @@
-[]
+[
+  {
+    "id": "resource-c4aff53f-c15f-45c0-8e6d-7be2f89d3b78",
+    "facultyId": "faculty-018",
+    "teacherUserId": "teacher-68903d68-764e-4124-9d11-c7c014e3e2e9",
+    "facultyName": "Ms.A.Himabindu",
+    "department": "CSE (AI & ML)",
+    "title": "COA UNIT 4",
+    "subject": "COMPUTER ORGANIZATION AND ARCHITECTURE",
+    "unit": "UNIT 4",
+    "topic": "INPUT OUTPUT INTERFACE",
+    "description": "this pdf contain input output interface and asynchronous data transfer",
+    "fileType": "PDF",
+    "fileName": "COA unit 4.pdf",
+    "fileSizeBytes": 2097152,
+    "archiveIdentifier": "coa-unit-4",
+    "archiveUrl": "https://archive.org/details/coa-unit-4",
+    "downloadUrl": "https://archive.org/download/coa-unit-4/COA%20unit%204.pdf",
+    "previewUrl": "https://archive.org/download/coa-unit-4/COA%20unit%204.pdf",
+    "status": "draft",
+    "academicYear": "2026-2027",
+    "createdAt": "2026-12-15T16:03:15.718Z",
+    "updatedAt": "2026-12-15T16:03:15.718Z"
+  }
+]
