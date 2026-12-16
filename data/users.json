@@ -222,10 +222,10 @@
     "email": "",
     "facultyId": "faculty-020",
     "active": true,
-    "mustChangePassword": true,
+    "mustChangePassword": false,
     "createdAt": "2026-11-28T06:17:45.171Z",
-    "updatedAt": "2026-11-30T08:14:34.337Z",
-    "passwordHash": "pbkdf2$120000$316d3d8648c3096be20095927b71ae14$33da6a424dc392faa89eb3f62ee4d9c0a0797589dca29a516c0e17a1ddfbc1af"
+    "updatedAt": "2026-12-16T08:11:52.143Z",
+    "passwordHash": "pbkdf2$120000$67778bd4e88f9f9f1ea901d27540e7c4$e6087d2385abccc35888812f85129ed7b9c2e2508e50c5853a8f6946a93f8931"
   },
   {
     "id": "teacher-4079861f-b34c-4267-b24a-99c3595ab22d",
