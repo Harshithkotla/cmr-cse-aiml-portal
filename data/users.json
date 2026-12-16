@@ -246,10 +246,10 @@
     "email": "",
     "facultyId": "faculty-022",
     "active": true,
-    "mustChangePassword": true,
+    "mustChangePassword": false,
     "createdAt": "2026-11-28T06:17:45.171Z",
-    "updatedAt": "2026-11-28T06:17:45.171Z",
-    "passwordHash": "pbkdf2$120000$094975e71a79eba14e06121cb14c34ec$755bb2107a2fdf30aca9dbe4a8aa4d91ad7f4d81459c5d64f8e008c3a32fa542"
+    "updatedAt": "2026-12-16T10:44:23.521Z",
+    "passwordHash": "pbkdf2$120000$668090a673f5ff11e543cd4a69c7d952$57176f914bdaeaf4b640aa1f10ed62dcc77b4bbd5b451ab782c171a2290af580"
   },
   {
     "id": "teacher-b235d3a8-1d2f-46d3-91c3-6e7c06a3590a",
