@@ -32,5 +32,22 @@
     "status": "published",
     "createdAt": "2026-11-30T06:38:41.239Z",
     "updatedAt": "2026-11-30T06:38:41.239Z"
+  },
+  {
+    "id": "rec-46701e85-b6b1-4d76-bcee-cdf8e30dcc81",
+    "facultyId": "faculty-020",
+    "teacherUserId": "teacher-3c8bc915-a94a-4569-9dee-e2933cb5333b",
+    "title": "NLP- INTRODUCTION",
+    "subject": "NATURAL LANGUAGE PROCESSING",
+    "unit": "UNIT-I",
+    "topic": "INTRODUCTION TO NLP",
+    "academicYear": "2025-26",
+    "recordingDate": "",
+    "archiveUrl": "https://archive.org/details/a56e23fb-f8a0-4820-9631-145b5917adcf",
+    "archiveId": "a56e23fb-f8a0-4820-9631-145b5917adcf",
+    "embedUrl": "https://archive.org/embed/a56e23fb-f8a0-4820-9631-145b5917adcf",
+    "status": "published",
+    "createdAt": "2026-12-16T09:13:19.963Z",
+    "updatedAt": "2026-12-16T09:13:19.963Z"
   }
 ]
