@@ -49,5 +49,22 @@
     "status": "published",
     "createdAt": "2026-12-16T09:13:19.963Z",
     "updatedAt": "2026-12-16T09:13:19.963Z"
+  },
+  {
+    "id": "rec-2077cd98-ccf1-46a7-8fb6-85c665463412",
+    "facultyId": "faculty-020",
+    "teacherUserId": "teacher-3c8bc915-a94a-4569-9dee-e2933cb5333b",
+    "title": "NLP TOPICS",
+    "subject": "NLP",
+    "unit": "UNIT-1",
+    "topic": "INTRODUCTION",
+    "academicYear": "2025-26",
+    "recordingDate": "",
+    "archiveUrl": "https://archive.org/details/24536073-e-47d-458f-bb-43-0d-5522d-00814",
+    "archiveId": "24536073-e-47d-458f-bb-43-0d-5522d-00814",
+    "embedUrl": "https://archive.org/embed/24536073-e-47d-458f-bb-43-0d-5522d-00814",
+    "status": "published",
+    "createdAt": "2026-12-16T10:26:04.235Z",
+    "updatedAt": "2026-12-16T10:26:04.235Z"
   }
 ]
