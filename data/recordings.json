@@ -66,5 +66,22 @@
     "status": "published",
     "createdAt": "2026-12-16T10:26:04.235Z",
     "updatedAt": "2026-12-16T10:26:04.235Z"
+  },
+  {
+    "id": "rec-843b1bb3-b810-461b-8e87-25fdb3431202",
+    "facultyId": "faculty-022",
+    "teacherUserId": "teacher-fe4b597d-4ff9-4dd9-8fef-fab1d0973e34",
+    "title": "GRAPH METRICES IN DBMS",
+    "subject": "DATABASE MANAGEMENT SYSTEM",
+    "unit": "UNIT-V",
+    "topic": "ABOUT RELATIONS AND  GRAPHS",
+    "academicYear": "2026-2027",
+    "recordingDate": "2026-12-16",
+    "archiveUrl": "https://archive.org/details/attachment-3_202612",
+    "archiveId": "attachment-3_202612",
+    "embedUrl": "https://archive.org/embed/attachment-3_202612",
+    "status": "published",
+    "createdAt": "2026-12-16T11:06:29.439Z",
+    "updatedAt": "2026-12-16T11:06:29.439Z"
   }
 ]
