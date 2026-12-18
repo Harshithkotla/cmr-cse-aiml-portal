@@ -117,5 +117,22 @@
     "status": "published",
     "createdAt": "2026-12-18T15:18:29.191Z",
     "updatedAt": "2026-12-18T15:18:29.191Z"
+  },
+  {
+    "id": "rec-a78a47cb-ec85-445c-b100-c518bcaa669e",
+    "facultyId": "faculty-018",
+    "teacherUserId": "teacher-68903d68-764e-4124-9d11-c7c014e3e2e9",
+    "title": "COA-MEMORY REFERENCE INSTRUCTION",
+    "subject": "COA",
+    "unit": "UNIT-III",
+    "topic": "ABOUT MEMORY REFERENCE INSTRUCTION",
+    "academicYear": "2026-27",
+    "recordingDate": "2026-09-22",
+    "archiveUrl": "https://archive.org/details/attachment-1_202612",
+    "archiveId": "attachment-1_202612",
+    "embedUrl": "https://archive.org/embed/attachment-1_202612",
+    "status": "published",
+    "createdAt": "2026-12-18T15:28:22.173Z",
+    "updatedAt": "2026-12-18T15:28:22.173Z"
   }
 ]
