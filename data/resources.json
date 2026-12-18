@@ -21,5 +21,28 @@
     "academicYear": "2026-2027",
     "createdAt": "2026-12-15T16:03:15.718Z",
     "updatedAt": "2026-12-15T16:03:15.718Z"
+  },
+  {
+    "id": "resource-348c6413-bafe-4377-919b-4be14c207f85",
+    "facultyId": "faculty-018",
+    "teacherUserId": "teacher-68903d68-764e-4124-9d11-c7c014e3e2e9",
+    "facultyName": "Ms.A.Himabindu",
+    "department": "CSE (AI & ML)",
+    "title": "UNIT 1",
+    "subject": "COA",
+    "unit": "BOOLEAN ALGEBRA",
+    "topic": "BOOLEAN ALGEBRA AND LOGIC GATES",
+    "description": "",
+    "fileType": "PDF",
+    "fileName": "Attachment (2).pdf",
+    "fileSizeBytes": 10596167,
+    "archiveIdentifier": "attachment-2_202612",
+    "archiveUrl": "https://archive.org/details/attachment-2_202612",
+    "downloadUrl": "https://archive.org/download/attachment-2_202612/Attachment%20(2).pdf",
+    "previewUrl": "https://archive.org/download/attachment-2_202612/Attachment%20(2).pdf",
+    "status": "draft",
+    "academicYear": "2026-2027",
+    "createdAt": "2026-12-18T15:39:45.901Z",
+    "updatedAt": "2026-12-18T15:39:45.901Z"
   }
 ]
